@@ -32,7 +32,7 @@ export function OfficialLocalResultsPage() {
   const button = 'min-h-11 rounded border border-line px-3 py-2 disabled:opacity-40';
   return <AppShell><section className="mx-auto w-full max-w-4xl space-y-4 p-3 text-fg md:p-6">
     <h1 className="font-display text-2xl font-bold text-white">{en ? '2026 official results and gazettes' : '2026 正式當選與公報政見'}</h1>
-    <p>{en ? '940 announced winners in 242 races. Hualien magistrate is held pending the recount; council races are included.' : '本版收錄 242 場的 940 位正式當選人。花蓮縣長因驗票暫緩，花蓮議員照常收錄。'}</p>
+    <p>{en ? '940 announced winners in 242 races. The Hualien magistrate race is excluded while the recount is underway; council races are included.' : '本版收錄 242 場的 940 位正式當選人。花蓮縣長因驗票暫緩，花蓮議員照常收錄。'}</p>
     <p className="flex flex-wrap gap-3"><a className="text-accent underline" href="https://web.cec.gov.tw/central/article/66572">{en ? 'December 4 CEC proclamation' : '12/4 中選會正式公告'}</a>
       <a className="text-accent underline" href="https://www.judicial.gov.tw/tw/cp-1888-1662002-91d33-1.html">{en ? 'Hualien recount' : '花蓮縣長驗票進度'}</a></p>
     <p className="text-sm text-slate-400">{en ? 'Gazette text does not replace prior sources or create new pledge voting.' : '公報內容不替換既有政黨政見，也不新增履約投票。'}</p>

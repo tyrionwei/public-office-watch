@@ -41,7 +41,7 @@ export function MobilePostElection({ preference, today, primary }: { preference:
           return (
             <section key={item.office} className="border border-line/70 bg-bg/45 p-3 text-sm">
               <h3 className="font-semibold text-fg">{office}{item.constituencyName ? ' · ' + item.constituencyName : ''}</h3>
-              {outcome?.recount ? <a href={outcome.recount.url} className="mt-2 inline-block text-amber-200 underline underline-offset-4">{english ? 'Recount pending · official notice' : '驗票未結 · 官方通知'}</a> : null}
+              {outcome?.recount ? <a href={outcome.recount.url} className="mt-2 inline-block text-amber-200 underline underline-offset-4">{english ? 'Recount not yet complete · official notice' : '驗票未結 · 官方通知'}</a> : null}
               {outcome?.declaration ? <>
                 <a href={outcome.declaration.notice.url} className={linkClass}>
                   {english ? 'Official winners notice' : '正式當選公告'} · {outcome.declaration.notice.issuedOn}

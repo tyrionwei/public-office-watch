@@ -861,7 +861,7 @@ export default defineConfig(({ mode }) => {
     apply: 'build',
     configResolved(config) {
       if (config.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES !== 'true') return;
-      const sha256 = (contents: Buffer) => createHash('sha256').update(contents).digest('hex');
+      const sha256 = (contents: Uint8Array) => createHash('sha256').update(contents).digest('hex');
       const readFile = (filename: string) => fs.readFileSync(path.resolve(config.root, 'src/release-data', filename));
       const expectedManifestHash = config.env.VITE_PUBLIC_ASSET_DISCLOSURES_MANIFEST_SHA256;
       if (!/^[0-9a-f]{64}$/.test(expectedManifestHash ?? '')) {

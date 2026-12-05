@@ -338,6 +338,7 @@ export function ElectionEventPage() {
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-[0.22em] text-accent">{event.votingDate ?? t('event.voteDatePending')}</p>
               <h1 className="mt-2 font-display text-4xl text-white">{eventTitle}</h1>
+              {import.meta.env.DEV && import.meta.env.MODE === 'local-election-review' && eventKey === '2026-2026-11-28-local' ? <Link to="/internal/local-election-results" className="mt-3 inline-block text-sm text-accent underline">2026 開票與政見本機預覽</Link> : null}
               <p className="mt-3 text-sm leading-6 text-slate-300">
                 {t('event.description', { categories: categorySummary, regions: regionCount })}
               </p>

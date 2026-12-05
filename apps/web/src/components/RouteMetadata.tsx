@@ -56,6 +56,13 @@ function routeMetadata(pathname: string, language: 'zh-TW' | 'en', t: ReturnType
   const segments = pathname.split('/').filter(Boolean);
   const isEnglish = language === 'en';
 
+  if (segments.length === 1 && segments[0] === 'asset-disclosures' && import.meta.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES === 'true') {
+    return {
+      title: isEnglish ? 'Candidate asset disclosures' : '候選人財產申報',
+      description: isEnglish ? 'Browse candidate asset disclosures, source notes and official filings by year and county or city.' : '按選舉年份與縣市瀏覽候選人財產申報摘要、官方原件及來源說明。',
+    };
+  }
+
   if (segments[0] === 'internal') {
     return {
       title: isEnglish ? 'Internal administration' : '內部管理',

@@ -176,7 +176,7 @@ export function RacePage() {
     }
     return grouped;
   }, [assetDocuments]);
-  const comparisonLimit = isMobileViewport ? 2 : 4;
+  const comparisonLimit = isMobileViewport ? 3 : 4;
   const selectedPersonIds = useMemo(
     () => Array.from(new Set((searchParams.get('compare') ?? '').split(',').filter(Boolean)))
       .filter((personId) => candidatePersonIds.has(personId))

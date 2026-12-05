@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { mobileOfficialResults, type MobileOfficialResult } from '../src/data/mobileOfficialResults.ts';
+import { findMobileOfficialResult, mobileInaugurationStatus, taipeiElectionDate } from '../src/lib/mobileOfficialResult.ts';
+const votingDate = '2026-11-28';
+const today = '2026-12-04';
+const id = '2026-63000-councilor-1';
+const fixture: MobileOfficialResult = { mappingId: id, declaration: {
+  notice: { url: 'https://web.cec.gov.tw/api/file/fixture.pdf', documentNumber: 'TEST', issuedOn: today },
+  winners: [{ name: 'Fixture A', ballotNumber: 2 }, { name: 'Fixture B', ballotNumber: 1 }],
+} };
+test('Taipei calendar boundary and an empty release list stays pending', () => {
+  assert.equal(taipeiElectionDate(new Date('2026-11-28T16:00:00Z')), '2026-11-29');
+  assert.equal(findMobileOfficialResult([], id, today, votingDate), null);
+});
+test('official notice matches exact constituency, date and unique record', () => {
+  assert.equal(findMobileOfficialResult([fixture], id, today, votingDate)?.declaration?.winners.length, 2);
+  for (const [rows, key, day] of [
+    [[fixture, fixture], id, today],
+    [[fixture], '2026-63000-councilor-2', today],
+    [[fixture], id, votingDate],
+  ] as const) assert.equal(findMobileOfficialResult(rows, key, day, votingDate), null);
+  assert.equal(findMobileOfficialResult([fixture], id, '2026-12-03', votingDate)?.declaration, undefined);
+  assert.equal(findMobileOfficialResult([{ ...fixture, declaration: { ...fixture.declaration!, notice: {
+    ...fixture.declaration!.notice, url: 'https://vote.cec.gov.tw/provisional',
+  } } }], id, today, votingDate)?.declaration, undefined);
+});
+test('recount and inauguration statuses use their own evidence', () => {
+  const notice = { url: 'https://www.judicial.gov.tw/fixture', documentNumber: 'TEST', issuedOn: today };
+  assert.equal(findMobileOfficialResult([{ mappingId: id, recount: notice }], id, today, votingDate)?.recount, notice);
+  assert.equal(mobileInaugurationStatus({ status: 'scheduled', date: '2026-12-25', sourceUrl: notice.url }, today), 'scheduled');
+  assert.equal(mobileInaugurationStatus({ status: 'scheduled', date: '2026-12-03', sourceUrl: notice.url }, today), null);
+  assert.equal(mobileInaugurationStatus({ status: 'took-office', date: '2026-12-03', sourceUrl: notice.url }, today), 'took-office');
+});
+
+test('release snapshot includes 940 winners across 242 reviewed races, with only the Hualien magistrate declaration held', () => {
+  assert.equal(mobileOfficialResults.length, 243);
+  assert.equal(new Set(mobileOfficialResults.map(row => row.mappingId)).size, 243);
+  const declarations = mobileOfficialResults.flatMap(row => row.declaration ? [row.declaration] : []);
+  assert.equal(declarations.length, 242);
+  assert.equal(declarations.reduce((count, result) => count + result.winners.length, 0), 940);
+  const find = (key: string) => findMobileOfficialResult(mobileOfficialResults, key, today, votingDate);
+  assert.equal(find('2026-10015-mayor')?.declaration, undefined);
+  assert.ok(find('2026-10015-mayor')?.recount);
+  assert.ok(find('2026-10015-councilor-1')?.declaration);
+  assert.equal(find('2026-10009-mayor')?.declaration?.winners[0].name, '劉建國');
+  assert.ok(find('2026-66000-councilor-12')?.declaration?.winners.some(row => row.name === '黃佳恬'));
+  assert.ok(find('2026-10009-councilor-7')?.declaration?.winners.some(row => row.name === '呂佶娜 Aniu‧Wuhsin'));
+});

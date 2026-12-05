@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { createDataProgressReader } from './build/internalDataProgress';
 import { createInternalReviewGuard, internalErrorStatus, readJsonBody, validateInternalSupabaseUrl, type InternalRequest } from './build/internalReviewSecurity';
@@ -843,17 +844,58 @@ function internalReviewApiPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  let publicAssetDisclosuresValidated = false;
+  return ({
+  ...(mode === 'local-election-review' ? { server: { host: '127.0.0.1' } } : {}),
   plugins: [{
     name: 'exclude-local-data-progress',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, context) {
+        return context.server || !publicAssetDisclosuresValidated
+          ? html
+          : { html, tags: [{ tag: 'meta', attrs: { name: 'pow-public-asset-disclosures', content: '2026' }, injectTo: 'head' }] };
+      },
+    },
     apply: 'build',
+    configResolved(config) {
+      if (config.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES !== 'true') return;
+      const sha256 = (contents: Buffer) => createHash('sha256').update(contents).digest('hex');
+      const readFile = (filename: string) => fs.readFileSync(path.resolve(config.root, 'src/release-data', filename));
+      const expectedManifestHash = config.env.VITE_PUBLIC_ASSET_DISCLOSURES_MANIFEST_SHA256;
+      if (!/^[0-9a-f]{64}$/.test(expectedManifestHash ?? '')) {
+        throw new Error('Public asset disclosures require an explicitly pinned approval manifest SHA-256.');
+      }
+      const manifestBytes = readFile('property-manifest.json');
+      if (sha256(manifestBytes) !== expectedManifestHash) throw new Error('Public asset disclosure manifest SHA-256 mismatch.');
+      const manifest = JSON.parse(manifestBytes.toString('utf8'));
+      if (manifest.schemaVersion !== 1 || manifest.year !== 2026 || !manifest.files || !manifest.counts) {
+        throw new Error('Unsupported public asset disclosure manifest.');
+      }
+      for (const [filename, count] of [
+        ['property-index.json', manifest.counts.candidates],
+        ['property-categories.json', manifest.counts.summaries],
+      ] as const) {
+        const bytes = readFile(filename);
+        if (sha256(bytes) !== manifest.files[filename]) throw new Error('Public asset disclosure SHA-256 mismatch: ' + filename);
+        const rows = JSON.parse(bytes.toString('utf8'));
+        if (!Array.isArray(rows) || rows.length === 0 || rows.length !== count) {
+          throw new Error('Public asset disclosure counts mismatch: ' + filename);
+        }
+      }
+      publicAssetDisclosuresValidated = true;
+    },
     generateBundle(_options, bundle) {
       for (const output of Object.values(bundle)) {
         if (output.type !== 'chunk') continue;
         const forbidden = Object.keys(output.modules).find(id =>
           /\/(?:pages\/InternalDataProgressPage|lib\/internalDataProgress|build\/internalDataProgress)\.[cm]?[jt]sx?(?:\?|$)/.test(id.replaceAll('\\', '/')));
+        const localElectionReview = Object.keys(output.modules).some(id => /\/(?:pages\/Local(?:ElectionResults|PropertyDisclosures)Page\.[cm]?[jt]sx?|local-review\/)/.test(id.replaceAll('\\', '/')));
+        if (localElectionReview) this.error('Local election review source included in build.');
         if (forbidden) this.error(`Local data-progress module included in build: ${forbidden}`);
       }
     },
-  }, react(), sites(), pwaShellVersionPlugin(), participationDevProxyPlugin(), internalReviewApiPlugin()],
+  }, react(), sites(), pwaShellVersionPlugin(), ...(mode === 'local-election-review' ? [] : [participationDevProxyPlugin(), internalReviewApiPlugin()])],
+  });
 });

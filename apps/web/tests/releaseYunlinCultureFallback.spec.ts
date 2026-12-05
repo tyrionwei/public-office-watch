@@ -6,6 +6,7 @@ const storageKey = 'public-office-watch.voting-region-preference.v1';
 // stations. Exercise that state as well as a voter who has not set one.
 for (const neighborhood of [undefined, 12, 13]) {
   test(`斗六市文化里只提供官方查詢（鄰別：${neighborhood ?? '未設定'}）`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-28T02:00:00Z'));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(({ key, value }) => {
       localStorage.setItem(key, JSON.stringify(value));

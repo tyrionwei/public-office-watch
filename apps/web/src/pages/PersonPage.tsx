@@ -1,4 +1,4 @@
-import { Component, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CandidateSpriteCreditLink } from '../components/CandidateSpriteCreditLink';
@@ -33,6 +33,11 @@ import { educationProfileItems, experienceProfileItems } from '../lib/profileRes
 import { dataGuidancePath, peoplePath, personPath } from '../routes/routePaths';
 import { partyTheme } from '../styles/partyThemes';
 import type { PublicCandidate, PublicPersonClaim, PublicPersonFamilyLink, PublicPersonPartyAffiliation } from '../types/publicViews';
+
+const ProfilePublicPropertyDisclosures = import.meta.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES === 'true'
+  ? lazy(() => import('./PublicPropertyDisclosuresPage').then((module) => ({ default: module.ProfilePublicPropertyDisclosures })))
+  : null;
+
 
 const genderLabels: Record<'male' | 'female' | 'unknown', TranslationKey> = {
   male: 'person.gender.male',
@@ -841,6 +846,7 @@ export function PersonPage() {
               </SectionPanel>
             </div>
 
+            {ProfilePublicPropertyDisclosures && <Suspense fallback={null}><ProfilePublicPropertyDisclosures personId={safePersonId} /></Suspense>}
             <div className="grid gap-4 xl:grid-cols-3">
               <div data-person-mobile-finance className="order-2 md:order-none">
                 <SectionPanel title={t('person.financeTitle')} eyebrow={t('person.financeEyebrow')}>

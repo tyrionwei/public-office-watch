@@ -413,3 +413,17 @@ test('hosted worker rejects local data-progress and internal APIs before asset o
   assert.equal(documentResponseStatus('/internal/data-progress', catalog), 404);
   assert.equal(documentResponseStatus('/internal/chat-admin', catalog), 200);
 });
+
+test('asset disclosure direct route is served only for the validated build marker', async () => {
+  const endpoint = 'https://pow4vote.org/asset-disclosures';
+  const marker = '<meta name="pow-public-asset-disclosures" content="2026">';
+  for (const enabled of [false, true]) {
+    const html = enabled ? baseHtml.replace('</head>', marker + '</head>') : baseHtml;
+    const env = { ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) } };
+    const result = await worker.fetch(new Request(endpoint, { headers: { accept: 'text/html' } }), env, {});
+    assert.equal(result.status, enabled ? 200 : 404);
+    const body = await result.text();
+    if (enabled) assert.match(body, /候選人財產申報/);
+    else assert.match(body, /noindex/);
+  }
+});

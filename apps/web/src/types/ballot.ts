@@ -26,6 +26,7 @@ export type BallotMapping = {
 export type BallotStatus = 'confirmed' | 'needs-setting' | 'missing-data' | 'ambiguous';
 export type BallotSetting = 'county' | 'district' | 'village' | 'neighborhood' | 'category';
 export type BallotItem = {
+  mappingId?: string;
   office: BallotOffice;
   status: BallotStatus;
   constituencyName?: string;

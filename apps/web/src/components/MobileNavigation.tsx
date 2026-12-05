@@ -8,11 +8,16 @@ import {
   homePath,
   partiesPath,
   peoplePath,
+  propertyDisclosuresPath,
   supportPath,
   updatesPath,
 } from '../routes/routePaths';
 import { openGlobalChatEvent } from './GlobalChatWidget';
 import { GlobalSearch } from './GlobalSearch';
+
+const assetDisclosuresPath = import.meta.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES === 'true'
+  ? propertyDisclosuresPath()
+  : null;
 
 export type MobilePanel = 'explore' | 'search' | 'more' | null;
 
@@ -37,7 +42,7 @@ const moreItems = [
 
 export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: MobileNavigationProps) {
   const { pathname } = useLocation();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const restoreFocusRef = useRef(false);
@@ -53,7 +58,8 @@ export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: Mobile
   const exploreActive = pathname.startsWith('/people')
     || pathname.startsWith('/elections')
     || pathname.startsWith('/parties')
-    || pathname.startsWith('/regions');
+    || pathname.startsWith('/regions')
+    || pathname === assetDisclosuresPath;
 
   useEffect(() => {
     if (!panel && restoreFocusRef.current) {
@@ -159,6 +165,9 @@ export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: Mobile
               <GlobalSearch id="mobile-global-search" autoFocus onNavigate={() => setPanel(null)} />
             ) : panel === 'explore' ? (
               <nav className="grid gap-2" aria-label={t('nav.mobileExploreTitle')}>
+                {assetDisclosuresPath && <NavLink to={assetDisclosuresPath} onClick={() => setPanel(null)} className="pixel-corners flex min-h-14 items-center border border-accent/60 bg-accent/10 px-4 text-fg focus:outline-none focus:ring-2 focus:ring-accent/40">
+                  {language === 'en' ? 'Asset disclosures' : '財產申報'}
+                </NavLink>}
                 {exploreItems.map((item) => (
                   <NavLink
                     key={item.labelKey}

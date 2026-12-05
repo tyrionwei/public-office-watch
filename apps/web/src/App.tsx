@@ -4,7 +4,7 @@ import { GlobalChatWidget } from './components/GlobalChatWidget';
 import { LanguageProvider, useI18n } from './i18n';
 import { RouteMetadata } from './components/RouteMetadata';
 import { publicDataReadyEvent, refreshConfiguredPublicDataProvider } from './lib/publicDataProviderFactory';
-import { aboutPath, dataGuidancePath, electionsPath, homePath, internalFeedbackAdminPath, internalChatAdminPath, internalDataProgressPath, internalReviewQueuePath, internalUpdateAdminPath, partiesPath, peoplePath, supportPath, updatesPath } from './routes/routePaths';
+import { aboutPath, dataGuidancePath, electionsPath, homePath, internalFeedbackAdminPath, internalChatAdminPath, internalDataProgressPath, internalReviewQueuePath, internalUpdateAdminPath, partiesPath, peoplePath, propertyDisclosuresPath, officialLocalResultsPath, supportPath, updatesPath } from './routes/routePaths';
 import { SelectedRegionProvider } from './selectedRegion';
 import { ThemeProvider } from './theme';
 import { VotingRegionProvider } from './votingRegion';
@@ -27,6 +27,12 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => 
 const InternalChatAdminPage = lazy(() => import('./pages/InternalChatAdminPage').then((module) => ({ default: module.InternalChatAdminPage })));
 const InternalFeedbackAdminPage = lazy(() => import('./pages/InternalFeedbackAdminPage').then((module) => ({ default: module.InternalFeedbackAdminPage })));
 const InternalUpdateAdminPage = lazy(() => import('./pages/InternalUpdateAdminPage').then((module) => ({ default: module.InternalUpdateAdminPage })));
+
+const OfficialLocalResultsPage = lazy(() => import('./pages/OfficialLocalResultsPage').then(module => ({ default: module.OfficialLocalResultsPage })));
+
+const PublicPropertyDisclosuresPage = import.meta.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES === 'true'
+  ? lazy(() => import('./pages/PublicPropertyDisclosuresPage').then((module) => ({ default: module.PublicPropertyDisclosuresPage })))
+  : null;
 
 const InternalReviewQueuePage = import.meta.env.DEV
   ? lazy(() => import('./pages/InternalReviewQueuePage').then((module) => ({ default: module.InternalReviewQueuePage })))
@@ -140,6 +146,7 @@ function AppRoutes({
           <Route path="/people/:personId" element={<PersonPage />} />
           <Route path={electionsPath()} element={<ElectionsPage />} />
           <Route path="/elections/events/:eventKey" element={<ElectionEventPage />} />
+          {PublicPropertyDisclosuresPage ? <Route path={propertyDisclosuresPath()} element={<PublicPropertyDisclosuresPage />} /> : null}
           <Route path="/elections/races/:raceId" element={<RacePage />} />
           <Route path={partiesPath()} element={<PartiesPage />} />
           <Route path="/parties/:partySlug" element={<PartyPage />} />
@@ -148,6 +155,7 @@ function AppRoutes({
           <Route path={supportPath()} element={<SupportPage />} />
           <Route path={updatesPath()} element={<UpdatesPage />} />
           <Route path="/regions/:regionId" element={<RegionPage />} />
+          <Route path={officialLocalResultsPath} element={<OfficialLocalResultsPage />} />
           <Route path="/elections/:electionId" element={<ElectionPage />} />
           <Route path={internalChatAdminPath()} element={<InternalChatAdminPage />} />
           <Route path={internalFeedbackAdminPath()} element={<InternalFeedbackAdminPage />} />

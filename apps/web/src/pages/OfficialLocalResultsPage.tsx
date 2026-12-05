@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { AppShell } from '../components/AppShell';
+import { useI18n } from '../i18n';
+import { ballotMappings2026 } from '../data/ballotMappings2026';
+import winners from '../data/mobileOfficialResults20261204.json';
+import reviewed from '../release-data/platforms-20261206.json';
+
+type Gazette = { kind: 'source' } | { kind: 'text'; body: string } |
+  { kind: 'sections'; body: string; spans: [number, number][] } | { kind: 'summary'; items: [string, string][] };
+const gazettes = reviewed as Record<string, Record<string, Gazette>>;
+const districts = new Map(ballotMappings2026.map(row => [row.id, row.constituencyName]));
+const rows = Object.entries(winners).flatMap(([id, entries]) => entries.map(([ballot, name, url, page, votes]) => ({
+  id, ballot: Number(ballot), name: String(name), url: String(url), page: Number(page), votes: Number(votes), district: districts.get(id) ?? id,
+})));
+const pageSize = 20;
+const keyText = (s: string) => s.normalize('NFC').toLowerCase().replace(/\s+/g, '');
+
+function GazetteText({ row, en }: { row: Exclude<Gazette, { kind: 'source' }>; en: boolean }) {
+  if (row.kind === 'summary') return <><p>{en ? 'Reviewed summary, not a transcription.' : '核對摘要，非逐字稿。'}</p>
+    <ul className="list-disc space-y-2 pl-5">{row.items.map(([label, value]) => <li key={label}><strong>{label}</strong>：{value}</li>)}</ul></>;
+  if (row.kind === 'text') return <p className="whitespace-pre-wrap break-words">{row.body}</p>;
+  return <div lang="zh-Hant" className="space-y-3">{row.spans.map(([start], i) =>
+    <p className="whitespace-pre-wrap break-words border-l border-line pl-3" key={start}>{row.body.slice(i ? start : 0, row.spans[i + 1]?.[0] ?? row.body.length)}</p>)}</div>;
+}
+
+export function OfficialLocalResultsPage() {
+  const { language } = useI18n();
+  const en = language === 'en';
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const filtered = rows.filter(row => keyText(row.name + row.district).includes(keyText(query)));
+  const button = 'min-h-11 rounded border border-line px-3 py-2 disabled:opacity-40';
+  return <AppShell><section className="mx-auto w-full max-w-4xl space-y-4 p-3 text-fg md:p-6">
+    <h1 className="font-display text-2xl font-bold text-white">{en ? '2026 official results and gazettes' : '2026 正式當選與公報政見'}</h1>
+    <p>{en ? '940 announced winners in 242 races. Hualien magistrate is held pending the recount; council races are included.' : '本版收錄 242 場的 940 位正式當選人。花蓮縣長因驗票暫緩，花蓮議員照常收錄。'}</p>
+    <p className="flex flex-wrap gap-3"><a className="text-accent underline" href="https://web.cec.gov.tw/central/article/66572">{en ? 'December 4 CEC proclamation' : '12/4 中選會正式公告'}</a>
+      <a className="text-accent underline" href="https://www.judicial.gov.tw/tw/cp-1888-1662002-91d33-1.html">{en ? 'Hualien recount' : '花蓮縣長驗票進度'}</a></p>
+    <p className="text-sm text-slate-400">{en ? 'Gazette text does not replace prior sources or create new pledge voting.' : '公報內容不替換既有政黨政見，也不新增履約投票。'}</p>
+    <label className="grid gap-1">{en ? 'Search name or constituency' : '查姓名或選區'}<input value={query} maxLength={100} onChange={event => { setQuery(event.target.value); setPage(0); }} className="min-h-11 w-full rounded border border-line bg-panel p-2" /></label>
+    <p role="status">{en ? 'Matches' : '符合筆數'}：{filtered.length}</p>
+    <ul className="space-y-2">{filtered.slice(page * pageSize, (page + 1) * pageSize).map(row => {
+      const gazette = gazettes[row.id]?.[row.ballot];
+      return <li key={row.id + ':' + row.ballot} className="min-w-0 rounded border border-line bg-panel p-3">
+        <p>{row.district} · <strong>{row.ballot} {row.name}</strong> · {row.votes.toLocaleString(language)} {en ? 'votes' : '票'}</p>
+        <p className="flex flex-wrap gap-3 py-2"><a className="text-accent underline" href={'https://web.cec.gov.tw/api/file/75e342d7-567e-48b9-bf11-bf9bf690df09.pdf#page=' + row.page}>{en ? 'Proclamation page' : '公告頁碼'} {row.page}</a>
+          <a className="text-accent underline" href={row.url}>{en ? 'Official gazette' : '官方公報原頁'}</a></p>
+        {gazette && gazette.kind !== 'source' && <details><summary className="cursor-pointer py-2 text-accent">{en ? 'Read the gazette' : '展開公報政見'}</summary><GazetteText row={gazette} en={en} /></details>}
+      </li>;
+    })}</ul>
+    <div className="flex gap-3"><button type="button" className={button} disabled={page === 0} onClick={() => setPage(page - 1)}>{en ? 'Previous' : '上一頁'}</button>
+      <button type="button" className={button} disabled={(page + 1) * pageSize >= filtered.length} onClick={() => setPage(page + 1)}>{en ? 'Next' : '下一頁'}</button></div>
+  </section></AppShell>;
+}

@@ -170,6 +170,7 @@ test('production routes load real public data without application failures', asy
 
 
 test('production mobile voting area maps a neighborhood without sending it to Supabase', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-28T02:00:00Z'));
   const pollingRequests: Array<{ url: string; payload: Record<string, unknown> }> = [];
   const apiFailures: string[] = [];
   const browserFailures: string[] = [];

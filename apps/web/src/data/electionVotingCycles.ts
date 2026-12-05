@@ -9,6 +9,7 @@ export type VotingCycleArea = {
 export type ElectionVotingCycle = {
   id: string;
   electionEventKey?: string;
+  electionIds?: readonly string[];
   title: {
     'zh-TW': string;
     en: string;

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createDataProgressReader } from './build/internalDataProgress';
 import { createInternalReviewGuard, internalErrorStatus, readJsonBody, validateInternalSupabaseUrl, type InternalRequest } from './build/internalReviewSecurity';
 import { defineConfig, type Plugin } from 'vite';
+import { buildProfilePropertyShards } from './build/profilePropertyShards';
 import react from '@vitejs/plugin-react';
 import { sites } from './build/sites-vite-plugin';
 import { pwaShellVersionPlugin } from './build/pwaShellVersion.mjs';
@@ -846,6 +847,8 @@ function internalReviewApiPlugin(): Plugin {
 
 export default defineConfig(({ mode }) => {
   let publicAssetDisclosuresValidated = false;
+  let profileAssets: ReturnType<typeof buildProfilePropertyShards> | undefined;
+  const profileVirtualId = 'virtual:pow-property-profiles';
   return ({
   ...(mode === 'local-election-review' ? { server: { host: '127.0.0.1' } } : {}),
   plugins: [{
@@ -858,21 +861,40 @@ export default defineConfig(({ mode }) => {
           : { html, tags: [{ tag: 'meta', attrs: { name: 'pow-public-asset-disclosures', content: '2026' }, injectTo: 'head' }] };
       },
     },
-    apply: 'build',
+    resolveId(source) {
+      if (source === profileVirtualId || source.startsWith(profileVirtualId + '/')) return '\0' + source;
+    },
+    load(id) {
+      const virtualId = '\0' + profileVirtualId;
+      if (id === virtualId) {
+        const people = JSON.stringify(Array.from(profileAssets?.people ?? []));
+        const loaders = Array.from(profileAssets?.shards.keys() ?? [], (bucket) =>
+          JSON.stringify(bucket) + ': () => import(' + JSON.stringify(profileVirtualId + '/' + bucket) + ')').join(',');
+        return 'const people = new Map(' + people + '); const loaders = {' + loaders + '};'
+          + 'export function loadPropertyProfile(id) { const bucket = people.get(id);'
+          + 'return bucket === undefined ? undefined : loaders[bucket]().then((module) => module.default); }';
+      }
+      if (id.startsWith(virtualId + '/')) {
+        const shard = profileAssets?.shards.get(id.slice(virtualId.length + 1));
+        if (shard) return 'export default ' + JSON.stringify(shard) + ';';
+      }
+    },
     configResolved(config) {
       if (config.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES !== 'true') return;
       const sha256 = (contents: Uint8Array) => createHash('sha256').update(contents).digest('hex');
       const readFile = (filename: string) => fs.readFileSync(path.resolve(config.root, 'src/release-data', filename));
       const expectedManifestHash = config.env.VITE_PUBLIC_ASSET_DISCLOSURES_MANIFEST_SHA256;
-      if (!/^[0-9a-f]{64}$/.test(expectedManifestHash ?? '')) {
+      const requiresPin = config.command === 'build' || expectedManifestHash !== undefined;
+      if (requiresPin && !/^[0-9a-f]{64}$/.test(expectedManifestHash ?? '')) {
         throw new Error('Public asset disclosures require an explicitly pinned approval manifest SHA-256.');
       }
       const manifestBytes = readFile('property-manifest.json');
-      if (sha256(manifestBytes) !== expectedManifestHash) throw new Error('Public asset disclosure manifest SHA-256 mismatch.');
+      if (requiresPin && sha256(manifestBytes) !== expectedManifestHash) throw new Error('Public asset disclosure manifest SHA-256 mismatch.');
       const manifest = JSON.parse(manifestBytes.toString('utf8'));
       if (manifest.schemaVersion !== 1 || manifest.year !== 2026 || !manifest.files || !manifest.counts) {
         throw new Error('Unsupported public asset disclosure manifest.');
       }
+      const files = new Map<string, unknown[]>();
       for (const [filename, count] of [
         ['property-index.json', manifest.counts.candidates],
         ['property-categories.json', manifest.counts.summaries],
@@ -883,8 +905,13 @@ export default defineConfig(({ mode }) => {
         if (!Array.isArray(rows) || rows.length === 0 || rows.length !== count) {
           throw new Error('Public asset disclosure counts mismatch: ' + filename);
         }
+        files.set(filename, rows);
       }
-      publicAssetDisclosuresValidated = true;
+      profileAssets = buildProfilePropertyShards(
+        files.get('property-index.json') as Parameters<typeof buildProfilePropertyShards>[0],
+        files.get('property-categories.json') as Parameters<typeof buildProfilePropertyShards>[1],
+      );
+      publicAssetDisclosuresValidated = config.command === 'build';
     },
     generateBundle(_options, bundle) {
       for (const output of Object.values(bundle)) {

@@ -1,7 +1,7 @@
 import { hasProvenPropertySummary } from '../lib/propertyDisclosureLineage';
 import { propertyDisclosuresPath } from '../routes/routePaths';
 import type { PropertyRecord, PropertySample, PropertySummary } from '../types/propertyDisclosure';
-import { ProfilePropertyDisclosures, PropertyDisclosuresDirectory, propertyCitiesEn } from './PropertyDisclosuresView';
+import { PropertyDisclosuresDirectory, propertyCitiesEn } from './PropertyDisclosuresView';
 
 const assets = import.meta.glob('../release-data/property-{index,categories}.json', { eager: true, import: 'default' });
 const entries = assets['../release-data/property-index.json'] as PropertyRecord[];
@@ -21,8 +21,4 @@ const config = { entries, getSummary, directoryPath: propertyDisclosuresPath() }
 
 export function PublicPropertyDisclosuresPage() {
   return <PropertyDisclosuresDirectory {...config} />;
-}
-
-export function ProfilePublicPropertyDisclosures({ personId }: { personId: string }) {
-  return <ProfilePropertyDisclosures {...config} personId={personId} />;
 }

@@ -4,6 +4,7 @@ import { useI18n } from '../i18n';
 import { ballotMappings2026 } from '../data/ballotMappings2026';
 import winners from '../data/mobileOfficialResults20261204.json';
 import reviewed from '../release-data/platforms-20261206.json';
+import { splitReviewedGazette } from '../lib/splitReviewedGazette';
 
 type Gazette = { kind: 'source' } | { kind: 'text'; body: string } |
   { kind: 'sections'; body: string; spans: [number, number][] } | { kind: 'summary'; items: [string, string][] };
@@ -19,8 +20,19 @@ function GazetteText({ row, en }: { row: Exclude<Gazette, { kind: 'source' }>; e
   if (row.kind === 'summary') return <><p>{en ? 'Reviewed summary, not a transcription.' : '核對摘要，非逐字稿。'}</p>
     <ul className="list-disc space-y-2 pl-5">{row.items.map(([label, value]) => <li key={label}><strong>{label}</strong>：{value}</li>)}</ul></>;
   if (row.kind === 'text') return <p className="whitespace-pre-wrap break-words">{row.body}</p>;
-  return <div lang="zh-Hant" className="space-y-3">{row.spans.map(([start], i) =>
-    <p className="whitespace-pre-wrap break-words border-l border-line pl-3" key={start}>{row.body.slice(i ? start : 0, row.spans[i + 1]?.[0] ?? row.body.length)}</p>)}</div>;
+  const parts = splitReviewedGazette(row.body, row.spans);
+  if (!parts) return <p lang="zh-Hant" className="whitespace-pre-wrap break-words">{row.body}</p>;
+  return <div lang="zh-Hant" className="space-y-3">{parts.map(part => {
+    if (part.kind === 'section') {
+      return <p className="whitespace-pre-wrap break-words border-l border-line pl-3" key={part.start}>{part.text}</p>;
+    }
+    if (!part.text.trim()) return null;
+    const label = part.kind === 'preface' ? (en ? 'Preface' : '\u524d\u8a00') : (en ? 'Note' : '\u9644\u8a18');
+    return <aside className="space-y-1 text-sm text-slate-400" key={part.start}>
+      <span lang={en ? 'en' : 'zh-Hant'} className="font-semibold">{label}</span>
+      <p className="whitespace-pre-wrap break-words">{part.text}</p>
+    </aside>;
+  })}</div>;
 }
 
 export function OfficialLocalResultsPage() {

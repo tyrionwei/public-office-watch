@@ -35,7 +35,7 @@ import { partyTheme } from '../styles/partyThemes';
 import type { PublicCandidate, PublicPersonClaim, PublicPersonFamilyLink, PublicPersonPartyAffiliation } from '../types/publicViews';
 
 const ProfilePublicPropertyDisclosures = import.meta.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES === 'true'
-  ? lazy(() => import('./PublicPropertyDisclosuresPage').then((module) => ({ default: module.ProfilePublicPropertyDisclosures })))
+  ? lazy(() => import('./PublicProfilePropertyDisclosures'))
   : null;
 
 

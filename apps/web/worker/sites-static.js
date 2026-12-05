@@ -147,6 +147,7 @@ async function loadSeoCatalogGroup(env, origin, group, pathname = null) {
 }
 
 function catalogGroupForPathname(pathname) {
+  if (staticSitemapPaths.includes(pathname)) return null;
   if (/^\/people\/[^/]+$/.test(pathname)) return 'people';
   if (/^\/parties\/[^/]+$/.test(pathname)) return 'parties';
   if (/^\/regions\/[^/]+$/.test(pathname)) return 'regions';
@@ -172,6 +173,19 @@ function documentMetadata(pathname, catalog = emptySeoCatalog, publicAssetDisclo
   if (pathname.startsWith('/internal/')) {
     return { title: '內部管理', description: '本站內部管理頁面。', noIndex: true };
   }
+
+  const staticMetadata = {
+    '/': { title: siteName, description: defaultDescription, home: true },
+    '/people': { title: '人物', description: '瀏覽臺灣公職人物的經歷、黨籍、參選紀錄、政見與公開資料來源。' },
+    '/elections/2026-results': { title: '2026 正式當選與公報政見', description: '查閱 2026 地方選舉正式當選名單與官方公報。' },
+    '/elections': { title: '選舉', description: '瀏覽臺灣歷屆選舉、選區、候選人、當選結果與政見比較。' },
+    '/parties': { title: '政黨與政治獻金', description: '比較臺灣政黨、現任人員、候選人、政治獻金與公開資料統計。' },
+    '/updates': { title: '公開更新動態', description: '查看公職資料觀測站最近已審核並公開的資料新增、修正與功能更新。' },
+    '/data-guidance': { title: '資料說明', description: '了解公職資料觀測站如何蒐集、審核、引用與呈現公開資料。' },
+    '/about': { title: '關於本站', description: '認識公職資料觀測站的目標、資料原則與開源開發方式。' },
+    '/support': { title: '支持本站', description: '自願支持公職資料觀測站的主機、公開資料維護與持續開發成本。' },
+  };
+  if (Object.hasOwn(staticMetadata, pathname)) return staticMetadata[pathname];
 
   const catalogPage = getCatalogPage(pathname, catalog);
   if (catalogPage) {
@@ -205,19 +219,7 @@ function documentMetadata(pathname, catalog = emptySeoCatalog, publicAssetDisclo
     return { title: '選舉資料', description: '查看候選人、選區、得票結果與公開選舉資料來源。', noIndex: hasCatalog };
   }
 
-  const staticMetadata = {
-    '/': { title: siteName, description: defaultDescription, home: true },
-    '/people': { title: '人物', description: '瀏覽臺灣公職人物的經歷、黨籍、參選紀錄、政見與公開資料來源。' },
-    '/elections/2026-results': { title: '2026 正式當選與公報政見', description: '查閱 2026 地方選舉正式當選名單與官方公報。' },
-    '/elections': { title: '選舉', description: '瀏覽臺灣歷屆選舉、選區、候選人、當選結果與政見比較。' },
-    '/parties': { title: '政黨與政治獻金', description: '比較臺灣政黨、現任人員、候選人、政治獻金與公開資料統計。' },
-    '/updates': { title: '公開更新動態', description: '查看公職資料觀測站最近已審核並公開的資料新增、修正與功能更新。' },
-    '/data-guidance': { title: '資料說明', description: '了解公職資料觀測站如何蒐集、審核、引用與呈現公開資料。' },
-    '/about': { title: '關於本站', description: '認識公職資料觀測站的目標、資料原則與開源開發方式。' },
-    '/support': { title: '支持本站', description: '自願支持公職資料觀測站的主機、公開資料維護與持續開發成本。' },
-  };
-
-  return staticMetadata[pathname] ?? {
+  return {
     title: '找不到頁面',
     description: '找不到指定的公開頁面。',
     noIndex: true,

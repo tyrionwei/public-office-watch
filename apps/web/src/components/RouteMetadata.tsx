@@ -139,6 +139,13 @@ function routeMetadata(pathname: string, language: 'zh-TW' | 'en', t: ReturnType
     };
   }
 
+  if (segments.length === 2 && segments[0] === 'elections' && segments[1] === '2026-results') {
+    return {
+      title: isEnglish ? '2026 official election results and gazette platforms' : '2026 正式當選與公報政見',
+      description: isEnglish ? 'Browse the officially announced winners of Taiwan’s 2026 local elections and their official gazettes.' : '查閱 2026 地方選舉正式當選名單與官方公報。',
+    };
+  }
+
   if (segments[0] === 'elections' && segments[1]) {
     const election = publicDataProvider.getElectionById(safeDecode(segments[1]));
     const name = election?.name ?? (isEnglish ? 'Election' : '選舉資料');
@@ -227,7 +234,7 @@ function routeShareContext(
 ) {
   const defaultContext = {
     metadata,
-    canonicalPath: pathname,
+    canonicalPath: pathname === '/elections/2026-results/' ? '/elections/2026-results' : pathname,
     imagePath: '/og.png',
     imageAlt: `${siteName}｜${englishSiteName}`,
   };

@@ -654,6 +654,7 @@ test('mobile explicit browsing takes priority over my election', { tag: '@mobile
 });
 
 test('mobile my election uses the saved voting county and keeps research layout on desktop', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-28T02:00:00Z'));
   const homePayloads: Array<Record<string, unknown>> = [];
   page.on('request', (request) => {
     if (!request.url().includes('/rest/v1/rpc/home_page_for')) return;
@@ -729,6 +730,7 @@ test('mobile my election uses the saved voting county and keeps research layout 
 });
 
 test('mobile browsing region never overrides the saved voting area', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-28T02:00:00Z'));
   const homePayloads: Array<Record<string, unknown>> = [];
   page.on('request', (request) => {
     if (!request.url().includes('/rest/v1/rpc/home_page_for')) return;
@@ -1805,5 +1807,27 @@ test('elections page groups elections into events and opens race detail', async 
     await expect(page).toHaveURL(filteredEventUrl);
   }
 
+  await expectNoHorizontalOverflow(page);
+});
+
+test('mobile post-election homepage separates pending results from voting day', { tag: '@mobile-ci' }, async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-03T04:00:00Z'));
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.addInitScript(() => {
+    localStorage.setItem('public-office-watch-chat-nudge-seen-at-v1', String(Date.now()));
+    localStorage.setItem('public-office-watch.voting-region-preference.v1', JSON.stringify({
+      county: { id: 'taipei-city', name: '臺北市' },
+      district: { id: 'district-63000010', name: '松山區' },
+      village: { id: 'village-63000010002', name: '莊敬里' },
+      ballotCategory: 'general', source: 'manual', confirmedAt: '2026-12-03T00:00:00Z',
+    }));
+  });
+  await page.goto('/');
+  const results = page.locator('[data-mobile-official-results]');
+  await expect(results.getByRole('heading', { level: 1, name: '我的選區誰當選？' })).toBeVisible();
+  await expect(results.getByText('本站尚未收錄可核驗的正式當選公告。', { exact: true })).toHaveCount(2);
+  await expect(results.getByRole('link', { name: '查看選區與政見' })).toHaveCount(2);
+  await expect(results.getByText('當選', { exact: true })).toHaveCount(0);
+  await expect(page.locator('[data-mobile-candidate-roster]')).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 });

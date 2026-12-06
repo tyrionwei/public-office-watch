@@ -56,6 +56,13 @@ function routeMetadata(pathname: string, language: 'zh-TW' | 'en', t: ReturnType
   const segments = pathname.split('/').filter(Boolean);
   const isEnglish = language === 'en';
 
+  if (segments.length === 1 && segments[0] === 'asset-disclosures' && import.meta.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES === 'true') {
+    return {
+      title: isEnglish ? 'Candidate asset disclosures' : '候選人財產申報',
+      description: isEnglish ? 'Browse candidate asset disclosures, source notes and official filings by year and county or city.' : '按選舉年份與縣市瀏覽候選人財產申報摘要、官方原件及來源說明。',
+    };
+  }
+
   if (segments[0] === 'internal') {
     return {
       title: isEnglish ? 'Internal administration' : '內部管理',
@@ -129,6 +136,13 @@ function routeMetadata(pathname: string, language: 'zh-TW' | 'en', t: ReturnType
       title: name,
       description: detailDescription(language, name, 'event'),
       unresolved: !event,
+    };
+  }
+
+  if (segments.length === 2 && segments[0] === 'elections' && segments[1] === '2026-results') {
+    return {
+      title: isEnglish ? '2026 official election results and gazette platforms' : '2026 正式當選與公報政見',
+      description: isEnglish ? 'Browse the officially announced winners of Taiwan’s 2026 local elections and their official gazettes.' : '查閱 2026 地方選舉正式當選名單與官方公報。',
     };
   }
 
@@ -220,7 +234,7 @@ function routeShareContext(
 ) {
   const defaultContext = {
     metadata,
-    canonicalPath: pathname,
+    canonicalPath: pathname === '/elections/2026-results/' ? '/elections/2026-results' : pathname,
     imagePath: '/og.png',
     imageAlt: `${siteName}｜${englishSiteName}`,
   };

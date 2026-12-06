@@ -9,6 +9,7 @@ const preference = {
 };
 
 test('平原專席顯示五票；新分里連到獨立選區頁', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-28T02:00:00Z'));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.evaluate(({ key, base }) => localStorage.setItem(key, JSON.stringify({
@@ -34,6 +35,7 @@ test('平原專席顯示五票；新分里連到獨立選區頁', async ({ page 
 });
 
 test('舊戶籍補類別後手機與桌機共用選票；瀏覽不改戶籍且網址不含類別', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-28T02:00:00Z'));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(({ key, value }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(value));

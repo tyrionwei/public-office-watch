@@ -86,3 +86,7 @@ export function internalUpdateAdminPath() {
 }
 
 export function internalFeedbackAdminPath() { return "/internal/feedback-admin"; }
+
+export const officialLocalResultsPath = '/elections/2026-results';
+
+export function propertyDisclosuresPath() { return '/asset-disclosures'; }

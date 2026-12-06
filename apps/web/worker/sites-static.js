@@ -6,7 +6,7 @@ const englishSiteName = 'Public Office Watch';
 const defaultDescription = '查詢臺灣公職人物、政黨、選舉、候選人政見、政治獻金與公開資料來源。';
 const canonicalSiteOrigin = 'https://pow4vote.org';
 const contentSecurityPolicy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; upgrade-insecure-requests";
-const staticSitemapPaths = ['/', '/people', '/elections', '/parties', '/updates', '/data-guidance', '/about', '/support'];
+const staticSitemapPaths = ['/', '/people', '/elections', '/elections/2026-results', '/parties', '/updates', '/data-guidance', '/about', '/support'];
 const dynamicSitemapGroups = ['people', 'parties', 'regions', 'elections', 'events', 'races'];
 const internalDocumentPaths = new Set([
   '/internal/chat-admin',
@@ -147,6 +147,7 @@ async function loadSeoCatalogGroup(env, origin, group, pathname = null) {
 }
 
 function catalogGroupForPathname(pathname) {
+  if (staticSitemapPaths.includes(pathname)) return null;
   if (/^\/people\/[^/]+$/.test(pathname)) return 'people';
   if (/^\/parties\/[^/]+$/.test(pathname)) return 'parties';
   if (/^\/regions\/[^/]+$/.test(pathname)) return 'regions';
@@ -161,10 +162,30 @@ function getCatalogPage(pathname, catalog) {
   return catalog?.pages?.find((page) => page.path === pathname) ?? null;
 }
 
-function documentMetadata(pathname, catalog = emptySeoCatalog) {
+function hasPublicAssetDisclosures(html) {
+  return /<meta name="pow-public-asset-disclosures" content="2026"\s*\/?\s*>/.test(html);
+}
+
+function documentMetadata(pathname, catalog = emptySeoCatalog, publicAssetDisclosures = false) {
+  if (pathname === '/asset-disclosures' && publicAssetDisclosures) {
+    return { title: '候選人財產申報', description: '按選舉年份與縣市瀏覽候選人財產申報摘要、官方原件及來源說明。' };
+  }
   if (pathname.startsWith('/internal/')) {
     return { title: '內部管理', description: '本站內部管理頁面。', noIndex: true };
   }
+
+  const staticMetadata = {
+    '/': { title: siteName, description: defaultDescription, home: true },
+    '/people': { title: '人物', description: '瀏覽臺灣公職人物的經歷、黨籍、參選紀錄、政見與公開資料來源。' },
+    '/elections/2026-results': { title: '2026 正式當選與公報政見', description: '查閱 2026 地方選舉正式當選名單與官方公報。' },
+    '/elections': { title: '選舉', description: '瀏覽臺灣歷屆選舉、選區、候選人、當選結果與政見比較。' },
+    '/parties': { title: '政黨與政治獻金', description: '比較臺灣政黨、現任人員、候選人、政治獻金與公開資料統計。' },
+    '/updates': { title: '公開更新動態', description: '查看公職資料觀測站最近已審核並公開的資料新增、修正與功能更新。' },
+    '/data-guidance': { title: '資料說明', description: '了解公職資料觀測站如何蒐集、審核、引用與呈現公開資料。' },
+    '/about': { title: '關於本站', description: '認識公職資料觀測站的目標、資料原則與開源開發方式。' },
+    '/support': { title: '支持本站', description: '自願支持公職資料觀測站的主機、公開資料維護與持續開發成本。' },
+  };
+  if (Object.hasOwn(staticMetadata, pathname)) return staticMetadata[pathname];
 
   const catalogPage = getCatalogPage(pathname, catalog);
   if (catalogPage) {
@@ -198,18 +219,7 @@ function documentMetadata(pathname, catalog = emptySeoCatalog) {
     return { title: '選舉資料', description: '查看候選人、選區、得票結果與公開選舉資料來源。', noIndex: hasCatalog };
   }
 
-  const staticMetadata = {
-    '/': { title: siteName, description: defaultDescription, home: true },
-    '/people': { title: '人物', description: '瀏覽臺灣公職人物的經歷、黨籍、參選紀錄、政見與公開資料來源。' },
-    '/elections': { title: '選舉', description: '瀏覽臺灣歷屆選舉、選區、候選人、當選結果與政見比較。' },
-    '/parties': { title: '政黨與政治獻金', description: '比較臺灣政黨、現任人員、候選人、政治獻金與公開資料統計。' },
-    '/updates': { title: '公開更新動態', description: '查看公職資料觀測站最近已審核並公開的資料新增、修正與功能更新。' },
-    '/data-guidance': { title: '資料說明', description: '了解公職資料觀測站如何蒐集、審核、引用與呈現公開資料。' },
-    '/about': { title: '關於本站', description: '認識公職資料觀測站的目標、資料原則與開源開發方式。' },
-    '/support': { title: '支持本站', description: '自願支持公職資料觀測站的主機、公開資料維護與持續開發成本。' },
-  };
-
-  return staticMetadata[pathname] ?? {
+  return {
     title: '找不到頁面',
     description: '找不到指定的公開頁面。',
     noIndex: true,
@@ -237,7 +247,8 @@ function stripManagedMetadata(html) {
     .replace(/<script\s+id=["']public-office-watch-server-structured-data["'][^>]*>[\s\S]*?<\/script>\s*/gi, '');
 }
 
-function documentResponseStatus(pathname, catalog = emptySeoCatalog) {
+function documentResponseStatus(pathname, catalog = emptySeoCatalog, publicAssetDisclosures = false) {
+  if (pathname === '/asset-disclosures') return publicAssetDisclosures ? 200 : 404;
   if (staticSitemapPaths.includes(pathname) || internalDocumentPaths.has(pathname)) return 200;
   const group = catalogGroupForPathname(pathname);
   if (!group) return 404;
@@ -329,7 +340,7 @@ function renderPublicSummary(summary) {
 function injectDocumentMetadata(html, requestUrl, catalog = emptySeoCatalog, siteOrigin = canonicalSiteOrigin) {
   const url = new URL(requestUrl);
   const pathname = url.pathname.replace(/\/$/, '') || '/';
-  const baseMetadata = documentMetadata(pathname, catalog);
+  const baseMetadata = documentMetadata(pathname, catalog, hasPublicAssetDisclosures(html));
   const shareContext = documentShareContext(url, pathname, baseMetadata, catalog);
   const metadata = shareContext.metadata;
   const canonicalUrl = new URL(shareContext.canonicalPath, siteOrigin).toString();
@@ -522,7 +533,7 @@ const worker = {
       for (const name of ['etag', 'last-modified', 'content-length', 'content-range', 'content-encoding', 'content-md5', 'digest']) headers.delete(name);
       headers.set('content-type', 'text/html; charset=utf-8');
       return addSecurityHeaders(new Response(responseBody(html), {
-        status: documentResponseStatus(pathname, catalog), headers,
+        status: documentResponseStatus(pathname, catalog, hasPublicAssetDisclosures(sourceHtml)), headers,
       }), pathname);
     }
 

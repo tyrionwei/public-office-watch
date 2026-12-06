@@ -45,6 +45,15 @@ test('client navigation removes stale server JSON-LD even while the next entity 
   await expect.poll(() => page.locator('script[type="application/ld+json"]').allTextContents()).not.toEqual(expect.arrayContaining([expect.stringContaining('Current Person B')]));
 });
 
+test('the official results route has static client metadata without a loaded election', async ({ page }) => {
+  await page.goto(fixture.origin + '/?metadata&route=/people/server-a');
+  await expect(page.getByRole('heading', { name: 'Metadata fixture' })).toBeVisible();
+  await page.evaluate(() => window.__navigateMetadata('/elections/2026-results/?q=1'));
+  await expect(page).toHaveTitle(/^2026 official election results and gazette platforms/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://pow4vote.org/elections/2026-results');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow,max-image-preview:large');
+});
+
 test('a rejected lazy import shows a focused recovery screen; reload recovers and preserves preferences', async ({ page }) => {
   let failChunk = true;
   await page.route('**/lazy-page.jsx*', route => failChunk ? route.abort('failed') : route.continue());

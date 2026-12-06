@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "year": 2026,
+  "sourceSnapshot": {
+    "url": "https://gazette2026.taiwangogo.tw/rankings/",
+    "sha256": "ac00fa0493f07720a74f8cca743443e91a3885042a9193b5e2f62f73209208bd",
+    "capturedAt": "2026-12-01T17:19:45.321Z"
+  },
+  "attribution": {
+    "publisher": "台灣前進｜民間版選舉公報",
+    "methodologyUrl": "https://gazette2026.taiwangogo.tw/data-sources/",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "scopeNote": "Compiled estimates are not official totals or net wealth. No official PDF, photograph, logo or non-aggregate filing detail is redistributed. The output is filtered; an upstream zero without a valued category is shown as unavailable."
+  },
+  "files": {
+    "property-index.json": "54a3525a702798081eea30153f26ed32eab6a6e3ec4f0b1a31023f1228d361dd",
+    "property-categories.json": "8e42a84479a6cc9bdc1b6d17c34fc8944243d5d6f71ad48ff908da41713323b5"
+  },
+  "counts": {
+    "candidates": 1574,
+    "officialDocuments": 1596,
+    "summaries": 1534,
+    "summariesWithTotal": 1479,
+    "summariesWithoutTotal": 55,
+    "officialOnly": 40,
+    "linkedPeople": 1344,
+    "normalizedUnsupportedZeros": 21,
+    "retainedCoveredZeros": 3
+  },
+  "valuationLimits": {
+    "candidacies": 506,
+    "byFlag": {
+      "land_use_varies": 360,
+      "limited_land_comps": 226,
+      "missing_land_zoning": 76,
+      "separate_land_unknown_acquired_date": 2,
+      "separate_land_different_acquired_date": 24
+    }
+  },
+  "versionReconciliation": [
+    {
+      "id": "2026-66000-13-8",
+      "financialPdf": "https://pdps-dec.cec.gov.tw/release/formal/files/2324.pdf",
+      "financialSha256": "1e7043d7c397846f66d4e47822ef0eee09dc516e075b4534ea44a409ee90bad7",
+      "financialPages": 13,
+      "correctionPdf": "https://pdps-dec.cec.gov.tw/release/formal/files/3283.pdf",
+      "correctionSha256": "07b10fe3e10e9668cc6e222c71cf4b8c1a216025cbea47448ddb494fff1c07ff",
+      "correctionPages": 1,
+      "selection": "basic-details-only-correction-retained-original-financial-schedules",
+      "filingDate": "2026-08-27",
+      "officialDirectory": "https://pdps-dec.cec.gov.tw/release/formal/Page7_17_13.html",
+      "publisherCard": "https://gazette2026.taiwangogo.tw/candidates/d629e5d7-c66f-529b-8430-542b4764d718/cards/property/"
+    }
+  ],
+  "profileReconciliation": {
+    "baselineReleaseId": "67c14b33-7ed1-46be-91c6-2e48c3cc73c7",
+    "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+    "evidenceSha256": "33e228b9762e0df4e79291a45b8b6386e0f1d263d13eb6335e6304296c412e3f",
+    "acceptedAdditionalLinks": 16
+  }
+}

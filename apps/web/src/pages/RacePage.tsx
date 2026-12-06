@@ -608,7 +608,7 @@ export function RacePage() {
         {!isReferendum && !isPartyList && selectedCandidates.length > 0 ? (
           <CandidateComparisonPanel
             candidates={selectedCandidates}
-            raceRoster={candidates}
+            raceRoster={detail.candidates}
             profiles={comparisonProfiles}
             gazetteRace={comparisonMatches ? comparisonResult.gazetteRace : null}
             loading={comparisonLoading}

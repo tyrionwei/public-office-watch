@@ -52,3 +52,23 @@ test('all 728 reviewed records retain byte-equivalent text and exact policy slic
   }
   assert.equal(count, 728);
 });
+
+test('follow-up language scan keeps real measures while demoting campaign furniture', () => {
+  const partsFor = (race, number) => { const {body,spans} = data[race][number]; return splitReviewedGazette(body,spans); };
+  const sections = parts => parts.filter(p => p.kind === 'section').map(p => p.text).join('\n');
+  const notes = parts => parts.filter(p => p.kind !== 'section').map(p => p.text).join('\n');
+  const cases = [
+    ['2026-10018-councilor-5', 1, /更多資訊請搜尋臉書粉專或官網/u],
+    ['2026-10018-councilor-4', 1, /懇請支持/u],
+    ['2026-68000-councilor-7', 2, /懇請支持/u]
+  ];
+  for(const [race,number,excluded] of cases){
+    const parts = partsFor(race,number);
+    assert.match(notes(parts),excluded);
+    assert.doesNotMatch(sections(parts),excluded);
+  }
+  assert.ok(Object.values(data).flatMap(Object.values).some(x =>
+    x.kind === 'sections' && sections(splitReviewedGazette(x.body,x.spans)).includes('食材履歷 QR Code')));
+  assert.ok(Object.values(data).flatMap(Object.values).some(x =>
+    x.kind === 'sections' && /低劑量斷層掃描/u.test(sections(splitReviewedGazette(x.body,x.spans)))));
+});

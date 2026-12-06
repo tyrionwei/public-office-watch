@@ -96,5 +96,12 @@ test('release-only identity evidence binds by both IDs and rejects ballot or nam
     }
     assert.equal(releaseGazetteForComparison({...fixture, entries:[{...entry, identity:undefined}]},c,p),null);
     assert.equal(releaseGazetteForComparison(fixture,c,{...p,candidate_records:[c,c]}),null);
+    const drifted = { ...c, candidate_id: 'new-candidate', person_id: 'new-person',
+      candidate_no: String(entry.ballot), person_name: entry.name };
+    const driftedProfile = { person: { person_id: drifted.person_id }, candidate_records: [drifted] };
+    assert.equal(releaseGazetteForComparison(fixture, drifted, driftedProfile), null);
+    const linkedWithOfficialNumber = { ...c, candidate_no: String(entry.ballot) };
+    assert.ok(releaseGazetteForComparison(fixture, linkedWithOfficialNumber,
+      { ...p, candidate_records: [linkedWithOfficialNumber] }));
   }
 });

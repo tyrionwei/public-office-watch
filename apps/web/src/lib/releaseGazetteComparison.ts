@@ -39,7 +39,7 @@ export function releaseGazetteForComparison(
       && identity.electionId === candidate.election_id && identity.officialName === entry.name
       && identity.publicName === candidate.person_name && identity.publicName === linked.person_name
       && publishedBallotStillMatches(candidate.candidate_no) && publishedBallotStillMatches(linked.candidate_no);
-  if (!exact && !verified) return null;
+  if (identity ? !verified : !exact) return null;
   const { gazette } = entry;
   let url: URL;
   try { url = new URL(entry.url); } catch { return null; }

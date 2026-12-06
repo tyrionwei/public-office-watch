@@ -24,6 +24,8 @@
     "build/profilePropertyShards.ts",
     "build/releaseGazetteRaceChunks.ts",
     "src/types/releaseGazette.ts",
+    "src/data/ballotMappings2026.ts",
+    "src/types/ballot.ts",
     "src/types/propertyDisclosure.ts",
     "build/participationDevProxy.ts",
     "build/internalClaimReview.ts",

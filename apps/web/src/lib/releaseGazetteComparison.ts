@@ -8,22 +8,38 @@ export function releaseGazetteForComparison(
   candidate: PublicCandidate,
   profile: PublicPersonProfile | undefined,
 ) {
-  const ballot = candidate.candidate_no;
-  if (!race || candidate.race_id !== race.raceId || candidate.election_year !== 2026
-      || !ballot || !/^\d+$/u.test(ballot) || !candidate.person_id
+  if (!race || candidate.race_id !== race.raceId || candidate.election_year !== 2026 || !candidate.person_id
       || candidate.person_id !== profile?.person.person_id) return null;
 
-  const linked = profile.candidate_records.filter(record =>
-    record.race_id === race.raceId && record.candidate_no && Number(record.candidate_no) === Number(ballot));
-  if (linked.length !== 1 || linked[0].candidate_id !== candidate.candidate_id
-      || linked[0].person_id !== candidate.person_id || linked[0].election_id !== candidate.election_id) return null;
-
+  const ballot = candidate.candidate_no || null;
+  if (ballot !== null && !/^\d+$/u.test(ballot)) return null;
   const exactName = (value: string) => value.normalize('NFC').trim();
-  const entries = race.entries.filter(entry => entry.ballot === Number(ballot));
-  if (entries.length !== 1 || exactName(entries[0].name) !== exactName(candidate.person_name)
-      || exactName(entries[0].name) !== exactName(linked[0].person_name)) return null;
+  const linkedRows = profile.candidate_records.filter(record => record.race_id === race.raceId
+      && record.election_id === candidate.election_id);
+  const sameTuple = linkedRows.filter(record => record.candidate_id === candidate.candidate_id
+      && record.person_id === candidate.person_id);
+  if (sameTuple.length !== 1) return null;
+  const linked = sameTuple[0];
 
+  const entries = race.entries.filter(entry => (ballot !== null && entry.ballot === Number(ballot))
+      || entry.identity?.candidateId === candidate.candidate_id);
+  if (entries.length !== 1 || race.entries.filter(entry => entry.ballot === entries[0].ballot).length !== 1) return null;
   const entry = entries[0];
+  if (linkedRows.some(record => record.candidate_id !== candidate.candidate_id
+      && record.candidate_no && Number(record.candidate_no) === entry.ballot)) return null;
+  const exact = ballot !== null && Number(ballot) === entry.ballot && Boolean(linked.candidate_no)
+      && Number(linked.candidate_no) === entry.ballot && exactName(entry.name) === exactName(candidate.person_name)
+      && exactName(entry.name) === exactName(linked.person_name);
+  const identity = entry.identity;
+  const publishedBallotStillMatches = (value: string | null | undefined) => value
+    ? /^\d+$/u.test(value) && Number(value) === entry.ballot
+    : identity?.publicBallot === null;
+  const verified = identity && identity.raceId === race.raceId
+      && identity.candidateId === candidate.candidate_id && identity.personId === candidate.person_id
+      && identity.electionId === candidate.election_id && identity.officialName === entry.name
+      && identity.publicName === candidate.person_name && identity.publicName === linked.person_name
+      && publishedBallotStillMatches(candidate.candidate_no) && publishedBallotStillMatches(linked.candidate_no);
+  if (!exact && !verified) return null;
   const { gazette } = entry;
   let url: URL;
   try { url = new URL(entry.url); } catch { return null; }
@@ -31,14 +47,19 @@ export function releaseGazetteForComparison(
   // The gazette URL already carries its page. The separate result page number is for the proclamation.
   const sourceUrl = url.href;
 
-  if (gazette.kind === 'source') return { kind: gazette.kind, sourceUrl, items: [], excerpt: '', text: '' };
+  if (gazette.kind === 'source') return { kind: gazette.kind, sourceUrl, ballot: entry.ballot, items: [], excerpt: '', text: '' };
   if (gazette.kind === 'summary') {
     const items = gazette.items.map(([label, value]) => `${label}：${value}`);
-    return { kind: gazette.kind, sourceUrl, items, excerpt: items[0] ?? '', text: '' };
+    return { kind: gazette.kind, sourceUrl, ballot: entry.ballot, items, excerpt: '', text: '' };
   }
   const parts = gazette.kind === 'sections' ? splitReviewedGazette(gazette.body, gazette.spans) : null;
   const items = parts?.filter(part => part.kind === 'section').map(part => part.text.trim()).filter(Boolean) ?? [];
-  if (!items.length) return { kind: 'text' as const, sourceUrl, items, excerpt: gazette.body.trim(), text: gazette.body };
-  const excerpt = items.find(item => /^[•●▪・]|^\d+[.、．)]/u.test(item)) ?? items[0];
-  return { kind: 'sections' as const, sourceUrl, items, excerpt, text: gazette.body };
+  const span = gazette.shareSpan;
+  const excerpt = span && Number.isInteger(span[0]) && Number.isInteger(span[1])
+    && span[0] >= 0 && span[1] > span[0] && span[1] <= gazette.body.length
+    && (gazette.kind === 'text' || (parts && gazette.spans.some(([start, end]) => start <= span[0] && span[1] <= end)))
+    ? gazette.body.slice(span[0], span[1]).trim()
+    : '';
+  if (!items.length) return { kind: 'text' as const, sourceUrl, ballot: entry.ballot, items, excerpt, text: gazette.body };
+  return { kind: 'sections' as const, sourceUrl, ballot: entry.ballot, items, excerpt, text: gazette.body };
 }

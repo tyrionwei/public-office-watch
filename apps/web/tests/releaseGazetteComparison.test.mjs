@@ -66,3 +66,35 @@ test('source-only, full text and reviewed summary keep their distinct scope', ()
     assert.deepEqual(result.items, gazette.kind === 'summary' ? ['標題：摘要'] : []);
   }
 });
+
+test('official full text is preserved, but only vetted passages reach PNG', () => {
+  const select = (gazette) => releaseGazetteForComparison({ ...race, entries: entries.map(entry => ({ ...entry, gazette })) }, candidate, profile);
+  const approved = gazettes['2026-10002-councilor-1'][1];
+  const achievements = gazettes['2026-10018-councilor-1'][7];
+  assert.equal(select(approved).excerpt, '①交通安全\n停車空間要足夠\n市區通暢好好行');
+  assert.equal(select(achievements).excerpt, '');
+  assert.equal(select(achievements).text, achievements.body);
+  assert.equal(select({ ...approved, shareSpan: [-1, 5] }).excerpt, '');
+  assert.equal(select({ kind: 'sections', body: 'headsubstantive', spans: [[4, 15]], shareSpan: [0, 8] }).excerpt, '');
+  assert.equal(select({ kind: 'sections', body: 'headsubstantive', spans: [[4, 15]] }).excerpt, '');
+});
+
+test('release-only identity evidence binds by both IDs and rejects ballot or name drift', () => {
+  const identities = read('../src/release-data/gazette-identity-20261206.json');
+  const chunks = buildReleaseGazetteRaceChunks(results, gazettes, identities);
+  const rows = [...chunks.values()].flat().filter(entry => entry.identity);
+  assert.equal(rows.length, 60);
+  for (const entry of rows) {
+    const id = entry.identity;
+    const c = { candidate_id: id.candidateId, person_id: id.personId, race_id: id.raceId,
+      election_id: id.electionId, election_year: 2026, candidate_no: id.publicBallot, person_name: id.publicName };
+    const fixture = { raceId: id.raceId, entries: [entry] };
+    const p = { person: { person_id: id.personId }, candidate_records: [c] };
+    assert.ok(releaseGazetteForComparison(fixture, c, p));
+    for (const patch of [{candidate_id:'someone-else'},{candidate_no:'999'},{person_name:'相似姓名'},{election_id:'other'}]) {
+      assert.equal(releaseGazetteForComparison(fixture, {...c,...patch},p), null);
+    }
+    assert.equal(releaseGazetteForComparison({...fixture, entries:[{...entry, identity:undefined}]},c,p),null);
+    assert.equal(releaseGazetteForComparison(fixture,c,{...p,candidate_records:[c,c]}),null);
+  }
+});

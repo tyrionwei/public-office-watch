@@ -149,9 +149,9 @@ export function CandidateComparisonPanel({
     const bulletin = platform?.bulletin;
     return {
       name: candidate.person_name,
-      number: candidate.candidate_no ? t('race.number') + ' ' + candidate.candidate_no : undefined,
+      number: (release?.ballot ?? candidate.candidate_no) ? t('race.number') + ' ' + (release?.ballot ?? candidate.candidate_no) : undefined,
       spritePersonId: candidate.person_id,
-      status: release ? t(release.kind === 'summary' ? 'race.compareReviewedGazetteSummary' : release.kind === 'source' ? 'race.compareGazetteSourceOnly' : 'race.compareBulletinSource') : item ? t('race.comparePlatform') : bulletin ? t('race.compareBulletinAvailable') : platform?.versionConflict ? t('race.comparePlatformVersionConflict') : t('race.compareNoPublicPlatform'),
+      status: release ? t(release.kind === 'summary' ? 'race.compareReviewedGazetteSummary' : release.kind === 'source' ? 'race.compareGazetteSourceOnly' : release.kind === 'text' && !release.excerpt ? 'race.compareBulletinAvailable' : 'race.compareBulletinSource') : item ? t('race.comparePlatform') : bulletin ? t('race.compareBulletinAvailable') : platform?.versionConflict ? t('race.comparePlatformVersionConflict') : t('race.compareNoPublicPlatform'),
       excerpt: release ? release.excerpt : item ?? bulletin?.text ?? '',
       available: Boolean(release || item || bulletin),
     };

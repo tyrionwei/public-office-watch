@@ -40,6 +40,7 @@ function fixture({ sourcePeople = [], races = [] } = {}) {
         // Build-only PWA hooks are outside the development middleware under test.
         if (specifier.endsWith('/pwaShellVersion.mjs')) return { pwaShellVersionPlugin: () => ({}) };
         if (specifier.endsWith('/participationDevProxy')) return { participationDevProxyPlugin: () => ({}) };
+        if (specifier === './build/releaseGazetteRaceChunks.ts') return { releaseGazetteRaceChunksPlugin: () => ({ name: 'fixture-release-gazette' }) };
         if (specifier === './build/profilePropertyShards') return load(path.resolve(path.dirname(file), 'build/profilePropertyShards.ts'));
         if (specifier.startsWith('./build/internal')) return load(path.resolve(path.dirname(file), `${specifier}.ts`));
         if (specifier === '../src/lib/taiwanText.ts') return load(path.resolve(path.dirname(file), specifier));

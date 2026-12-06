@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { translateElectionResult } from '../data/electionI18n';
 import { useI18n } from '../i18n';
 import { hasCandidatePerson, type PersonLinkedCandidate } from '../lib/candidateIdentity';
+import { releaseGazetteForComparison } from '../lib/releaseGazetteComparison';
+import type { ReleaseGazetteRace } from '../types/releaseGazette';
 import { platformContentForComparison } from '../lib/candidatePlatform';
 import { getPreviousPartyName, normalizePartyLabel, toPartyThemeKey } from '../lib/personData';
 import { buildCandidateComparisonShareUrl, comparisonAnchorId } from '../lib/socialSharing';
@@ -15,6 +17,7 @@ import { ShareButton } from './ShareButton';
 type CandidateComparisonPanelProps = {
   candidates: PublicCandidate[];
   profiles: PublicPersonProfile[];
+  gazetteRace?: ReleaseGazetteRace | null;
   loading: boolean;
   error: boolean;
   onRetry: () => void;
@@ -108,6 +111,7 @@ function ComparisonRow({
 export function CandidateComparisonPanel({
   candidates: allCandidates,
   profiles,
+  gazetteRace = null,
   loading,
   error,
   onRetry,
@@ -125,8 +129,11 @@ export function CandidateComparisonPanel({
   const gridClass = comparisonGridClass(candidates.length);
   const candidateNames = candidates.map((candidate) => candidate.person_name).join(language === 'en' ? ', ' : '、');
   const platformByCandidateId = new Map(candidates.map((candidate) => {
-    const claims = profilesByPersonId.get(candidate.person_id)?.public_claims ?? [];
-    return [candidate.candidate_id, platformContentForComparison(claims, candidate.candidate_id, currentRaceId)];
+    const profile = profilesByPersonId.get(candidate.person_id);
+    return [candidate.candidate_id, {
+      release: releaseGazetteForComparison(gazetteRace, candidate, profile),
+      profile: platformContentForComparison(profile?.public_claims ?? [], candidate.candidate_id, currentRaceId),
+    }];
   }));
   const comparisonImageContext = [
     electionYear && (language === 'en' ? String(electionYear) : String(electionYear) + ' 年'),
@@ -135,16 +142,18 @@ export function CandidateComparisonPanel({
     raceOffice && !raceTitle.includes(raceOffice) ? raceOffice : '',
   ].filter(Boolean).join(' · ');
   const comparisonImageRows = candidates.map((candidate) => {
-    const platform = platformByCandidateId.get(candidate.candidate_id);
+    const selection = platformByCandidateId.get(candidate.candidate_id);
+    const release = selection?.release;
+    const platform = selection?.profile;
     const item = platform?.items[0];
     const bulletin = platform?.bulletin;
     return {
       name: candidate.person_name,
       number: candidate.candidate_no ? t('race.number') + ' ' + candidate.candidate_no : undefined,
       spritePersonId: candidate.person_id,
-      status: item ? t('race.comparePlatform') : bulletin ? t('race.compareBulletinAvailable') : platform?.versionConflict ? t('race.comparePlatformVersionConflict') : t('race.compareNoPublicPlatform'),
-      excerpt: item ?? bulletin?.text ?? '',
-      available: Boolean(item || bulletin),
+      status: release ? t(release.kind === 'summary' ? 'race.compareReviewedGazetteSummary' : release.kind === 'source' ? 'race.compareGazetteSourceOnly' : 'race.compareBulletinSource') : item ? t('race.comparePlatform') : bulletin ? t('race.compareBulletinAvailable') : platform?.versionConflict ? t('race.comparePlatformVersionConflict') : t('race.compareNoPublicPlatform'),
+      excerpt: release ? release.excerpt : item ?? bulletin?.text ?? '',
+      available: Boolean(release || item || bulletin),
     };
   });
   const comparisonImageBody = comparisonImageRows.map(({ name, status, excerpt }) => (
@@ -279,7 +288,22 @@ export function CandidateComparisonPanel({
 
             <ComparisonRow label={t('race.comparePlatform')} candidates={candidates}>
               {(candidate) => {
-                const { items = [], bulletin, sourceUrl, versionConflict } = platformByCandidateId.get(candidate.candidate_id) ?? {};
+                const selection = platformByCandidateId.get(candidate.candidate_id);
+                const release = selection?.release;
+                if (release) return (
+                  <div data-compare-release-gazette={release.kind} className="space-y-2 text-sm">
+                    <a href={release.sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">
+                      {t(release.kind === 'source' ? 'race.compareGazetteSourceOnly' : 'race.compareBulletinSource')}
+                    </a>
+                    {release.kind === 'summary' && <p className="text-slate-400">{t('race.compareReviewedGazetteSummary')}</p>}
+                    {release.items.length > 0 && <TextList values={release.items} emptyLabel={t('race.compareNoData')} />}
+                    {release.text && <details data-compare-bulletin-text className="text-sm leading-6 text-slate-200">
+                      <summary className="cursor-pointer text-accent">{t(release.kind === 'text' ? 'race.compareBulletinText' : 'race.compareGazetteFullSourceText')}</summary>
+                      <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{release.text}</p>
+                    </details>}
+                  </div>
+                );
+                const { items = [], bulletin, sourceUrl, versionConflict } = selection?.profile ?? {};
                 if (bulletin) return (
                   <details data-compare-bulletin-text className="text-sm leading-6 text-slate-200">
                     <summary className="cursor-pointer text-accent">{t('race.compareBulletinText')}</summary>
@@ -302,7 +326,7 @@ export function CandidateComparisonPanel({
                   [t('race.compareExperience'), profile?.experience_status === 'available'],
                   [
                     t('race.comparePlatform'),
-                    Boolean(platform?.items.length || platform?.bulletin),
+                    Boolean(platform?.release || platform?.profile.items.length || platform?.profile.bulletin),
                   ],
                   [t('person.financeTitle'), Boolean(profile && profile.contribution_status !== 'todo')],
                   [t('person.legalTitle'), profile?.public_claims.some((claim) => claim.claim_type === 'legal_case')],

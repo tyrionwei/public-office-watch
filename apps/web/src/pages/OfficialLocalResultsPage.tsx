@@ -4,10 +4,8 @@ import { useI18n } from '../i18n';
 import { ballotMappings2026 } from '../data/ballotMappings2026';
 import winners from '../data/mobileOfficialResults20261204.json';
 import reviewed from '../release-data/platforms-20261206.json';
+import type { ReleaseGazette as Gazette } from '../types/releaseGazette';
 import { splitReviewedGazette } from '../lib/splitReviewedGazette';
-
-type Gazette = { kind: 'source' } | { kind: 'text'; body: string } |
-  { kind: 'sections'; body: string; spans: [number, number][] } | { kind: 'summary'; items: [string, string][] };
 const gazettes = reviewed as Record<string, Record<string, Gazette>>;
 const districts = new Map(ballotMappings2026.map(row => [row.id, row.constituencyName]));
 const rows = Object.entries(winners).flatMap(([id, entries]) => entries.map(([ballot, name, url, page, votes]) => ({

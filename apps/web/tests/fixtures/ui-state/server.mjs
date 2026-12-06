@@ -36,7 +36,11 @@ export async function startStateFixture() {
   await writeFile(resolve(out, 'index.html'), `<!doctype html><html><body><div id="root"></div><script type="module" src="/@fs/${fixture}/entry.jsx"></script></body></html>`);
   const server = await createServer({
     configFile: false, envDir: out, root: out, cacheDir: resolve(out, 'cache'), publicDir: false,
-    plugins: [{ name: 'ui-state-isolated-io', enforce: 'pre',
+    plugins: [{
+      name: 'ui-state-no-release-gazette-data',
+      resolveId: source => source === 'virtual:pow-gazette-races' ? '\0ui-state-gazette' : undefined,
+      load: id => id === '\0ui-state-gazette' ? 'export const loadReleaseGazetteRace = async () => null;' : undefined,
+    }, { name: 'ui-state-isolated-io', enforce: 'pre',
       resolveId(source, importer) {
         if (!importer) return;
         const actual = source.startsWith('.') ? resolve(dirname(importer.split('?')[0]), source) : source;

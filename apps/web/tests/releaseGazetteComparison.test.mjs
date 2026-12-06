@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { buildReleaseGazetteRaceChunks } from '../build/releaseGazetteRaceChunks.ts';
+import { ballotMappings2026 } from '../src/data/ballotMappings2026.ts';
+import { releaseGazetteForComparison } from '../src/lib/releaseGazetteComparison.ts';
+import { splitReviewedGazette } from '../src/lib/splitReviewedGazette.ts';
+
+const read = rel => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'));
+const results = read('../src/data/mobileOfficialResults20261204.json');
+const gazettes = read('../src/release-data/platforms-20261206.json');
+const raceKey = '2026-10018-councilor-2';
+const raceId = '518646f6-4081-4e77-92a4-cfbd998df050';
+const personId = '681f6e05-5741-4910-bb0f-e21d6d3d7954';
+const candidate = { candidate_id: '4e69bff2-5e7f-4bbe-8d95-2b7384d90eb8', person_id: personId,
+  race_id: raceId, election_id: '6d807b31-ddb1-4ff4-9786-fc1388d298ae', election_year: 2026,
+  candidate_no: '3', person_name: '李玫' };
+const profile = { person: { person_id: personId }, candidate_records: [candidate] };
+const entries = results[raceKey].map(([ballot, name, url]) => ({ ballot, name, url, gazette: gazettes[raceKey][ballot] }));
+const race = { raceId, entries };
+
+test('every release race maps to a distinct existing election race ID', () => {
+  const mapped = Object.keys(results).map(key => ballotMappings2026.find(row => row.id === key)?.raceId);
+  assert.equal(mapped.length, 242);
+  const chunks = buildReleaseGazetteRaceChunks(results, gazettes);
+  assert.equal(chunks.size, 242);
+  assert.equal(chunks.get(raceKey).length, 4);
+  assert.equal([...chunks.values()].flat().length, 940);
+  assert.equal(chunks.has('2026-10015-mayor'), false);
+  assert.throws(() => buildReleaseGazetteRaceChunks(results, { ...gazettes, [raceKey]: {} }));
+  assert.ok(mapped.every(Boolean));
+  assert.equal(new Set(mapped).size, mapped.length);
+  assert.equal(ballotMappings2026.find(row => row.id === raceKey).raceId, raceId);
+});
+
+test('Li Mei comparison and image use substantive gazette text with the gazette page, not proclamation page', () => {
+  const selected = releaseGazetteForComparison(race, candidate, profile);
+  assert.equal(selected.kind, 'sections');
+  assert.match(selected.sourceUrl, /#page=1$/u);
+  assert.equal(selected.excerpt, '•爭取南區公托臨托');
+  const row = gazettes[raceKey][3];
+  const captions = /全齡照顧・溫暖守護・宜居南區|交給李玫沒問題|粉絲專頁/u;
+  const segments = splitReviewedGazette(row.body, row.spans);
+  assert.equal(segments.map(part => part.text).join(''), row.body);
+  assert.equal(selected.text, row.body);
+  assert.match(selected.text, captions);
+  assert.doesNotMatch(selected.items.join(''), captions);
+});
+
+test('never joins a bulletin without exact race, ballot, candidate and person IDs plus confirmed name', () => {
+  for (const patch of [{ race_id: 'no' }, { election_year: 2022 }, { candidate_no: '4' },
+    { candidate_no: '3x' }, { person_name: '同號不同人' }, { election_id: 'no' },
+    { person_id: null }, { person_id: 'no' }, { candidate_id: 'no' }]) {
+    assert.equal(releaseGazetteForComparison(race, { ...candidate, ...patch }, profile), null);
+  }
+  assert.equal(releaseGazetteForComparison(race, candidate), null);
+  assert.equal(releaseGazetteForComparison(race, candidate, { ...profile, candidate_records: [candidate, candidate] }), null);
+  assert.equal(releaseGazetteForComparison({ ...race, entries: [...entries, entries.find(x => x.ballot === 3)] }, candidate, profile), null);
+});
+
+test('source-only, full text and reviewed summary keep their distinct scope', () => {
+  for (const gazette of [{ kind: 'source' }, { kind: 'text', body: '整段' }, { kind: 'summary', items: [['標題', '摘要']] }]) {
+    const result = releaseGazetteForComparison({ ...race, entries: entries.map(entry => ({ ...entry, gazette })) }, candidate, profile);
+    assert.equal(result.kind, gazette.kind);
+    assert.equal(result.text, gazette.body ?? '');
+    assert.deepEqual(result.items, gazette.kind === 'summary' ? ['標題：摘要'] : []);
+  }
+});

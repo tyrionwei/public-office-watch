@@ -14,6 +14,20 @@ export function policyShareAnchorId(claimId: string, itemKey: string) {
   return `policy-${requiredIdentifier(claimId, 'claimId')}-${requiredIdentifier(itemKey, 'itemKey')}`;
 }
 
+export function matchingPolicyShareAnchor(search: string, hash: string, claimId: string): string | null {
+  const prefix = policyShareAnchorId(claimId, '_').slice(0, -1);
+  let anchor: string;
+  try { anchor = decodeURIComponent(hash.replace(/^#/u, '')); } catch { return null; }
+  const query = new URLSearchParams(search).get('policy');
+  if (query === null) return anchor.startsWith(prefix) && anchor.length > prefix.length ? anchor : null;
+  const claimPrefix = `${claimId}:`;
+  if (!query.startsWith(claimPrefix)) return null;
+  const item = query.slice(claimPrefix.length);
+  if (!item || item.trim() !== item) return null;
+  const expected = policyShareAnchorId(claimId, item);
+  return !anchor || anchor === expected ? expected : null;
+}
+
 export function buildPolicyShareUrl(
   origin: string,
   personId: string,

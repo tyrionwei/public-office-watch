@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n, type TranslationKey } from '../i18n';
 import { platformItemsForClaim } from '../lib/candidatePlatform';
-import { buildPolicyShareUrl, policyShareAnchorId } from '../lib/socialSharing';
+import { buildPolicyShareUrl, matchingPolicyShareAnchor, policyShareAnchorId } from '../lib/socialSharing';
 import { ShareButton } from './ShareButton';
 import {
   fulfillmentPercent,
@@ -94,8 +94,10 @@ function StaticPlatformItems({
   items,
   targetId,
   shareContext,
+  sharedAnchor,
 }: {
   items: string[];
+  sharedAnchor: string | null;
   targetId: string;
   shareContext?: PolicyShareContext;
 }) {
@@ -103,11 +105,14 @@ function StaticPlatformItems({
     <ol className="mt-3 max-h-[34rem] list-decimal space-y-3 overflow-auto pl-5 pr-2 text-sm leading-6 text-slate-200">
       {items.map((item, index) => {
         const itemKey = `static-${index + 1}`;
+        const anchor = policyShareAnchorId(targetId, itemKey);
+        const selected = sharedAnchor === anchor;
         return (
           <li
-            id={policyShareAnchorId(targetId, itemKey)}
+            id={anchor}
             key={`${targetId}:${index}`}
-            className="scroll-mt-24 target:border-accent target:bg-accent/5"
+            data-policy-share-target={selected ? 'true' : undefined}
+            className={`scroll-mt-24 ${selected ? 'bg-accent/10 ring-1 ring-inset ring-accent/60' : ''}`}
           >
             <div className="flex items-start justify-between gap-3">
               <span>{item}</span>
@@ -324,6 +329,7 @@ function TargetPlatformFulfillmentList(props: PlatformFulfillmentListProps) {
   const operationInFlightRef = useRef(false);
   const [participation, setParticipation] = useState<PlatformFulfillmentParticipation | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sharedAnchor, setSharedAnchor] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [visibleResultKeys, setVisibleResultKeys] = useState<Set<string>>(() => new Set());
@@ -369,17 +375,24 @@ function TargetPlatformFulfillmentList(props: PlatformFulfillmentListProps) {
   }, [targetId, loadAttempt]);
 
   useEffect(() => {
-    if (loading || !window.location.hash) return;
-    let anchor = window.location.hash.slice(1);
-    try {
-      anchor = decodeURIComponent(anchor);
-    } catch {
-      return;
-    }
-    const target = document.getElementById(anchor);
-    if (!target) return;
-    window.requestAnimationFrame(() => target.scrollIntoView({ block: 'center' }));
-  }, [loading, targetId]);
+    const update = () => setSharedAnchor(matchingPolicyShareAnchor(window.location.search, window.location.hash, targetId));
+    update();
+    window.addEventListener('hashchange', update);
+    window.addEventListener('popstate', update);
+    return () => {
+      window.removeEventListener('hashchange', update);
+      window.removeEventListener('popstate', update);
+    };
+  }, [targetId]);
+
+  useEffect(() => {
+    if (loading || !sharedAnchor) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(sharedAnchor);
+      if (target?.dataset.policyShareTarget === 'true') target.scrollIntoView({ block: 'center' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [loading, sharedAnchor]);
 
   const items = useMemo(() => participation?.items ?? [], [participation]);
   const overallSummary = useMemo(() => summarizePlatformFulfillment(items), [items]);
@@ -479,6 +492,7 @@ function TargetPlatformFulfillmentList(props: PlatformFulfillmentListProps) {
         <StaticPlatformItems
           items={staticItems}
           targetId={targetId}
+          sharedAnchor={sharedAnchor}
           shareContext={loading ? undefined : shareContext}
         />
         {loading ? <p className="mt-2 text-[10px] text-slate-500">{t('person.fulfillment.loading')}</p> : null}
@@ -578,11 +592,14 @@ function TargetPlatformFulfillmentList(props: PlatformFulfillmentListProps) {
             ? savingVote.status
             : undefined;
           const withdrawing = withdrawingKey === item.itemKey;
+          const anchor = policyShareAnchorId(targetId, item.itemKey);
+          const selected = sharedAnchor === anchor;
           return (
             <li
-              id={policyShareAnchorId(targetId, item.itemKey)}
+              id={anchor}
               key={item.itemKey}
-              className="scroll-mt-24 py-3 pl-1 target:bg-accent/5"
+              data-policy-share-target={selected ? 'true' : undefined}
+              className={`scroll-mt-24 py-3 pl-1 ${selected ? 'bg-accent/10 ring-1 ring-inset ring-accent/60' : ''}`}
             >
               <div className={votingIsOpen
                 ? 'grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start'

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createDataProgressReader } from './build/internalDataProgress';
 import { createInternalReviewGuard, internalErrorStatus, readJsonBody, validateInternalSupabaseUrl, type InternalRequest } from './build/internalReviewSecurity';
 import { defineConfig, type Plugin } from 'vite';
+import { releaseGazetteRaceChunksPlugin } from './build/releaseGazetteRaceChunks.ts';
 import { buildProfilePropertyShards } from './build/profilePropertyShards';
 import react from '@vitejs/plugin-react';
 import { sites } from './build/sites-vite-plugin';
@@ -923,6 +924,6 @@ export default defineConfig(({ mode }) => {
         if (forbidden) this.error(`Local data-progress module included in build: ${forbidden}`);
       }
     },
-  }, react(), sites(), pwaShellVersionPlugin(), ...(mode === 'local-election-review' ? [] : [participationDevProxyPlugin(), internalReviewApiPlugin()])],
+  }, releaseGazetteRaceChunksPlugin(), react(), sites(), pwaShellVersionPlugin(), ...(mode === 'local-election-review' ? [] : [participationDevProxyPlugin(), internalReviewApiPlugin()])],
   });
 });

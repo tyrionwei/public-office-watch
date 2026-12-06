@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildReleaseGazetteRaceChunks } from '../build/releaseGazetteRaceChunks.ts';
 import { ballotMappings2026 } from '../src/data/ballotMappings2026.ts';
-import { loadComparisonSources, releaseGazetteForComparison } from '../src/lib/releaseGazetteComparison.ts';
+import { observeComparisonSources, releaseGazetteForComparison } from '../src/lib/releaseGazetteComparison.ts';
 import { splitReviewedGazette } from '../src/lib/splitReviewedGazette.ts';
 
 const read = rel => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'));
@@ -111,14 +111,60 @@ test('release-only identity evidence binds by both IDs and rejects ballot or nam
   }
 });
 
-test('a failed gazette chunk keeps candidate profiles and existing platform claims', async () => {
-  const profiles = [{ ...profile, public_claims: [{ claim_type: 'platform', claim_value: 'Existing policy' }] }];
-  const unavailable = await loadComparisonSources(Promise.resolve(profiles), Promise.reject(new Error('chunk unavailable')));
-  assert.deepEqual(unavailable, { profiles, gazetteRace: null, gazetteUnavailable: true });
+const flushComparisonUpdates = () => new Promise(resolve => setImmediate(resolve));
 
-  const notPublished = await loadComparisonSources(Promise.resolve(profiles), Promise.resolve(null));
-  assert.deepEqual(notPublished, { profiles, gazetteRace: null, gazetteUnavailable: false });
-  const available = await loadComparisonSources(Promise.resolve(profiles), Promise.resolve(race));
-  assert.deepEqual(available, { profiles, gazetteRace: race, gazetteUnavailable: false });
-  await assert.rejects(loadComparisonSources(Promise.reject(new Error('profiles unavailable')), Promise.resolve(race)), /profiles unavailable/);
+test('candidate profiles and existing claims are emitted before a slow gazette', async () => {
+  const profiles = [{ ...profile, public_claims: [{ claim_type: 'platform', claim_value: 'Existing policy' }] }];
+  let resolveGazette;
+  const slowGazette = new Promise(resolve => { resolveGazette = resolve; });
+  const events = [];
+  observeComparisonSources(Promise.resolve(profiles), slowGazette, {
+    onProfiles: value => events.push(['profiles', value]),
+    onGazette: value => events.push(['gazette', value]),
+    onProfilesError: error => assert.fail(error),
+  });
+  await flushComparisonUpdates();
+  assert.deepEqual(events, [['profiles', profiles]]);
+  resolveGazette(race);
+  await flushComparisonUpdates();
+  assert.deepEqual(events, [['profiles', profiles], ['gazette', { status: 'ready', race }]]);
+});
+
+test('failed or missing gazettes stay distinct and do not fail the profile request', async () => {
+  const profiles = [profile];
+  for (const [gazette, status] of [[Promise.reject(new Error('chunk unavailable')), 'unavailable'],
+    [Promise.resolve(null), 'ready']]) {
+    const events = [];
+    observeComparisonSources(Promise.resolve(profiles), gazette, {
+      onProfiles: value => events.push(['profiles', value]),
+      onGazette: value => events.push(['gazette', value]),
+      onProfilesError: error => assert.fail(error),
+    });
+    await flushComparisonUpdates();
+    assert.deepEqual(events, [['profiles', profiles], ['gazette', { status, race: null }]]);
+  }
+});
+
+test('failed profile loads remain real errors and stale comparison results are ignored', async () => {
+  const error = new Error('profiles unavailable');
+  const events = [];
+  observeComparisonSources(Promise.reject(error), Promise.resolve(race), {
+    onProfiles: () => assert.fail('failed profiles must not be published'),
+    onGazette: () => events.push('gazette'),
+    onProfilesError: value => events.push(value),
+  });
+  await flushComparisonUpdates();
+  assert.deepEqual(events, [error, 'gazette']);
+
+  let resolveProfiles, rejectGazette;
+  const cancel = observeComparisonSources(
+    new Promise(resolve => { resolveProfiles = resolve; }),
+    new Promise((_, reject) => { rejectGazette = reject; }),
+    { onProfiles: () => assert.fail('stale profiles'), onGazette: () => assert.fail('stale gazette'),
+      onProfilesError: () => assert.fail('stale profile error') },
+  );
+  cancel();
+  resolveProfiles([profile]);
+  rejectGazette(new Error('obsolete chunk failed'));
+  await flushComparisonUpdates();
 });

@@ -3,18 +3,29 @@ import { splitReviewedGazette } from './splitReviewedGazette.ts';
 
 import type { ReleaseGazetteRace } from '../types/releaseGazette.ts';
 
-export async function loadComparisonSources(
+export type ComparisonGazetteState =
+  | { status: 'loading' | 'unavailable'; race: null }
+  | { status: 'ready'; race: ReleaseGazetteRace | null };
+
+export function observeComparisonSources(
   profiles: Promise<PublicPersonProfile[]>,
   gazette: Promise<ReleaseGazetteRace | null>,
+  handlers: {
+    onProfiles: (profiles: PublicPersonProfile[]) => void;
+    onProfilesError: (error: unknown) => void;
+    onGazette: (state: ComparisonGazetteState) => void;
+  },
 ) {
-  const [loadedProfiles, gazetteResult] = await Promise.all([
-    profiles,
-    gazette.then(
-      (gazetteRace) => ({ gazetteRace, gazetteUnavailable: false }),
-      () => ({ gazetteRace: null, gazetteUnavailable: true }),
-    ),
-  ]);
-  return { profiles: loadedProfiles, ...gazetteResult };
+  let active = true;
+  void profiles.then(
+    (loaded) => { if (active) handlers.onProfiles(loaded); },
+    (error: unknown) => { if (active) handlers.onProfilesError(error); },
+  );
+  void gazette.then(
+    (race) => { if (active) handlers.onGazette({ status: 'ready', race }); },
+    () => { if (active) handlers.onGazette({ status: 'unavailable', race: null }); },
+  );
+  return () => { active = false; };
 }
 
 export function releaseGazetteForComparison(

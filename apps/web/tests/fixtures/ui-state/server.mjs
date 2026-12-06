@@ -15,7 +15,7 @@ export async function startStateFixture() {
       export const normalizePartyLabel=value=>value??'';
       export const getPreviousPartyName=()=>null;
       export const getPersonDisplayPosition=person=>person.position??'';`,
-    'components/ShareButton': `import React from 'react';export const ShareButton=()=>window.__pageFailures?React.createElement('button',null,'Share fixture'):null;`,
+    'components/ShareButton': `import React from 'react';export const ShareButton=({imageFooter})=>window.__pageFailures?React.createElement('button',{'data-image-footer':imageFooter},'Share fixture'):null;`,
     'components/GlobalChatWidget': `export const openGlobalChatEvent='fixture-open-chat';`,
     'components/AppShell': `import React from 'react';export const AppShell=({children})=>React.createElement('main',null,children);`,
     'lib/publicDataProviderFactory': `export const refreshConfiguredPublicDataProvider=async()=>{};export const publicDataReadyEvent='fixture-data-ready';`,
@@ -39,7 +39,7 @@ export async function startStateFixture() {
     plugins: [{
       name: 'ui-state-no-release-gazette-data',
       resolveId: source => source === 'virtual:pow-gazette-races' ? '\0ui-state-gazette' : undefined,
-      load: id => id === '\0ui-state-gazette' ? 'export const loadReleaseGazetteRace = async () => null;' : undefined,
+      load: id => id === '\0ui-state-gazette' ? 'export const loadReleaseGazetteRace = async (...args) => window.__pageFailures?.loadGazette(...args) ?? null;' : undefined,
     }, { name: 'ui-state-isolated-io', enforce: 'pre',
       resolveId(source, importer) {
         if (!importer) return;

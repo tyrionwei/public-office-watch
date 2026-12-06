@@ -7,6 +7,7 @@ export function releaseGazetteForComparison(
   race: ReleaseGazetteRace | null,
   candidate: PublicCandidate,
   profile: PublicPersonProfile | undefined,
+  raceRoster?: readonly PublicCandidate[],
 ) {
   if (!race || candidate.race_id !== race.raceId || candidate.election_year !== 2026 || !candidate.person_id
       || candidate.person_id !== profile?.person.person_id) return null;
@@ -34,7 +35,13 @@ export function releaseGazetteForComparison(
   const publishedBallotStillMatches = (value: string | null | undefined) => value
     ? /^\d+$/u.test(value) && Number(value) === entry.ballot
     : identity?.publicBallot === null;
-  const verified = identity && identity.raceId === race.raceId
+  const rosterMatches = raceRoster?.filter(record => record.race_id === race.raceId
+    && record.election_id === candidate.election_id && record.election_year === candidate.election_year);
+  const rosterCanUseBallot = rosterMatches?.some(record => record.candidate_id === candidate.candidate_id
+    && record.person_id === candidate.person_id)
+    && !rosterMatches.some(record => (record.candidate_id !== candidate.candidate_id || record.person_id !== candidate.person_id)
+      && record.candidate_no && Number(record.candidate_no) === entry.ballot);
+  const verified = identity && rosterCanUseBallot && identity.raceId === race.raceId
       && identity.candidateId === candidate.candidate_id && identity.personId === candidate.person_id
       && identity.electionId === candidate.election_id && identity.officialName === entry.name
       && identity.publicName === candidate.person_name && identity.publicName === linked.person_name

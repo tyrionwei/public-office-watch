@@ -18,6 +18,7 @@ type CandidateComparisonPanelProps = {
   candidates: PublicCandidate[];
   profiles: PublicPersonProfile[];
   gazetteRace?: ReleaseGazetteRace | null;
+  raceRoster?: readonly PublicCandidate[];
   loading: boolean;
   error: boolean;
   onRetry: () => void;
@@ -112,6 +113,7 @@ export function CandidateComparisonPanel({
   candidates: allCandidates,
   profiles,
   gazetteRace = null,
+  raceRoster,
   loading,
   error,
   onRetry,
@@ -131,7 +133,7 @@ export function CandidateComparisonPanel({
   const platformByCandidateId = new Map(candidates.map((candidate) => {
     const profile = profilesByPersonId.get(candidate.person_id);
     return [candidate.candidate_id, {
-      release: releaseGazetteForComparison(gazetteRace, candidate, profile),
+      release: releaseGazetteForComparison(gazetteRace, candidate, profile, raceRoster),
       profile: platformContentForComparison(profile?.public_claims ?? [], candidate.candidate_id, currentRaceId),
     }];
   }));

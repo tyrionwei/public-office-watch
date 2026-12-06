@@ -90,18 +90,23 @@ test('release-only identity evidence binds by both IDs and rejects ballot or nam
       election_id: id.electionId, election_year: 2026, candidate_no: id.publicBallot, person_name: id.publicName };
     const fixture = { raceId: id.raceId, entries: [entry] };
     const p = { person: { person_id: id.personId }, candidate_records: [c] };
-    assert.ok(releaseGazetteForComparison(fixture, c, p));
+    assert.equal(releaseGazetteForComparison(fixture, c, p), null);
+    assert.ok(releaseGazetteForComparison(fixture, c, p, [c]));
+    const otherOccupant = { ...c, candidate_id: 'other-candidate', person_id: 'other-person',
+      candidate_no: String(entry.ballot), person_name: '其他候選人' };
+    assert.equal(releaseGazetteForComparison(fixture, c, p, [c, otherOccupant]), null);
+    assert.ok(releaseGazetteForComparison(fixture, c, p, [c, { ...otherOccupant, race_id: 'another-race' }]));
     for (const patch of [{candidate_id:'someone-else'},{candidate_no:'999'},{person_name:'相似姓名'},{election_id:'other'}]) {
-      assert.equal(releaseGazetteForComparison(fixture, {...c,...patch},p), null);
+      assert.equal(releaseGazetteForComparison(fixture, {...c,...patch},p,[c]), null);
     }
     assert.equal(releaseGazetteForComparison({...fixture, entries:[{...entry, identity:undefined}]},c,p),null);
-    assert.equal(releaseGazetteForComparison(fixture,c,{...p,candidate_records:[c,c]}),null);
+    assert.equal(releaseGazetteForComparison(fixture,c,{...p,candidate_records:[c,c]},[c]),null);
     const drifted = { ...c, candidate_id: 'new-candidate', person_id: 'new-person',
       candidate_no: String(entry.ballot), person_name: entry.name };
     const driftedProfile = { person: { person_id: drifted.person_id }, candidate_records: [drifted] };
-    assert.equal(releaseGazetteForComparison(fixture, drifted, driftedProfile), null);
+    assert.equal(releaseGazetteForComparison(fixture, drifted, driftedProfile, [drifted]), null);
     const linkedWithOfficialNumber = { ...c, candidate_no: String(entry.ballot) };
     assert.ok(releaseGazetteForComparison(fixture, linkedWithOfficialNumber,
-      { ...p, candidate_records: [linkedWithOfficialNumber] }));
+      { ...p, candidate_records: [linkedWithOfficialNumber] }, [linkedWithOfficialNumber]));
   }
 });

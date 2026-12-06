@@ -3,6 +3,20 @@ import { splitReviewedGazette } from './splitReviewedGazette.ts';
 
 import type { ReleaseGazetteRace } from '../types/releaseGazette.ts';
 
+export async function loadComparisonSources(
+  profiles: Promise<PublicPersonProfile[]>,
+  gazette: Promise<ReleaseGazetteRace | null>,
+) {
+  const [loadedProfiles, gazetteResult] = await Promise.all([
+    profiles,
+    gazette.then(
+      (gazetteRace) => ({ gazetteRace, gazetteUnavailable: false }),
+      () => ({ gazetteRace: null, gazetteUnavailable: true }),
+    ),
+  ]);
+  return { profiles: loadedProfiles, ...gazetteResult };
+}
+
 export function releaseGazetteForComparison(
   race: ReleaseGazetteRace | null,
   candidate: PublicCandidate,

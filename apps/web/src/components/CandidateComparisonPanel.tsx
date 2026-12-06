@@ -18,6 +18,7 @@ type CandidateComparisonPanelProps = {
   candidates: PublicCandidate[];
   profiles: PublicPersonProfile[];
   gazetteRace?: ReleaseGazetteRace | null;
+  gazetteUnavailable?: boolean;
   raceRoster?: readonly PublicCandidate[];
   loading: boolean;
   error: boolean;
@@ -113,6 +114,7 @@ export function CandidateComparisonPanel({
   candidates: allCandidates,
   profiles,
   gazetteRace = null,
+  gazetteUnavailable = false,
   raceRoster,
   loading,
   error,
@@ -153,7 +155,7 @@ export function CandidateComparisonPanel({
       name: candidate.person_name,
       number: (release?.ballot ?? candidate.candidate_no) ? t('race.number') + ' ' + (release?.ballot ?? candidate.candidate_no) : undefined,
       spritePersonId: candidate.person_id,
-      status: release ? t(release.kind === 'summary' ? 'race.compareReviewedGazetteSummary' : release.kind === 'source' ? 'race.compareGazetteSourceOnly' : release.kind === 'text' && !release.excerpt ? 'race.compareBulletinAvailable' : 'race.compareBulletinSource') : item ? t('race.comparePlatform') : bulletin ? t('race.compareBulletinAvailable') : platform?.versionConflict ? t('race.comparePlatformVersionConflict') : t('race.compareNoPublicPlatform'),
+      status: release ? t(release.kind === 'summary' ? 'race.compareReviewedGazetteSummary' : release.kind === 'source' ? 'race.compareGazetteSourceOnly' : release.kind === 'text' && !release.excerpt ? 'race.compareBulletinAvailable' : 'race.compareBulletinSource') : item ? t('race.comparePlatform') : bulletin ? t('race.compareBulletinAvailable') : platform?.versionConflict ? t('race.comparePlatformVersionConflict') : gazetteUnavailable ? t('race.compareGazetteUnavailable') : t('race.compareNoPublicPlatform'),
       excerpt: release ? release.excerpt : item ?? bulletin?.text ?? '',
       available: Boolean(release || item || bulletin),
     };
@@ -200,6 +202,7 @@ export function CandidateComparisonPanel({
         </div>
       ) : (
         <div className="overflow-x-visible md:overflow-x-auto">
+          {gazetteUnavailable && <p role="status" className="mb-3 text-sm text-slate-400">{t('race.compareGazetteUnavailableNotice')}</p>}
           <div
             className="min-w-0 md:min-w-[var(--comparison-min-width)]"
             style={{ '--comparison-min-width': `${minWidth}px` } as CSSProperties}
@@ -314,7 +317,7 @@ export function CandidateComparisonPanel({
                   </details>
                 );
                 return <>
-                  <TextList values={items} emptyLabel={versionConflict ? t('race.comparePlatformVersionConflict') : t('race.compareNoData')} />
+                  <TextList values={items} emptyLabel={versionConflict ? t('race.comparePlatformVersionConflict') : gazetteUnavailable ? t('race.compareGazetteUnavailable') : t('race.compareNoData')} />
                   {items.length > 0 && sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">{t('race.compareBulletinSource')}</a>}
                 </>;
               }}

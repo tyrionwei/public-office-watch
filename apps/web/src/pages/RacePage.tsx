@@ -17,6 +17,7 @@ import { useI18n, type Translate } from '../i18n';
 import { publicDataProvider } from '../lib/publicData';
 import { refreshConfiguredPublicDataProvider } from '../lib/publicDataProviderFactory';
 import type { PublicRaceDetailData } from '../lib/publicDataProvider';
+import { loadComparisonSources } from '../lib/releaseGazetteComparison';
 import { getPreviousPartyName, normalizePartyLabel, toPartyThemeKey } from '../lib/personData';
 import { groupRaceCandidates, isPresidentialTicketRace, type CandidateIncumbencyBadge } from '../lib/raceCandidateGroups';
 import { electionEventPath, electionsPath, personPath } from '../routes/routePaths';
@@ -74,7 +75,7 @@ export function RacePage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [comparisonResult, setComparisonResult] = useState<{ key: string; status: 'loading' | 'ready' | 'error'; profiles: PublicPersonProfile[]; gazetteRace?: ReleaseGazetteRace | null } | null>(null);
+  const [comparisonResult, setComparisonResult] = useState<{ key: string; status: 'loading' | 'ready' | 'error'; profiles: PublicPersonProfile[]; gazetteRace?: ReleaseGazetteRace | null; gazetteUnavailable?: boolean } | null>(null);
   const [comparisonAttempt, setComparisonAttempt] = useState(0);
   const [assetDocumentsState, setAssetDocumentsState] = useState<{ key: string; documents: PublicCandidateAssetDocument[]; status: 'loading' | 'ready' | 'error' } | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia('(max-width: 767px)').matches);
@@ -210,9 +211,9 @@ export function RacePage() {
     const gazette = mapping
       ? import('virtual:pow-gazette-races').then(module => module.loadReleaseGazetteRace(mapping.id, safeRaceId))
       : Promise.resolve(null);
-    void Promise.all([publicDataProvider.loadPersonProfiles(personIds), gazette])
-      .then(([profiles, gazetteRace]) => {
-        if (active) setComparisonResult({ key: comparisonRequestKey, status: 'ready', profiles, gazetteRace });
+    void loadComparisonSources(publicDataProvider.loadPersonProfiles(personIds), gazette)
+      .then((sources) => {
+        if (active) setComparisonResult({ key: comparisonRequestKey, status: 'ready', ...sources });
       })
       .catch((error: unknown) => {
         if (active) setComparisonResult({ key: comparisonRequestKey, status: 'error', profiles: [] });
@@ -611,6 +612,7 @@ export function RacePage() {
             raceRoster={detail.candidates}
             profiles={comparisonProfiles}
             gazetteRace={comparisonMatches ? comparisonResult.gazetteRace : null}
+            gazetteUnavailable={comparisonMatches && comparisonResult.gazetteUnavailable === true}
             loading={comparisonLoading}
             error={comparisonError}
             onRetry={() => setComparisonAttempt(value => value + 1)}

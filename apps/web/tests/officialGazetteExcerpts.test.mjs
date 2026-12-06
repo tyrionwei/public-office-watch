@@ -72,3 +72,16 @@ test('follow-up language scan keeps real measures while demoting campaign furnit
   assert.ok(Object.values(data).flatMap(Object.values).some(x =>
     x.kind === 'sections' && /低劑量斷層掃描/u.test(sections(splitReviewedGazette(x.body,x.spans)))));
 });
+
+test('keeps the 11 reviewed campaign passages in the full gazette but not in policy sections', () => {
+  const campaignSpans = [["2026-10002-councilor-1",4,0,16],["2026-10002-councilor-4",3,0,14],["2026-10005-councilor-5",7,0,17],["2026-64000-councilor-11",3,359,368],["2026-10017-councilor-5",9,297,356],["2026-10009-councilor-2",7,0,10],["2026-65000-councilor-6",4,510,519],["2026-10007-councilor-2",8,703,712],["2026-10018-councilor-5",6,117,137],["2026-10014-councilor-2",1,0,35],["2026-10008-councilor-4",5,0,9]];
+  for (const [district, ballot, start, end] of campaignSpans) {
+    const { body, spans } = data[district][ballot];
+    const parts = splitReviewedGazette(body, spans);
+    const label = district + ':' + ballot;
+    assert.ok(body.slice(start, end).trim(), label);
+    assert.ok(parts.some(part => part.kind !== 'section' &&
+      part.start <= start && part.start + part.text.length >= end), label);
+    assert.equal(parts.map(part => part.text).join(''), body, label);
+  }
+});

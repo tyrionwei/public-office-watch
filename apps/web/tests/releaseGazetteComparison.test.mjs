@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildReleaseGazetteRaceChunks } from '../build/releaseGazetteRaceChunks.ts';
 import { ballotMappings2026 } from '../src/data/ballotMappings2026.ts';
-import { releaseGazetteForComparison } from '../src/lib/releaseGazetteComparison.ts';
+import { loadComparisonSources, releaseGazetteForComparison } from '../src/lib/releaseGazetteComparison.ts';
 import { splitReviewedGazette } from '../src/lib/splitReviewedGazette.ts';
 
 const read = rel => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'));
@@ -109,4 +109,16 @@ test('release-only identity evidence binds by both IDs and rejects ballot or nam
     assert.ok(releaseGazetteForComparison(fixture, linkedWithOfficialNumber,
       { ...p, candidate_records: [linkedWithOfficialNumber] }, [linkedWithOfficialNumber]));
   }
+});
+
+test('a failed gazette chunk keeps candidate profiles and existing platform claims', async () => {
+  const profiles = [{ ...profile, public_claims: [{ claim_type: 'platform', claim_value: 'Existing policy' }] }];
+  const unavailable = await loadComparisonSources(Promise.resolve(profiles), Promise.reject(new Error('chunk unavailable')));
+  assert.deepEqual(unavailable, { profiles, gazetteRace: null, gazetteUnavailable: true });
+
+  const notPublished = await loadComparisonSources(Promise.resolve(profiles), Promise.resolve(null));
+  assert.deepEqual(notPublished, { profiles, gazetteRace: null, gazetteUnavailable: false });
+  const available = await loadComparisonSources(Promise.resolve(profiles), Promise.resolve(race));
+  assert.deepEqual(available, { profiles, gazetteRace: race, gazetteUnavailable: false });
+  await assert.rejects(loadComparisonSources(Promise.reject(new Error('profiles unavailable')), Promise.resolve(race)), /profiles unavailable/);
 });

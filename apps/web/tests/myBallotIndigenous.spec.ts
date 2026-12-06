@@ -20,6 +20,7 @@ const cases = [
 
 for (const [countyName, districtName, villageName, ordinary, lowland] of cases) {
   test(`${countyName}${districtName}${villageName} 三類別在桌機與手機的票種分流`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-28T02:00:00Z'));
     const county = taiwanRegions.find((row) => row.name === countyName)!;
     const district = taiwanDistrictsByCountyCode[county.code].find((row) => row.name === districtName)!;
     const village = taiwanVillagesByDistrictCode[district.code].find((row) => row.name === villageName)!;

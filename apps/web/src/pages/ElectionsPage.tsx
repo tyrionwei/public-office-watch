@@ -83,6 +83,7 @@ export function ElectionsPage() {
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-[0.24em] text-accent">{t('elections.eyebrow')}</p>
               <h1 className="mt-2 font-display text-4xl text-white">{t('elections.heading')}</h1>
+              <Link to="/elections/2026-results" className="mt-3 inline-block text-sm text-accent underline">{language === 'en' ? '2026 official results and gazettes' : '2026 正式當選與公報政見'}</Link>
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
                 {t('elections.description')}
               </p>

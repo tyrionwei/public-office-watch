@@ -87,7 +87,7 @@ export function queryMyBallot(
     if (candidates.length !== 1 || candidates[0].status === 'ambiguous') return { ...item, status: 'ambiguous' };
     const mapping = candidates[0];
     return {
-      ...item, status: 'confirmed', constituencyName: mapping.constituencyName,
+      ...item, status: 'confirmed', mappingId: mapping.id, constituencyName: mapping.constituencyName,
       href: mapping.raceId ? `/elections/races/${encodeURIComponent(mapping.raceId)}` : undefined,
     };
   });

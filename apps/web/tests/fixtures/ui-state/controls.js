@@ -25,7 +25,7 @@ export function installControls() {
     // Preserve the response at request time so delayed deliveries can be stale.
     const snapshot = {
     claimId: id,
-    available: true,
+    available: !parameters.has('staticPolicy'),
     items: [{ itemKey: id.replace('result-', 'item-'), displayOrder: 1, promiseText: `${id.toUpperCase()} ONLY POLICY`,
       counts: Object.fromEntries(statuses.map(status => [status, 0])), totalCount: 0 }],
     ownVotes: { ...(state.ownVotes[id] ?? {}) },

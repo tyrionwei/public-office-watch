@@ -85,7 +85,7 @@ function Person() {
     <button onClick={() => setId('result-a')}>Person A</button>
     <button onClick={() => setId('result-b')}>Person B</button>
     <section data-person-fixture>
-      <PlatformFulfillmentList claim={{ claim_id: id, claim_json: {}, claim_value: '' }} title={'Person ' + id} />
+      <PlatformFulfillmentList claim={{ claim_id: id, claim_json: { items: [id.toUpperCase() + ' ORIGINAL STATIC POLICY'] }, claim_value: '' }} title={'Person ' + id} />
     </section>
   </>;
 }

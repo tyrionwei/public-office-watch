@@ -16,6 +16,7 @@ type ShareButtonProps = {
   imageRows?: ShareComparisonPreviewRow[];
   imageComparisonTitle?: string;
   imageComparisonContext?: string;
+  imageFooter?: string;
   imageAlt: string;
   imageFileName: string;
   className?: string;
@@ -76,6 +77,7 @@ export function ShareButton({
   imageRows,
   imageComparisonTitle,
   imageComparisonContext,
+  imageFooter,
   imageAlt,
   imageFileName,
   className = '',
@@ -108,7 +110,7 @@ export function ShareButton({
       comparisonRows,
       comparisonTitle: imageComparisonTitle,
       comparisonContext: imageComparisonContext,
-      footer: t(imageRows ? 'share.comparisonSourceNote' : 'share.cardFooter'),
+      footer: imageFooter ?? t(imageRows ? 'share.comparisonSourceNote' : 'share.cardFooter'),
       comparisonCreditLabel: t('share.comparisonCreditLabel'),
       url,
     }, imageFileName) : null)
@@ -129,7 +131,7 @@ export function ShareButton({
       active = false;
       if (generatedPreviewUrl) URL.revokeObjectURL(generatedPreviewUrl);
     };
-  }, [imageBody, imageEyebrow, imageRows, imageComparisonTitle, imageComparisonContext, imageFileName, isOpen, t, title, url]);
+  }, [imageBody, imageEyebrow, imageRows, imageComparisonTitle, imageComparisonContext, imageFooter, imageFileName, isOpen, t, title, url]);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -80,14 +80,11 @@ export function platformItemsForCandidate(
   return items;
 }
 
-export function officialBulletinTextForComparison(
-  claims: PublicPersonClaim[],
+function officialBulletinOfClaim(
+  claim: PublicPersonClaim,
   candidateId: string,
   raceId: string,
 ): { text: string; sourceUrl: string } | null {
-  const scoped = platformClaimsForCandidate(claims, candidateId, raceId);
-  if (scoped.length !== 1) return null;
-  const claim = scoped[0];
   const context = electionContext(claim);
   const source = claim.claim_json.sourceDocument;
   const url = claim.source_url;
@@ -96,10 +93,38 @@ export function officialBulletinTextForComparison(
   if ((claim.candidate_id != null && claim.candidate_id !== candidateId)
       || context?.candidateId !== candidateId || context.raceId !== raceId
       || !source || typeof source !== 'object' || Array.isArray(source) || !url
-      || !/^https:\/\/(?:ee)?bulletin\.cec\.gov\.tw\//i.test(url)) return null;
+      || !/^https:\/\/(?:(?:ee)?bulletin|web)\.cec\.gov\.tw\//i.test(url)) return null;
   const document = source as Record<string, unknown>;
   if (document.transcriptionStatus !== 'reviewed_full_text' || document.url !== url
       || typeof document.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(document.sha256)
       || !['number', 'string'].includes(typeof document.page) || !String(document.page).trim()) return null;
   return claim.claim_value?.trim() ? { text: claim.claim_value.trim(), sourceUrl: url } : null;
+}
+
+
+function verifiedBulletins(claims: PublicPersonClaim[], candidateId: string, raceId: string) {
+  return claims.flatMap((claim) => {
+    const bulletin = officialBulletinOfClaim(claim, candidateId, raceId);
+    return bulletin ? [{ claim, bulletin }] : [];
+  });
+}
+
+export function officialBulletinTextForComparison(claims: PublicPersonClaim[], candidateId: string, raceId: string) {
+  const official = verifiedBulletins(platformClaimsForCandidate(claims, candidateId, raceId), candidateId, raceId);
+  return official.length === 1 ? official[0].bulletin : null;
+}
+
+export function platformContentForComparison(claims: PublicPersonClaim[], candidateId: string, raceId: string) {
+  const scoped = platformClaimsForCandidate(claims, candidateId, raceId);
+  const official = verifiedBulletins(scoped, candidateId, raceId);
+  if (official.length === 1) {
+    const { claim, bulletin } = official[0];
+    // Keep comparison on this election's gazette. Do not turn unreviewed
+    // free text into items or borrow party items if the gazette is unsplit.
+    const items = Array.isArray(claim.claim_json.items) && claim.claim_json.items.some((item) => typeof item === 'string' && normalizePlatformItem(item))
+      ? platformItemsForClaim(claim) : [];
+    return { items, bulletin: items.length ? null : bulletin, sourceUrl: bulletin.sourceUrl, versionConflict: false };
+  }
+  if (scoped.length > 1) return { items: [], bulletin: null, sourceUrl: null, versionConflict: true };
+  return { items: scoped.flatMap(platformItemsForClaim), bulletin: null, sourceUrl: null, versionConflict: false };
 }

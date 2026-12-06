@@ -8,6 +8,7 @@ import { HudStatCard } from '../components/HudStatCard';
 import { PartyListRacePanel } from '../components/PartyListRacePanel';
 import { PixelFrame } from '../components/PixelFrame';
 import { SectionPanel } from '../components/SectionPanel';
+import { ballotMappings2026 } from '../data/ballotMappings2026';
 import { buildElectionEvents, getElectionEventForRace, getRaceRegionGroup } from '../data/electionEvents';
 import { isCandidateElected, isEffectiveCandidate, translateCandidateStatus, translateElectionEventTitle, translateElectionStatus, translateRaceCategory, translateRaceStatus, translateRaceType } from '../data/electionI18n';
 import { getRaceCategory } from '../data/electionLabels';
@@ -15,6 +16,7 @@ import { useI18n, type Translate } from '../i18n';
 import { publicDataProvider } from '../lib/publicData';
 import { refreshConfiguredPublicDataProvider } from '../lib/publicDataProviderFactory';
 import type { PublicRaceDetailData } from '../lib/publicDataProvider';
+import { observeComparisonSources, type ComparisonGazetteState } from '../lib/releaseGazetteComparison';
 import { getPreviousPartyName, normalizePartyLabel, toPartyThemeKey } from '../lib/personData';
 import { groupRaceCandidates, isPresidentialTicketRace, type CandidateIncumbencyBadge } from '../lib/raceCandidateGroups';
 import { electionEventPath, electionsPath, personPath } from '../routes/routePaths';
@@ -72,7 +74,7 @@ export function RacePage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [comparisonResult, setComparisonResult] = useState<{ key: string; status: 'loading' | 'ready' | 'error'; profiles: PublicPersonProfile[] } | null>(null);
+  const [comparisonResult, setComparisonResult] = useState<{ key: string; status: 'loading' | 'ready' | 'error'; profiles: PublicPersonProfile[]; gazette: ComparisonGazetteState } | null>(null);
   const [comparisonAttempt, setComparisonAttempt] = useState(0);
   const [assetDocumentsState, setAssetDocumentsState] = useState<{ key: string; documents: PublicCandidateAssetDocument[]; status: 'loading' | 'ready' | 'error' } | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia('(max-width: 767px)').matches);
@@ -176,7 +178,7 @@ export function RacePage() {
     }
     return grouped;
   }, [assetDocuments]);
-  const comparisonLimit = isMobileViewport ? 2 : 4;
+  const comparisonLimit = isMobileViewport ? 3 : 4;
   const selectedPersonIds = useMemo(
     () => Array.from(new Set((searchParams.get('compare') ?? '').split(',').filter(Boolean)))
       .filter((personId) => candidatePersonIds.has(personId))
@@ -194,29 +196,34 @@ export function RacePage() {
   const comparisonError = comparisonMatches && comparisonResult.status === 'error';
   const electedCount = candidateGroups.filter((group) => group.isElected).length;
   useEffect(() => {
-    let active = true;
     const personIds = comparisonKey ? comparisonKey.split(',') : [];
     if (personIds.length < 2) {
       setComparisonResult(null);
-      return () => {
-        active = false;
-      };
+      return;
     }
 
-    setComparisonResult({ key: comparisonRequestKey, status: 'loading', profiles: [] });
-    void publicDataProvider.loadPersonProfiles(personIds)
-      .then((profiles) => {
-        if (active) setComparisonResult({ key: comparisonRequestKey, status: 'ready', profiles });
-      })
-      .catch((error: unknown) => {
-        if (active) setComparisonResult({ key: comparisonRequestKey, status: 'error', profiles: [] });
+    const mapping = ballotMappings2026.find(row => row.raceId === safeRaceId);
+    setComparisonResult({
+      key: comparisonRequestKey,
+      status: 'loading',
+      profiles: [],
+      gazette: { status: mapping ? 'loading' : 'ready', race: null },
+    });
+    const gazette = mapping
+      ? import('virtual:pow-gazette-races').then(module => module.loadReleaseGazetteRace(mapping.id, safeRaceId))
+      : Promise.resolve(null);
+    return observeComparisonSources(publicDataProvider.loadPersonProfiles(personIds), gazette, {
+      onProfiles: (profiles) => setComparisonResult((previous) => previous?.key === comparisonRequestKey
+        ? { ...previous, status: 'ready', profiles } : previous),
+      onProfilesError: (error) => {
+        setComparisonResult((previous) => previous?.key === comparisonRequestKey
+          ? { ...previous, status: 'error', profiles: [] } : previous);
         if (import.meta.env.DEV) console.warn('Failed to load candidate comparison profiles', error);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [comparisonKey, comparisonRequestKey, comparisonAttempt]);
+      },
+      onGazette: (result) => setComparisonResult((previous) => previous?.key === comparisonRequestKey
+        ? { ...previous, gazette: result } : previous),
+    });
+  }, [comparisonKey, comparisonRequestKey, comparisonAttempt, safeRaceId]);
 
   const events = buildElectionEvents(election ? [election] : [], race ? [race] : []);
   const event = getElectionEventForRace(events, race);
@@ -602,7 +609,10 @@ export function RacePage() {
         {!isReferendum && !isPartyList && selectedCandidates.length > 0 ? (
           <CandidateComparisonPanel
             candidates={selectedCandidates}
+            raceRoster={detail.candidates}
             profiles={comparisonProfiles}
+            gazetteRace={comparisonMatches ? comparisonResult.gazette.race : null}
+            gazetteStatus={comparisonMatches ? comparisonResult.gazette.status : 'ready'}
             loading={comparisonLoading}
             error={comparisonError}
             onRetry={() => setComparisonAttempt(value => value + 1)}

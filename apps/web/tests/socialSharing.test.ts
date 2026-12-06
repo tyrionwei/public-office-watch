@@ -4,6 +4,7 @@ import {
   buildCandidateComparisonShareUrl,
   buildLineShareUrl,
   buildPolicyShareUrl,
+  matchingPolicyShareAnchor,
   policyShareAnchorId,
 } from '../src/lib/socialSharing.ts';
 
@@ -18,6 +19,18 @@ test('builds a policy share URL that targets one exact platform item', () => {
   assert.equal(url.pathname, '/people/person-1');
   assert.equal(url.searchParams.get('policy'), 'claim-1:item-1');
   assert.equal(url.hash, `#${policyShareAnchorId('claim-1', 'item-1')}`);
+});
+
+test('legacy static and stored links select only the original claim and item', () => {
+  for (const key of ['static-2', 'proposal-145']) {
+    const url = new URL(buildPolicyShareUrl('https://pow4vote.org', 'person-1', 'claim-1', key));
+    assert.equal(matchingPolicyShareAnchor(url.search, url.hash, 'claim-1'), url.hash.slice(1));
+    assert.equal(matchingPolicyShareAnchor('', url.hash, 'claim-1'), url.hash.slice(1));
+    assert.equal(matchingPolicyShareAnchor(url.search, '', 'claim-1'), url.hash.slice(1));
+    assert.equal(matchingPolicyShareAnchor(url.search, url.hash, 'claim-2'), null);
+    assert.equal(matchingPolicyShareAnchor(url.search, '#policy-claim-1-another', 'claim-1'), null);
+  }
+  assert.equal(matchingPolicyShareAnchor('', '#%not-encoded', 'claim-1'), null);
 });
 
 test('builds an official LINE share URL with editable text and the exact link', () => {

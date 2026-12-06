@@ -15,7 +15,7 @@ export async function startStateFixture() {
       export const normalizePartyLabel=value=>value??'';
       export const getPreviousPartyName=()=>null;
       export const getPersonDisplayPosition=person=>person.position??'';`,
-    'components/ShareButton': `import React from 'react';export const ShareButton=()=>window.__pageFailures?React.createElement('button',null,'Share fixture'):null;`,
+    'components/ShareButton': `import React from 'react';export const ShareButton=({imageFooter})=>window.__pageFailures?React.createElement('button',{'data-image-footer':imageFooter},'Share fixture'):null;`,
     'components/GlobalChatWidget': `export const openGlobalChatEvent='fixture-open-chat';`,
     'components/AppShell': `import React from 'react';export const AppShell=({children})=>React.createElement('main',null,children);`,
     'lib/publicDataProviderFactory': `export const refreshConfiguredPublicDataProvider=async()=>{};export const publicDataReadyEvent='fixture-data-ready';`,
@@ -36,7 +36,11 @@ export async function startStateFixture() {
   await writeFile(resolve(out, 'index.html'), `<!doctype html><html><body><div id="root"></div><script type="module" src="/@fs/${fixture}/entry.jsx"></script></body></html>`);
   const server = await createServer({
     configFile: false, envDir: out, root: out, cacheDir: resolve(out, 'cache'), publicDir: false,
-    plugins: [{ name: 'ui-state-isolated-io', enforce: 'pre',
+    plugins: [{
+      name: 'ui-state-no-release-gazette-data',
+      resolveId: source => source === 'virtual:pow-gazette-races' ? '\0ui-state-gazette' : undefined,
+      load: id => id === '\0ui-state-gazette' ? 'export const loadReleaseGazetteRace = async (...args) => window.__pageFailures?.loadGazette(...args) ?? null;' : undefined,
+    }, { name: 'ui-state-isolated-io', enforce: 'pre',
       resolveId(source, importer) {
         if (!importer) return;
         const actual = source.startsWith('.') ? resolve(dirname(importer.split('?')[0]), source) : source;

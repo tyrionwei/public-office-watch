@@ -8,7 +8,7 @@ export function installPageFailureControls() {
     person_name: 'CANDIDATE ' + id.toUpperCase(), candidate_no: String(index + 1), party: 'TEST',
     election_result: 'pending', candidacy_status: 'registered', vote_count: null, vote_rate: null }));
   const params = new URLSearchParams(location.search);
-  const state = { calls: [], failures: (params.get('fail') ?? '').split(',').filter(Boolean), deferred: [], empty: [], financeSummaries: [], elections, parties };
+  const state = { calls: [], failures: (params.get('fail') ?? '').split(',').filter(Boolean), deferred: params.has('deferGazette') ? ['gazette'] : [], empty: [], financeSummaries: [], elections, parties };
   const call = (method, args, value) => {
     const row = { method, args, done: false };
     state.calls.push(row);
@@ -60,5 +60,6 @@ export function installPageFailureControls() {
     loadPartyPeopleStatistics: (...args) => call('peopleStats', args, []),
     loadPartyLegalStatistics: (...args) => call('legalStats', args, null),
   };
+  state.loadGazette = (...args) => call('gazette', args, null);
   window.__pageFailures = state;
 }

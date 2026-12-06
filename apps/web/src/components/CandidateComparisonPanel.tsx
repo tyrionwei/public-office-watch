@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { translateElectionResult } from '../data/electionI18n';
 import { useI18n } from '../i18n';
 import { hasCandidatePerson, type PersonLinkedCandidate } from '../lib/candidateIdentity';
-import { officialBulletinTextForComparison, platformItemsForCandidate } from '../lib/candidatePlatform';
+import { releaseGazetteForComparison } from '../lib/releaseGazetteComparison';
+import type { ReleaseGazetteRace } from '../types/releaseGazette';
+import { platformContentForComparison } from '../lib/candidatePlatform';
 import { getPreviousPartyName, normalizePartyLabel, toPartyThemeKey } from '../lib/personData';
 import { buildCandidateComparisonShareUrl, comparisonAnchorId } from '../lib/socialSharing';
 import { personPath } from '../routes/routePaths';
@@ -15,6 +17,9 @@ import { ShareButton } from './ShareButton';
 type CandidateComparisonPanelProps = {
   candidates: PublicCandidate[];
   profiles: PublicPersonProfile[];
+  gazetteRace?: ReleaseGazetteRace | null;
+  gazetteStatus?: 'loading' | 'ready' | 'unavailable';
+  raceRoster?: readonly PublicCandidate[];
   loading: boolean;
   error: boolean;
   onRetry: () => void;
@@ -76,6 +81,11 @@ function TextList({ values, emptyLabel }: { values: string[]; emptyLabel: string
   );
 }
 
+function comparisonGridClass(count: number) {
+  if (count >= 4) return 'grid-cols-2 md:grid-cols-4';
+  return count === 3 ? 'grid-cols-3' : 'grid-cols-2';
+}
+
 function ComparisonRow({
   label,
   candidates,
@@ -85,17 +95,13 @@ function ComparisonRow({
   candidates: PersonLinkedCandidate[];
   children: (candidate: PersonLinkedCandidate) => ReactNode;
 }) {
-  const desktopGridClass = candidates.length === 4
-    ? 'md:grid-cols-4'
-    : candidates.length === 3
-      ? 'md:grid-cols-3'
-      : 'md:grid-cols-2';
+  const gridClass = comparisonGridClass(candidates.length);
   return (
     <section className="border-t border-line/60 py-4">
       <h4 className="mb-3 text-xs uppercase tracking-[0.16em] text-slate-500">{label}</h4>
-      <div className={`grid grid-cols-2 gap-2 md:gap-4 ${desktopGridClass}`}>
+      <div className={`grid gap-1.5 md:gap-4 ${gridClass}`}>
         {candidates.map((candidate) => (
-          <div key={candidate.person_id} className="min-w-0 border-l border-line/60 pl-2 md:pl-4">
+          <div key={candidate.person_id} className="min-w-0 break-words border-l border-line/60 pl-1.5 md:pl-4">
             {children(candidate)}
           </div>
         ))}
@@ -107,6 +113,9 @@ function ComparisonRow({
 export function CandidateComparisonPanel({
   candidates: allCandidates,
   profiles,
+  gazetteRace = null,
+  gazetteStatus = 'ready',
+  raceRoster,
   loading,
   error,
   onRetry,
@@ -121,19 +130,14 @@ export function CandidateComparisonPanel({
   const candidates = allCandidates.filter(hasCandidatePerson);
   const profilesByPersonId = new Map(profiles.map((profile) => [profile.person.person_id, profile]));
   const minWidth = Math.max(760, candidates.length * 280);
-  const desktopGridClass = candidates.length === 4
-    ? 'md:grid-cols-4'
-    : candidates.length === 3
-      ? 'md:grid-cols-3'
-      : 'md:grid-cols-2';
+  const gridClass = comparisonGridClass(candidates.length);
   const candidateNames = candidates.map((candidate) => candidate.person_name).join(language === 'en' ? ', ' : '、');
   const platformByCandidateId = new Map(candidates.map((candidate) => {
-    const claims = profilesByPersonId.get(candidate.person_id)?.public_claims ?? [];
-    const items = platformItemsForCandidate(claims, candidate.candidate_id, currentRaceId);
-    const bulletin = items.length === 0
-      ? officialBulletinTextForComparison(claims, candidate.candidate_id, currentRaceId)
-      : null;
-    return [candidate.candidate_id, { items, bulletin }];
+    const profile = profilesByPersonId.get(candidate.person_id);
+    return [candidate.candidate_id, {
+      release: releaseGazetteForComparison(gazetteRace, candidate, profile, raceRoster),
+      profile: platformContentForComparison(profile?.public_claims ?? [], candidate.candidate_id, currentRaceId),
+    }];
   }));
   const comparisonImageContext = [
     electionYear && (language === 'en' ? String(electionYear) : String(electionYear) + ' 年'),
@@ -141,17 +145,23 @@ export function CandidateComparisonPanel({
     raceTitle,
     raceOffice && !raceTitle.includes(raceOffice) ? raceOffice : '',
   ].filter(Boolean).join(' · ');
+  const gazetteStatusLabel = gazetteStatus === 'loading' ? t('race.compareGazetteLoading')
+    : gazetteStatus === 'unavailable' ? t('race.compareGazetteUnavailable') : undefined;
+  const imageFooter = gazetteStatus === 'loading' ? t('share.comparisonGazettePending')
+    : gazetteStatus === 'unavailable' ? t('share.comparisonGazetteUnavailable') : undefined;
   const comparisonImageRows = candidates.map((candidate) => {
-    const platform = platformByCandidateId.get(candidate.candidate_id);
+    const selection = platformByCandidateId.get(candidate.candidate_id);
+    const release = selection?.release;
+    const platform = selection?.profile;
     const item = platform?.items[0];
     const bulletin = platform?.bulletin;
     return {
       name: candidate.person_name,
-      number: candidate.candidate_no ? t('race.number') + ' ' + candidate.candidate_no : undefined,
+      number: (release?.ballot ?? candidate.candidate_no) ? t('race.number') + ' ' + (release?.ballot ?? candidate.candidate_no) : undefined,
       spritePersonId: candidate.person_id,
-      status: item ? t('race.comparePlatform') : bulletin ? t('race.compareBulletinAvailable') : t('race.compareNoPublicPlatform'),
-      excerpt: item ?? bulletin?.text ?? '',
-      available: Boolean(item || bulletin),
+      status: release ? t(release.kind === 'summary' ? 'race.compareReviewedGazetteSummary' : release.kind === 'source' ? 'race.compareGazetteSourceOnly' : release.kind === 'text' && !release.excerpt ? 'race.compareBulletinAvailable' : 'race.compareBulletinSource') : item ? t('race.comparePlatform') : bulletin ? t('race.compareBulletinAvailable') : platform?.versionConflict ? t('race.comparePlatformVersionConflict') : (gazetteStatusLabel ?? t('race.compareNoPublicPlatform')),
+      excerpt: release ? release.excerpt : item ?? bulletin?.text ?? '',
+      available: Boolean(release || item || bulletin),
     };
   });
   const comparisonImageBody = comparisonImageRows.map(({ name, status, excerpt }) => (
@@ -180,6 +190,7 @@ export function CandidateComparisonPanel({
             imageRows={comparisonImageRows}
             imageComparisonTitle={t('race.compareTitle')}
             imageComparisonContext={comparisonImageContext}
+            imageFooter={imageFooter}
             imageAlt={t('share.comparisonPreviewAlt')}
             imageFileName="candidate-comparison.png"
           />
@@ -196,11 +207,14 @@ export function CandidateComparisonPanel({
         </div>
       ) : (
         <div className="overflow-x-visible md:overflow-x-auto">
+          {gazetteStatus !== 'ready' && <p role="status" className="mb-3 text-sm text-slate-400">
+            {t(gazetteStatus === 'loading' ? 'race.compareGazetteLoadingNotice' : 'race.compareGazetteUnavailableNotice')}
+          </p>}
           <div
             className="min-w-0 md:min-w-[var(--comparison-min-width)]"
             style={{ '--comparison-min-width': `${minWidth}px` } as CSSProperties}
           >
-            <div className={`grid grid-cols-2 gap-2 pb-5 md:gap-4 ${desktopGridClass}`}>
+            <div className={`grid gap-1.5 pb-3 md:gap-4 md:pb-5 ${gridClass}`}>
               {candidates.map((candidate) => {
                 const partyLabel = normalizePartyLabel(candidate.party ?? candidate.person_party);
                 const previousPartyName = getPreviousPartyName(
@@ -210,12 +224,12 @@ export function CandidateComparisonPanel({
                 );
                 const theme = partyTheme[toPartyThemeKey(partyLabel)];
                 return (
-                  <header key={candidate.person_id} className="min-w-0 border-l-2 pl-2 md:pl-4" style={{ borderColor: theme.accent }}>
+                  <header key={candidate.person_id} data-comparison-candidate className="min-w-0 border-l-2 pl-1.5 md:pl-4" style={{ borderColor: theme.accent }}>
                     <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-3">
                       <div className="min-w-0">
                         <p className="text-xs text-slate-500">{candidate.candidate_no ? `${t('race.number')} ${candidate.candidate_no}` : t('race.number')}</p>
-                        <h3 className="mt-1 truncate font-display text-2xl text-white">{candidate.person_name}</h3>
-                        <span className="theme-party-chip mt-2 inline-block border px-2 py-1 text-xs" style={{ borderColor: theme.accent, color: theme.text }}>
+                        <h3 className="mt-1 break-words font-display text-sm leading-tight text-white md:truncate md:text-2xl">{candidate.person_name}</h3>
+                        <span className="theme-party-chip mt-1 inline-block max-w-full break-words border px-1 py-0.5 text-[11px] md:mt-2 md:px-2 md:py-1 md:text-xs" style={{ borderColor: theme.accent, color: theme.text }}>
                           {partyLabel}
                         </span>
                         {previousPartyName ? (
@@ -228,7 +242,7 @@ export function CandidateComparisonPanel({
                         {t('race.compareRemove')}
                       </button>
                     </div>
-                    <Link to={personPath(candidate.person_id)} className="mt-2 inline-flex min-h-11 items-center text-sm text-accent hover:text-white md:mt-3 md:min-h-0">
+                    <Link to={personPath(candidate.person_id)} className="inline-flex min-h-11 items-center text-xs text-accent md:text-sm hover:text-white md:mt-3 md:min-h-0">
                       {t('race.compareOpenPerson')}
                     </Link>
                   </header>
@@ -286,7 +300,22 @@ export function CandidateComparisonPanel({
 
             <ComparisonRow label={t('race.comparePlatform')} candidates={candidates}>
               {(candidate) => {
-                const { items = [], bulletin } = platformByCandidateId.get(candidate.candidate_id) ?? {};
+                const selection = platformByCandidateId.get(candidate.candidate_id);
+                const release = selection?.release;
+                if (release) return (
+                  <div data-compare-release-gazette={release.kind} className="space-y-2 text-sm">
+                    <a href={release.sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">
+                      {t(release.kind === 'source' ? 'race.compareGazetteSourceOnly' : 'race.compareBulletinSource')}
+                    </a>
+                    {release.kind === 'summary' && <p className="text-slate-400">{t('race.compareReviewedGazetteSummary')}</p>}
+                    {release.items.length > 0 && <TextList values={release.items} emptyLabel={t('race.compareNoData')} />}
+                    {release.text && <details data-compare-bulletin-text className="text-sm leading-6 text-slate-200">
+                      <summary className="cursor-pointer text-accent">{t(release.kind === 'text' ? 'race.compareBulletinText' : 'race.compareGazetteFullSourceText')}</summary>
+                      <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{release.text}</p>
+                    </details>}
+                  </div>
+                );
+                const { items = [], bulletin, sourceUrl, versionConflict } = selection?.profile ?? {};
                 if (bulletin) return (
                   <details data-compare-bulletin-text className="text-sm leading-6 text-slate-200">
                     <summary className="cursor-pointer text-accent">{t('race.compareBulletinText')}</summary>
@@ -294,7 +323,10 @@ export function CandidateComparisonPanel({
                     <a href={bulletin.sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">{t('race.compareBulletinSource')}</a>
                   </details>
                 );
-                return <TextList values={items} emptyLabel={t('race.compareNoData')} />;
+                return <>
+                  <TextList values={items} emptyLabel={versionConflict ? t('race.comparePlatformVersionConflict') : (gazetteStatusLabel ?? t('race.compareNoData'))} />
+                  {items.length > 0 && sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">{t('race.compareBulletinSource')}</a>}
+                </>;
               }}
             </ComparisonRow>
 
@@ -306,7 +338,7 @@ export function CandidateComparisonPanel({
                   [t('race.compareExperience'), profile?.experience_status === 'available'],
                   [
                     t('race.comparePlatform'),
-                    Boolean(platform?.items.length || platform?.bulletin),
+                    Boolean(platform?.release || platform?.profile.items.length || platform?.profile.bulletin),
                   ],
                   [t('person.financeTitle'), Boolean(profile && profile.contribution_status !== 'todo')],
                   [t('person.legalTitle'), profile?.public_claims.some((claim) => claim.claim_type === 'legal_case')],

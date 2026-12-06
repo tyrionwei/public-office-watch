@@ -5,6 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { EventEmitter } from 'node:events';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 // Execute the actual Vite middleware registration with isolated dependencies.
@@ -39,6 +40,8 @@ function fixture({ sourcePeople = [], races = [] } = {}) {
         // Build-only PWA hooks are outside the development middleware under test.
         if (specifier.endsWith('/pwaShellVersion.mjs')) return { pwaShellVersionPlugin: () => ({}) };
         if (specifier.endsWith('/participationDevProxy')) return { participationDevProxyPlugin: () => ({}) };
+        if (specifier === './build/releaseGazetteRaceChunks.ts') return { releaseGazetteRaceChunksPlugin: () => ({ name: 'fixture-release-gazette' }) };
+        if (specifier === './build/profilePropertyShards') return load(path.resolve(path.dirname(file), 'build/profilePropertyShards.ts'));
         if (specifier.startsWith('./build/internal')) return load(path.resolve(path.dirname(file), `${specifier}.ts`));
         if (specifier === '../src/lib/taiwanText.ts') return load(path.resolve(path.dirname(file), specifier));
         throw Error(`Unexpected dependency ${specifier}`);
@@ -47,7 +50,7 @@ function fixture({ sourcePeople = [], races = [] } = {}) {
     modules.set(file, module.exports);
     return module.exports;
   }
-  const config = load(new URL('../vite.config.ts', import.meta.url).pathname, '\nexport { internalReviewApiPlugin };');
+  const config = load(fileURLToPath(new URL('../vite.config.ts', import.meta.url)), '\nexport { internalReviewApiPlugin };');
   const routes = [];
   const plugin = config.internalReviewApiPlugin();
   assert.equal(plugin.apply, 'serve');

@@ -6,6 +6,7 @@ for (const [countyId, countyName, districtCode, districtName, villageCode, villa
   ['yunlin-county', '雲林縣', '10009200', '水林鄉', '10009200021', '[欍]埔村', '6908ef24-813f-42ce-924c-c24488d6f28f', '雲林縣水林鄉瓊埔村村長選舉', 5],
 ] as const) {
   test(`${districtName}${villageName}連到正確既有公開選區頁`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-28T02:00:00Z'));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript((value) => localStorage.setItem('public-office-watch.voting-region-preference.v1', JSON.stringify(value)), {
       county: { id: countyId, name: countyName }, district: { id: `district-${districtCode}`, name: districtName },

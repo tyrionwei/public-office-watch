@@ -1,0 +1,596 @@
+{
+  "2026-09007-councilor-1": {
+    "1": {
+      "raceId": "be9cac32-735a-4724-90ec-995de111eba0",
+      "candidateId": "5226a9bf-96ca-4a4d-ba02-496f1cca834e",
+      "personId": "a1edefd3-043f-4bb3-a0ac-303ae89dfdc3",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "曹丞君",
+      "officialName": "曹丞君"
+    },
+    "4": {
+      "raceId": "be9cac32-735a-4724-90ec-995de111eba0",
+      "candidateId": "1fa93e63-3dc3-4fb6-8c4a-0241a15f9933",
+      "personId": "14c83958-370e-45ea-bffd-4175bb502c72",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "林惠萍",
+      "officialName": "林惠萍"
+    },
+    "5": {
+      "raceId": "be9cac32-735a-4724-90ec-995de111eba0",
+      "candidateId": "076c171e-eab0-4b89-888f-5a3bd570c8be",
+      "personId": "ac9a7c39-7462-4a72-b678-1ccb9e326b59",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "曹以標",
+      "officialName": "曹以標"
+    },
+    "6": {
+      "raceId": "be9cac32-735a-4724-90ec-995de111eba0",
+      "candidateId": "9d90c788-104d-4b29-bb72-42c764fa9d27",
+      "personId": "a4299518-f673-4b36-a7a5-5d2b95ad4300",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "林明揚",
+      "officialName": "林明揚"
+    },
+    "7": {
+      "raceId": "be9cac32-735a-4724-90ec-995de111eba0",
+      "candidateId": "831dea32-abf4-4350-ac91-7480d2f96973",
+      "personId": "829a164c-2b16-4e6c-8690-c1dea4ef2df5",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "曹爾章",
+      "officialName": "曹爾章"
+    }
+  },
+  "2026-09007-councilor-2": {
+    "2": {
+      "raceId": "a97ea836-127a-4d3b-b16c-37f2f3ed4482",
+      "candidateId": "14a67172-9d12-4d55-b030-abd611cd2391",
+      "personId": "88237ea0-22c4-431b-8854-9d3554ac124c",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "周瑞國",
+      "officialName": "周瑞國"
+    },
+    "3": {
+      "raceId": "a97ea836-127a-4d3b-b16c-37f2f3ed4482",
+      "candidateId": "bfe19498-7030-44f6-a918-9f204c1111c7",
+      "personId": "99e45d18-99c9-4c20-b7e4-67604e19267d",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "謝秉軒",
+      "officialName": "謝秉軒"
+    }
+  },
+  "2026-09007-councilor-3": {
+    "1": {
+      "raceId": "025b8ea4-5e37-4fac-91b2-0ba2072077be",
+      "candidateId": "5a039691-1715-4b2a-ace3-f26658888dd0",
+      "personId": "e176145f-67c1-467c-ac60-17dc2305c6d8",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "陳貽斌",
+      "officialName": "陳貽斌"
+    }
+  },
+  "2026-09007-mayor": {
+    "1": {
+      "raceId": "e42da5ba-9480-4b32-9cf7-84cb8863492e",
+      "candidateId": "7bf65953-662c-4498-ae9a-d4f61cf0b90c",
+      "personId": "e98d6971-8a74-4ad8-b1b0-01b55518a112",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "王忠銘",
+      "officialName": "王忠銘"
+    }
+  },
+  "2026-10002-councilor-11": {
+    "1": {
+      "raceId": "c5fc9616-436d-40b9-8671-ac0f275ffb4c",
+      "candidateId": "2b3853ec-0f67-4928-a664-33f05ba6f346",
+      "personId": "2131a68a-7e93-4330-923e-2677a3450d5a",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": "1",
+      "publicName": "孫湯玉惠aly saku",
+      "officialName": "孫湯玉惠 aly saku"
+    }
+  },
+  "2026-10004-councilor-12": {
+    "2": {
+      "raceId": "f2de2386-e6e9-46a0-a87f-ac0bd0a1cf19",
+      "candidateId": "ec12c81b-5a6c-5785-bba2-b29cf0d35fed",
+      "personId": "ecf58985-2921-527d-b865-956de1db7e3e",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": "2",
+      "publicName": "林秉君 kaying． kuying． kalang",
+      "officialName": "林秉君 kaying． kuying．kalang"
+    }
+  },
+  "2026-10005-councilor-1": {
+    "2": {
+      "raceId": "23b54fbf-149b-4980-954b-62806b5e6648",
+      "candidateId": "a25a8346-f951-40cd-a166-564732e84ac3",
+      "personId": "d2a40b5d-a634-4889-9c46-aa328c1416a9",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "呂晟",
+      "officialName": "呂晟"
+    }
+  },
+  "2026-10005-councilor-3": {
+    "1": {
+      "raceId": "8f0df2e6-22f0-458c-9806-b619d25afe57",
+      "candidateId": "78536972-c0b1-40dd-bd5a-31c6f9cc6798",
+      "personId": "7eff4230-5afa-4c73-8a36-0a4a489fab66",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "翁杰",
+      "officialName": "翁杰"
+    }
+  },
+  "2026-10005-councilor-6": {
+    "2": {
+      "raceId": "6298c55b-5ece-4d56-81e4-aa2d1feb7902",
+      "candidateId": "397e16d3-c796-4af6-924c-459757faa219",
+      "personId": "cb2669d4-50b7-4d06-93f1-d5a3da43cd13",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "盛瑛",
+      "officialName": "盛瑛"
+    }
+  },
+  "2026-10005-councilor-8": {
+    "1": {
+      "raceId": "ae447960-e51a-4abc-8cd1-75b6d6dbba72",
+      "candidateId": "0b318ea5-da83-44ef-8494-676cea64ebcd",
+      "personId": "7847e7d3-c480-4077-bb82-dce001ada630",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "黃茹君 Haking Yumaʼ",
+      "officialName": "黃茹君 Haking Yuma’"
+    }
+  },
+  "2026-10008-councilor-1": {
+    "1": {
+      "raceId": "318add7a-faac-4c28-9942-668efd70a42e",
+      "candidateId": "18ad849e-3d9c-4df3-8ed5-5c8b9e12931e",
+      "personId": "c9ab2f77-f18b-4ef5-82f3-9c47b5aeffe5",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "吳棋楠",
+      "officialName": "吳棋楠"
+    },
+    "2": {
+      "raceId": "318add7a-faac-4c28-9942-668efd70a42e",
+      "candidateId": "73ac116c-28f7-453a-8053-749842892936",
+      "personId": "0e2db8fb-aa29-4a08-848f-316deadba707",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "張秀枝",
+      "officialName": "張秀枝"
+    },
+    "3": {
+      "raceId": "318add7a-faac-4c28-9942-668efd70a42e",
+      "candidateId": "3840a718-3de5-4b14-818c-3cfa4a914372",
+      "personId": "cb210659-447f-478b-ae04-7a73ece03b40",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "宋懷琳",
+      "officialName": "宋懷琳"
+    },
+    "4": {
+      "raceId": "318add7a-faac-4c28-9942-668efd70a42e",
+      "candidateId": "97e993ea-53f2-42b7-bd26-114db9f5743c",
+      "personId": "37a09c22-36c9-4003-94dc-2991b6c82ad3",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "洪明科",
+      "officialName": "洪明科"
+    },
+    "5": {
+      "raceId": "318add7a-faac-4c28-9942-668efd70a42e",
+      "candidateId": "46e4783c-af8b-4077-8f14-c254b0f4b62d",
+      "personId": "77b196a1-7003-4012-9608-7d5b39b430b7",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "張婉慈",
+      "officialName": "張婉慈"
+    },
+    "7": {
+      "raceId": "318add7a-faac-4c28-9942-668efd70a42e",
+      "candidateId": "c26e6f11-e988-486e-9657-bd35ddd84d9f",
+      "personId": "48019b6e-4050-4915-a42c-332ed687a5e9",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "陳聰鑑",
+      "officialName": "陳聰鑑"
+    },
+    "9": {
+      "raceId": "318add7a-faac-4c28-9942-668efd70a42e",
+      "candidateId": "e0d597d3-87a5-4ad5-b3c6-c3a54963fb4f",
+      "personId": "8fd44964-da0a-43ae-a4b6-147802b745ff",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "簡千翔",
+      "officialName": "簡千翔"
+    },
+    "10": {
+      "raceId": "318add7a-faac-4c28-9942-668efd70a42e",
+      "candidateId": "cc7a1e7d-9c49-41d2-ba9f-c92ce60c66f9",
+      "personId": "abd1073e-b375-43cc-92be-5a7b52095a26",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "林儒暘",
+      "officialName": "林儒暘"
+    },
+    "14": {
+      "raceId": "318add7a-faac-4c28-9942-668efd70a42e",
+      "candidateId": "31b74572-447f-4a21-8192-54b19cc8a4b0",
+      "personId": "cf4cea9f-feaa-4df4-a288-c199b46a5032",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "賴燕雪",
+      "officialName": "賴燕雪"
+    },
+    "17": {
+      "raceId": "318add7a-faac-4c28-9942-668efd70a42e",
+      "candidateId": "2fcdbc75-a08c-4932-8a19-b68e26005b38",
+      "personId": "1be5d225-f7d2-40ba-8ffc-0ee4355bf47f",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "林憶如",
+      "officialName": "林憶如"
+    }
+  },
+  "2026-10008-councilor-2": {
+    "2": {
+      "raceId": "ebe0940d-0993-4e8a-8229-40a5f137f06e",
+      "candidateId": "157f9f9b-cded-4581-9392-9d626c45d460",
+      "personId": "38825655-4a74-46d8-8f7b-ef3f35f3b393",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "林友友",
+      "officialName": "林友友"
+    },
+    "3": {
+      "raceId": "ebe0940d-0993-4e8a-8229-40a5f137f06e",
+      "candidateId": "74cb0c6d-07f9-4610-8925-5a14e23654e7",
+      "personId": "730276e0-9ea2-43a3-b6f2-8d103c74e775",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "洪宗呈",
+      "officialName": "洪宗呈"
+    },
+    "5": {
+      "raceId": "ebe0940d-0993-4e8a-8229-40a5f137f06e",
+      "candidateId": "aabf765e-3a4e-4a49-a2f0-54e6fda9a52b",
+      "personId": "45a47d7c-466c-4c20-ba92-4c7b991d4270",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "張至順",
+      "officialName": "張至順"
+    },
+    "6": {
+      "raceId": "ebe0940d-0993-4e8a-8229-40a5f137f06e",
+      "candidateId": "a706cfb2-c7d2-4203-8d70-de3acd73aafc",
+      "personId": "12ac1dbb-9ec8-4b5d-9797-471aca759022",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "簡峻庭",
+      "officialName": "簡峻庭"
+    },
+    "7": {
+      "raceId": "ebe0940d-0993-4e8a-8229-40a5f137f06e",
+      "candidateId": "3a83e554-ba4b-4e74-81f7-3a82c1eb602a",
+      "personId": "f290a01b-6c87-d533-be51-15f90fe2f21c",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "林昆熠",
+      "officialName": "林昆熠"
+    },
+    "9": {
+      "raceId": "ebe0940d-0993-4e8a-8229-40a5f137f06e",
+      "candidateId": "0b5ef618-5d4f-4db6-9b3f-85f7db5e3a12",
+      "personId": "46719126-698e-4ca7-9ee8-336cfb1afea5",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "蔡銘軒",
+      "officialName": "蔡銘軒"
+    },
+    "10": {
+      "raceId": "ebe0940d-0993-4e8a-8229-40a5f137f06e",
+      "candidateId": "59dfa5d0-d7f9-4517-a54e-389601bd73d3",
+      "personId": "33528b27-a4b9-41ad-a4a2-fff0913e39d5",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "廖梓佑",
+      "officialName": "廖梓佑"
+    },
+    "12": {
+      "raceId": "ebe0940d-0993-4e8a-8229-40a5f137f06e",
+      "candidateId": "935b87b6-ef97-41b6-b949-66ed9c04c21f",
+      "personId": "68f4f765-8bd5-42e9-8b16-301f316eab25",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "洪巧娟",
+      "officialName": "洪巧娟"
+    },
+    "13": {
+      "raceId": "ebe0940d-0993-4e8a-8229-40a5f137f06e",
+      "candidateId": "dfd50e9c-b62b-4fc2-8e44-a97bc321a60d",
+      "personId": "3f37d929-fee4-4310-a3c9-bc1d8d933cee",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "李洲忠",
+      "officialName": "李洲忠"
+    }
+  },
+  "2026-10008-councilor-3": {
+    "1": {
+      "raceId": "8573fdf2-92aa-4e5f-a10b-64e63b532535",
+      "candidateId": "ac35a55a-6955-4694-bbcb-e442a4a58050",
+      "personId": "ff192676-480f-4768-b025-66f0738ac9a8",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "王秋淑",
+      "officialName": "王秋淑"
+    },
+    "3": {
+      "raceId": "8573fdf2-92aa-4e5f-a10b-64e63b532535",
+      "candidateId": "ebea9c34-7c4e-43f8-895d-acd955341ebb",
+      "personId": "f9e69e0f-9489-4e17-a76d-38cb90ba5bbf",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "黃春麟",
+      "officialName": "黃春麟"
+    },
+    "4": {
+      "raceId": "8573fdf2-92aa-4e5f-a10b-64e63b532535",
+      "candidateId": "271ca0ec-7297-4f26-b82d-1ac69b1c0c1b",
+      "personId": "2c286e3d-a6d0-4762-b2e6-448427f572ba",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "蕭志全",
+      "officialName": "蕭志全"
+    }
+  },
+  "2026-10008-councilor-4": {
+    "1": {
+      "raceId": "d4cc4b74-44fa-4ed3-b8ab-db4d0ad7cf9c",
+      "candidateId": "00fe5313-a153-4f00-8163-1a64c761fb94",
+      "personId": "07453df1-7782-4c09-8f32-dcd2cb240038",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "蔡易呈",
+      "officialName": "蔡易呈"
+    },
+    "4": {
+      "raceId": "d4cc4b74-44fa-4ed3-b8ab-db4d0ad7cf9c",
+      "candidateId": "e3d4a116-1ed4-4e62-b708-93603e3780fa",
+      "personId": "148c4fcc-3eaa-4487-8c94-0af9720493ca",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "劉子維",
+      "officialName": "劉子維"
+    },
+    "5": {
+      "raceId": "d4cc4b74-44fa-4ed3-b8ab-db4d0ad7cf9c",
+      "candidateId": "550d86be-25f4-45bc-85c1-7282a69800e6",
+      "personId": "96c801dd-e3b9-4a00-a8d9-5a1fbc6f0129",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "陳玉鈴",
+      "officialName": "陳玉鈴"
+    },
+    "7": {
+      "raceId": "d4cc4b74-44fa-4ed3-b8ab-db4d0ad7cf9c",
+      "candidateId": "f0becaaa-3227-446b-af8c-00f5b0260b40",
+      "personId": "3d69b39c-5b76-48f3-8043-4a9c16d789e2",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "何勝豐",
+      "officialName": "何勝豐"
+    }
+  },
+  "2026-10008-councilor-5": {
+    "1": {
+      "raceId": "14972720-88b9-4a27-9422-ad5cdf4071dd",
+      "candidateId": "66da0533-cfbf-4bd2-8a41-8d0d9f4972ca",
+      "personId": "5358565e-d2b1-4afb-ad7c-2e9527bdfc43",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "陳宜君",
+      "officialName": "陳宜君"
+    },
+    "2": {
+      "raceId": "14972720-88b9-4a27-9422-ad5cdf4071dd",
+      "candidateId": "3e34ec18-1856-4290-8adc-17c678d83e92",
+      "personId": "6f725d99-365a-4828-8bbc-8c276bb0e30a",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "羅俞欣",
+      "officialName": "羅俞欣"
+    },
+    "3": {
+      "raceId": "14972720-88b9-4a27-9422-ad5cdf4071dd",
+      "candidateId": "a9fc8784-5262-40c8-8e79-e080f54f565f",
+      "personId": "7fbdc014-aa5f-46c6-9b47-082170272870",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "林芳伃",
+      "officialName": "林芳伃"
+    },
+    "4": {
+      "raceId": "14972720-88b9-4a27-9422-ad5cdf4071dd",
+      "candidateId": "cfb136c7-58fc-4769-b632-4c1bafffa98e",
+      "personId": "77dcb4f6-faa8-4d7f-ad54-3431b5e3cb96",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "廖崑堯",
+      "officialName": "廖崑堯"
+    },
+    "7": {
+      "raceId": "14972720-88b9-4a27-9422-ad5cdf4071dd",
+      "candidateId": "3b3e483c-65ca-45c2-a00a-d181f6dced94",
+      "personId": "47f9a2ea-f006-4558-bd00-f0a90249dd00",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "戴世詮",
+      "officialName": "戴世詮"
+    },
+    "9": {
+      "raceId": "14972720-88b9-4a27-9422-ad5cdf4071dd",
+      "candidateId": "77282e95-1469-4ace-9f64-c337038330e4",
+      "personId": "e781e794-ddfb-4ab6-9a42-c5cba6ece1f5",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "黃國裕",
+      "officialName": "黃國裕"
+    }
+  },
+  "2026-10008-councilor-7": {
+    "1": {
+      "raceId": "16c40116-d2a2-4f78-be3c-6dfcb5bc4a24",
+      "candidateId": "d92eb360-79f9-48fc-9768-48bbf8963056",
+      "personId": "0a915edb-81bd-44c2-84d4-02c9f01fafb4",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "全文才Balan．Soqluman",
+      "officialName": "全文才 Balan‧Soqluman"
+    }
+  },
+  "2026-10008-councilor-8": {
+    "1": {
+      "raceId": "8695e9f7-9986-456a-8587-28779656304b",
+      "candidateId": "dd737070-4ddc-4da1-896d-0e665eefdfe3",
+      "personId": "9ebf0265-f433-4c10-a89a-764df8bcece6",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "林庭秝",
+      "officialName": "林庭秝 Ali Walis"
+    }
+  },
+  "2026-10008-mayor": {
+    "1": {
+      "raceId": "c6cbd2c5-4082-4311-96bd-f5629c971710",
+      "candidateId": "c46ebc2f-244a-4f48-8ebb-16fe9923b1cc",
+      "personId": "9c21c186-06fa-4616-858e-79f24c8d11fb",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "許淑華",
+      "officialName": "許淑華"
+    }
+  },
+  "2026-10014-councilor-14": {
+    "2": {
+      "raceId": "217a6485-0be5-44c1-b48d-4d8fda67ac80",
+      "candidateId": "71c36133-3354-482d-a804-ea3382184b66",
+      "personId": "4411c235-0ef7-9be3-7e7f-1e964a85edda",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "章正輝 Lemaljiz‧Kusaza",
+      "officialName": "章正輝 Lemaljiz‧Kusaza"
+    }
+  },
+  "2026-10015-councilor-5": {
+    "2": {
+      "raceId": "e6e85cb8-4f50-4112-a0a4-05afdd4cfa7b",
+      "candidateId": "1f2f6ab1-e43b-4770-8306-ee6e6d67ef12",
+      "personId": "9ab5856c-f4c8-4e35-be8d-f318e42c3a71",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": "2",
+      "publicName": "笛布斯‧顗賚",
+      "officialName": "笛布斯．顗賚"
+    }
+  },
+  "2026-10015-councilor-6": {
+    "2": {
+      "raceId": "a6f6f9b3-8975-4ba9-bcb2-314f673dc33e",
+      "candidateId": "814b56ed-099e-42bc-834d-1ebf6d2ca7f9",
+      "personId": "2e543105-281c-6634-4a6e-f2a69ccf5a64",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": "2",
+      "publicName": "蔡依靜Lamen‧Panay",
+      "officialName": "蔡依靜 Lamen‧Panay"
+    }
+  },
+  "2026-10015-councilor-9": {
+    "1": {
+      "raceId": "d6f01fd4-e92b-49f1-8c0e-99148dda4231",
+      "candidateId": "493411e5-fc10-443b-94e9-583355aded96",
+      "personId": "8d9808f6-3265-45a3-ae63-8eb57afb1787",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": "1",
+      "publicName": "伊布．達納畢瑪Ibu·Tanapinma",
+      "officialName": "伊布．達納畢瑪 Ibu·Tanapinma"
+    }
+  },
+  "2026-64000-councilor-14": {
+    "3": {
+      "raceId": "7a646e3a-d069-4b43-bbcd-43e24ad7d93e",
+      "candidateId": "f4a370f7-eaad-4ac0-8d42-adc2b598f534",
+      "personId": "e0e84214-1295-4aca-866d-eef7598625cf",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "高忠德 Takiludun．Anu",
+      "officialName": "高忠德 Takiludun．Anu"
+    }
+  },
+  "2026-65000-councilor-12": {
+    "5": {
+      "raceId": "3d66edc4-4fe7-4a3d-be58-d6ef9f280ddf",
+      "candidateId": "938d643f-e4d1-42bf-9e24-33a3baeb65b1",
+      "personId": "f7f5ed7a-d8b2-4a2b-8c61-90bf9e2fce57",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "宋雨蓁 Nikar‧Falong",
+      "officialName": "宋雨蓁 Nikar‧Falong"
+    },
+    "6": {
+      "raceId": "3d66edc4-4fe7-4a3d-be58-d6ef9f280ddf",
+      "candidateId": "7eb41711-b4f4-485c-bc39-3e47ab5f4a1b",
+      "personId": "bf89b302-6b8b-4a08-a9fa-c593e7834697",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "吳國譽 La‧Is‧Amid",
+      "officialName": "吳國譽 La‧Is‧Amid"
+    }
+  },
+  "2026-65000-councilor-13": {
+    "4": {
+      "raceId": "7cd8dd06-ae60-4fb4-98c6-bcf4bd40699e",
+      "candidateId": "1d98bbcf-f757-4be3-8910-d1861f5cd0ce",
+      "personId": "0b56dc32-5017-4624-bfb6-314ee767567f",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "馬見 Lahuy‧Ipin",
+      "officialName": "馬見 Lahuy‧Ipin"
+    }
+  },
+  "2026-65000-councilor-5": {
+    "4": {
+      "raceId": "b4a490a0-5b90-436e-933f-fffdb378adfa",
+      "candidateId": "be726c7b-4075-400c-8a9b-831816679cb5",
+      "personId": "257ed283-b986-4575-b9a2-eb4e13adb4df",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": null,
+      "publicName": "戴瑋姗",
+      "officialName": "戴瑋姗"
+    }
+  },
+  "2026-68000-councilor-1": {
+    "12": {
+      "raceId": "314ba8e1-2456-4ff0-af0e-b3823e4d60f9",
+      "candidateId": "e7f630f0-291e-4bb6-a7af-b2b4e0c79c3c",
+      "personId": "232c24c6-9289-4e13-a001-58142de9470e",
+      "electionId": "6d807b31-ddb1-4ff4-9786-fc1388d298ae",
+      "publicBallot": "12",
+      "publicName": "王妃天崩開局穿越整頓霸凌者佀廣洋",
+      "officialName": "王妃天崩開局穿 越整頓霸凌者佀 廣洋"
+    }
+  }
+}

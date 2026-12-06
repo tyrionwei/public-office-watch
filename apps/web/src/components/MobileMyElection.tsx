@@ -1,3 +1,5 @@
+import { MobilePostElection } from './MobilePostElection';
+import { officialElectionSource, taipeiElectionDate } from '../lib/mobileOfficialResult';
 import { MyPollingPlace } from './MyPollingPlace';
 import { MyBallots } from './MyBallots';
 import { Link } from 'react-router-dom';
@@ -65,21 +67,25 @@ export function MobileMyElection({
 }: MobileMyElectionProps) {
   const { language, t } = useI18n();
   const isEnglish = language === 'en';
-  const votingCycle = selectNextElectionVotingCycle(preference, new Date().toISOString().slice(0, 10));
-  const tickerIsRelated = races.some((race) => race.electionId === ticker.electionId);
+  const today = taipeiElectionDate();
+  const nextCycle = selectNextElectionVotingCycle(preference, today);
+  const votingCycle = nextCycle?.officialAnnouncementUrl && officialElectionSource(nextCycle.officialAnnouncementUrl) ? nextCycle : null;
+  const tickerIsRelated = Boolean(votingCycle && ticker.date === votingCycle.votingDate) && races.some((race) => race.electionId === ticker.electionId);
   const nextVoteTitle = votingCycle?.title[language] ?? (tickerIsRelated ? ticker.title : (isEnglish ? 'No confirmed vote for your registered area' : '目前沒有已確認與戶籍地區相關的投票'));
   const nextVoteDate = votingCycle?.votingDate ?? (tickerIsRelated ? ticker.date : null);
   const hasOfficialPollingPlaceLookup = votingCycle?.pollingPlaceStatus === 'lookup-available'
     && Boolean(votingCycle.pollingPlaceLookupUrl);
   const daysUntil = nextVoteDate ? getDaysUntil(nextVoteDate) : null;
   const homepageCandidateRaceIds = new Set(
-    races.filter((race) => getRaceGroupKey(race) !== 'village').map((race) => race.id),
+    races.filter((race) => votingCycle && race.date === votingCycle.votingDate
+      && (votingCycle.electionIds?.includes(race.electionId) ?? votingCycle.scope.kind === 'nationwide')
+      && getRaceGroupKey(race) !== 'village').map((race) => race.id),
   );
   const candidates = uniqueCandidates(candidateSummaries, homepageCandidateRaceIds);
 
   return (
     <section data-mobile-my-election className="space-y-3 md:hidden">
-      <article className="pixel-corners overflow-hidden border-2 border-signal/60 bg-panel shadow-[0_0_24px_rgba(244,211,94,0.08)]">
+      {votingCycle ? <article className="pixel-corners overflow-hidden border-2 border-signal/60 bg-panel shadow-[0_0_24px_rgba(244,211,94,0.08)]">
         <div className="border-b border-line/70 bg-signal/8 px-4 py-3">
           <p className="text-[10px] uppercase tracking-[0.2em] text-signal">{isEnglish ? 'NEXT VOTE' : '下一場投票'}</p>
           <h1 className="mt-2 font-display text-xl leading-8 text-white">{normalizeTaiwanText(nextVoteTitle)}</h1>
@@ -101,7 +107,8 @@ export function MobileMyElection({
             {isEnglish ? 'View elections for my area' : '查看我的地區相關選舉'} <span className="ml-2" aria-hidden="true">›</span>
           </Link>
         </div>
-      </article>
+      </article> : null}
+      <MobilePostElection preference={preference} today={today} primary={!votingCycle} />
 
       {votingCycle?.electionEventKey ? <MyBallots eventKey={votingCycle.electionEventKey} preference={preference} /> : null}
       {hasOfficialPollingPlaceLookup && votingCycle?.pollingPlaceLookupUrl ? (
@@ -111,9 +118,9 @@ export function MobileMyElection({
             {pollingPlaceOpen ? (isEnglish ? 'Hide all possible polling places' : '收合完整投開票所資料') : (isEnglish ? 'View all possible polling places' : '查看完整投開票所資料')}
           </button>
         </>
-      ) : <p className="pixel-corners border border-line/80 bg-panel p-4 text-sm text-slate-400">{isEnglish ? 'Polling place announcement pending.' : '投開票所公告待補。'}</p>}
+      ) : votingCycle ? <p className="pixel-corners border border-line/80 bg-panel p-4 text-sm text-slate-400">{isEnglish ? 'Polling place announcement pending.' : '投開票所公告待補。'}</p> : null}
 
-      <section className="pixel-corners border border-line/80 bg-panel p-4" aria-labelledby="my-election-candidates-title">
+      {votingCycle ? <section className="pixel-corners border border-line/80 bg-panel p-4" aria-labelledby="my-election-candidates-title">
         <div className="flex items-end justify-between gap-3 border-b border-line/70 pb-3">
           <h2 id="my-election-candidates-title" className="font-display text-lg text-white">{isEnglish ? 'Recorded candidates' : '已收錄參選名單'}</h2>
           <span className="text-xs text-slate-400">{candidates.length}</span>
@@ -203,7 +210,7 @@ export function MobileMyElection({
               : (isEnglish ? 'No candidates have been published for this area yet.' : '目前尚無此地區已發布的參選人物。')}
           </p>
         )}
-      </section>
+      </section> : null}
 
     </section>
   );

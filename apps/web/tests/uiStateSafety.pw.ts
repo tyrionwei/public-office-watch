@@ -50,6 +50,21 @@ test.afterEach(() => {
   expect(externalRequests, 'Fixture may not contact a database or external site').toEqual([]);
 });
 
+for (const kind of ['static-1', 'item-a'] as const) {
+  test(`shared policy link highlights the original ${kind} after async load`, async ({ page }) => {
+    const staticMode = kind === 'static-1';
+    const anchor = `policy-result-a-${kind}`;
+    await page.goto(fixture.origin + `/?person&defer${staticMode ? '&staticPolicy' : ''}&policy=result-a%3A${kind}#${anchor}`);
+    await expect.poll(() => page.evaluate(() => window.__uiState.loads.length)).toBe(1);
+    await page.evaluate(() => window.__uiState.loads[0].resolve());
+    const target = page.locator('[data-policy-share-target=true]');
+    await expect(target).toHaveAttribute('id', anchor);
+    await expect(target).toContainText(staticMode ? 'RESULT-A ORIGINAL STATIC POLICY' : 'RESULT-A ONLY POLICY');
+    await expect(target).toBeInViewport();
+    expect(await page.evaluate(() => window.__uiState.writes)).toEqual([]);
+  });
+}
+
 async function switchParty(page: Page, party: 'a' | 'b') {
   await page.locator(`[data-party-result-row="${party}"] button`).click();
 }

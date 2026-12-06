@@ -11,9 +11,9 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
 }
 
-test.use({ viewport: { width: 375, height: 812 } });
+test.use({ viewport: { width: 360, height: 640 } });
 
-test('mobile race uses two-person comparison without a wide table', async ({ page }) => {
+test('mobile race shows three candidates side by side without a wide table', async ({ page }) => {
   await page.goto(racePath);
 
   const choices = page.getByRole('checkbox', { name: /^比較 /u });
@@ -22,10 +22,25 @@ test('mobile race uses two-person comparison without a wide table', async ({ pag
   await choices.nth(0).click();
   await choices.nth(1).click();
 
-  await expect(page.getByText('已選 2/2 人')).toBeVisible();
-  await expect(choices.nth(2)).toBeDisabled();
+  await expect(choices.nth(2)).toBeEnabled();
+  await choices.nth(2).click();
+  await expect(page.getByText('已選 3/3 人')).toBeVisible();
+  if (await choices.count() > 3) await expect(choices.nth(3)).toBeDisabled();
   const comparison = page.locator('[data-candidate-comparison]');
   await expect(comparison).toBeVisible();
+  const headers = comparison.locator('[data-comparison-candidate]');
+  await expect(headers).toHaveCount(3);
+  const positions = await headers.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { left, top, right } = element.getBoundingClientRect();
+      return { left, top, right };
+    }),
+  );
+  expect(new Set(positions.map(({ top }) => top)).size).toBe(1);
+  expect(positions[0].left).toBeGreaterThanOrEqual(0);
+  expect(positions[2].right).toBeLessThanOrEqual(360);
+  expect(positions[0].right).toBeLessThan(positions[1].left);
+  expect(positions[1].right).toBeLessThan(positions[2].left);
   expect(await comparison.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
   const touchTarget = await choices.first().locator('xpath=..').boundingBox();
   expect(touchTarget?.width).toBeGreaterThanOrEqual(44);

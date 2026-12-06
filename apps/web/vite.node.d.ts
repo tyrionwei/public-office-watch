@@ -3,6 +3,7 @@ declare module 'node:fs' {
     existsSync(path: string): boolean;
     realpathSync(path: string): string;
     statSync(path: string): { size: number };
+    readFileSync(path: string): Uint8Array & { toString(encoding: string): string };
     readFileSync(path: string, encoding: string): string;
     writeFileSync(path: string, data: string): void;
     rmSync(path: string, options: { recursive?: boolean; force?: boolean }): void;

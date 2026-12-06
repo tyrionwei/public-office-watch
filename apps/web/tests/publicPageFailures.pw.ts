@@ -107,6 +107,31 @@ test('comparison selection hides old results while pending and rejects late resp
   await expect(panel).toContainText('EDUCATION c');
 });
 
+test('comparison renders other sources immediately and annotates incomplete share images', async ({ page }) => {
+  const racePath = '/elections/races/9599a0fa-812a-4170-9bde-01a2090f78af';
+  await page.goto(fixture.origin + '/?' + new URLSearchParams({
+    pageFailures: '', route: racePath + '?compare=a,b', deferGazette: '',
+  }));
+  const panel = page.locator('[data-candidate-comparison]');
+  const share = panel.getByRole('button', { name: 'Share fixture' });
+  await expect(panel).toContainText('EDUCATION a');
+  await expect(panel.getByRole('status')).toHaveText('race.compareGazetteLoadingNotice');
+  await expect(share).toHaveAttribute('data-image-footer', 'share.comparisonGazettePending');
+
+  await page.evaluate(() => window.__pageFailures.calls.find(row => row.method === 'gazette')!.reject());
+  await expect(panel.getByRole('status')).toHaveText('race.compareGazetteUnavailableNotice');
+  await expect(panel).toContainText('EDUCATION a');
+  await expect(share).toHaveAttribute('data-image-footer', 'share.comparisonGazetteUnavailable');
+  await expect(panel.getByRole('alert')).toHaveCount(0);
+
+  await page.evaluate(() => { window.__pageFailures.deferred = []; });
+  await navigate(page, racePath + '?compare=b,c');
+  await expect(panel).toContainText('EDUCATION c');
+  await expect(panel).not.toContainText('EDUCATION a');
+  await expect(panel.getByRole('status')).toHaveCount(0);
+  await expect(share).not.toHaveAttribute('data-image-footer', /.+/);
+});
+
 for (const fail of ['directory', 'finance', 'counts', 'finance,counts']) {
   test(`party directory ${fail} failure does not claim zero or complete tracking`, async ({ page }) => {
     await open(page, '/parties', fail);

@@ -304,6 +304,25 @@ function assetFixture() {
 }
 const documentRequest = (path, method = 'GET', headers = {}) => new Request('https://pow4vote.org' + path, { method, headers: { accept: 'text/html', ...headers } });
 
+test('serves indexable official results HTML without consulting the dynamic election catalog', async () => {
+  const { env, state } = assetFixture();
+  const response = await worker.fetch(documentRequest('/elections/2026-results/?q=1'), env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-robots-tag'), null);
+  const html = await response.text();
+  assert.ok(html.includes('<title>2026 正式當選與公報政見｜公職資料觀測站</title>'));
+  assert.ok(html.includes('rel="canonical" href="https://pow4vote.org/elections/2026-results"'));
+  assert.ok(html.includes('name="robots" content="index,follow,max-image-preview:large"'));
+  assert.deepEqual(state.calls.map(call => call.path), ['/']);
+
+  const dynamic = await worker.fetch(documentRequest('/elections/election-1'), env);
+  assert.equal(dynamic.status, 200);
+  assert.ok((await dynamic.text()).includes('<title>2026 地方選舉｜公職資料觀測站</title>'));
+  const unknown = await worker.fetch(documentRequest('/elections/unknown-election'), env);
+  assert.equal(unknown.status, 404);
+  assert.ok((await unknown.text()).includes('name="robots" content="noindex,nofollow"'));
+});
+
 test('document GET and HEAD use unconditional root GET and remove transformed validators', async () => {
   const { env, state } = assetFixture();
   const headers = { 'if-none-match': 'root-only', 'if-modified-since': 'Wed, 09 Sep 2026 00:00:00 GMT', range: 'bytes=0-10' };
@@ -412,4 +431,18 @@ test('hosted worker rejects local data-progress and internal APIs before asset o
   }
   assert.equal(documentResponseStatus('/internal/data-progress', catalog), 404);
   assert.equal(documentResponseStatus('/internal/chat-admin', catalog), 200);
+});
+
+test('asset disclosure direct route is served only for the validated build marker', async () => {
+  const endpoint = 'https://pow4vote.org/asset-disclosures';
+  const marker = '<meta name="pow-public-asset-disclosures" content="2026">';
+  for (const enabled of [false, true]) {
+    const html = enabled ? baseHtml.replace('</head>', marker + '</head>') : baseHtml;
+    const env = { ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) } };
+    const result = await worker.fetch(new Request(endpoint, { headers: { accept: 'text/html' } }), env, {});
+    assert.equal(result.status, enabled ? 200 : 404);
+    const body = await result.text();
+    if (enabled) assert.match(body, /候選人財產申報/);
+    else assert.match(body, /noindex/);
+  }
 });

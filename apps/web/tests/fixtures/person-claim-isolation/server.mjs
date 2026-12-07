@@ -10,7 +10,28 @@ export async function startPersonClaimFixture() {
   const out = await mkdtemp(resolve(tmpdir(), 'pow-person-claim-'));
   const server = await createServer({
     configFile: false, envDir: out, root: web, cacheDir: resolve(out, 'cache'),
-    plugins: [react()],
+    plugins: [{
+      // This fixture starts without the real Vite config or release data.
+      name: 'person-claim-empty-release-data',
+      resolveId(source) {
+        if (source === 'virtual:pow-gazette-races' || source === 'virtual:pow-property-profiles') {
+          return '\0' + source;
+        }
+      },
+      load(id) {
+        if (id === '\0virtual:pow-gazette-races') {
+          return 'export const loadReleaseGazetteRace = async () => null;';
+        }
+        if (id === '\0virtual:pow-property-profiles') {
+          return 'export const loadPropertyProfile = () => undefined;';
+        }
+      },
+    }, react()],
+    // Do not discover new dependencies and reload between fixture setup and assertions.
+    optimizeDeps: {
+      noDiscovery: true,
+      include: ['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom', 'react-dom/client', 'react-router-dom', '@supabase/supabase-js', 'qrcode'],
+    },
     define: {
       'import.meta.env.VITE_PUBLIC_DATA_PROVIDER': JSON.stringify('mock'),
       'import.meta.env.VITE_ENABLE_PUBLISHED_PROVIDER': JSON.stringify('false'),

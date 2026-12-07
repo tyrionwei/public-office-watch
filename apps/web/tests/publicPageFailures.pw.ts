@@ -70,6 +70,20 @@ for (const method of ['index', 'facets']) {
   });
 }
 
+test('election overview does not request education distribution on open or filter change', async ({ page }) => {
+  const path = '/elections/events/2022-2022-11-28-local';
+  await page.goto(fixture.origin + '/?' + new URLSearchParams({ pageFailures: '', route: path, withEventFacets: '' }));
+  await expect(page.locator('main h1')).toBeVisible();
+  const raceCalls = () => page.evaluate(() => window.__pageFailures.calls.filter(row => row.method === 'races').length);
+  await expect.poll(raceCalls).toBeGreaterThan(0);
+  const firstCalls = await raceCalls();
+  await navigate(page, path + '?region=fixture');
+  await expect.poll(raceCalls).toBeGreaterThan(firstCalls);
+  await settle(page);
+  expect(await page.evaluate(() => window.__pageFailures.calls.filter(row => row.method === 'education'))).toEqual([]);
+  await expect(page.getByText('event.educationDistributionTitle', { exact: true })).toHaveCount(0);
+});
+
 test('comparison errors hide missing-data rows and sharing, preserve IDs, and recover', async ({ page }) => {
   const path = '/elections/races/fixture?compare=a,b';
   await open(page, path, 'profiles');

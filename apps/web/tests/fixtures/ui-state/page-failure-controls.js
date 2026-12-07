@@ -32,7 +32,9 @@ export function installPageFailureControls() {
       chief_executive: { person_id: id + '-chief', name: 'CHIEF ' + id, party: 'TEST' },
     }),
     loadElectionIndex: () => call('index', [], { elections: state.elections, raceSummaries: [] }),
-    loadElectionRaceFacets: ids => call('facets', [ids], []),
+    loadElectionRaceFacets: ids => call('facets', [ids], params.has('withEventFacets') ? [
+      { election_id: ids[0], race_type: 'county_mayor', region_key: 'fixture', region_label: 'Fixture county', race_count: 1 },
+    ] : []),
     loadElectionRacePage: (...args) => call('races', args, emptyPage),
     loadElectionEducationDistribution: (...args) => call('education', args, []),
     loadElectionPartyPerformance: (...args) => call('performance', args, []),

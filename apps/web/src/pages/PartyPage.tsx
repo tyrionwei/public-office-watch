@@ -836,7 +836,7 @@ export function PartyPage() {
                     </p>
                   ) : candidates.items.length > 0 ? (
                     <>
-                      <div className="grid gap-3">
+                      <div className="grid gap-3" data-testid="active-party-candidates">
                         {candidates.items.map((candidate) => (
                           <CandidateMiniCard
                             key={candidate.candidate_id}

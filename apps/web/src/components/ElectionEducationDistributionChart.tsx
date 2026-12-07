@@ -29,7 +29,7 @@ export function ElectionEducationDistributionChart({
   const maximum = Math.max(...rows.map((row) => row.candidate_count), 1);
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-3" data-testid="election-education-distribution">
       {rows.map((row) => {
         const percentage = total > 0 ? row.candidate_count / total : 0;
         return (

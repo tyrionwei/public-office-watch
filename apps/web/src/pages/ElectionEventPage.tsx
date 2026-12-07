@@ -3,7 +3,6 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { ElectionBreadcrumbs } from '../components/ElectionBreadcrumbs';
 import { ElectionPartyPerformanceChart } from '../components/ElectionPartyPerformanceChart';
-import { ElectionEducationDistributionChart } from '../components/ElectionEducationDistributionChart';
 import { HudStatCard } from '../components/HudStatCard';
 import { PixelFrame } from '../components/PixelFrame';
 import { SectionPanel } from '../components/SectionPanel';
@@ -18,7 +17,7 @@ import type { PublicRaceListPage } from '../lib/publicDataProvider';
 import { PUBLIC_ELECTION_RACE_PAGE_SIZE as PAGE_SIZE } from '../lib/publicReadContracts';
 import { refreshConfiguredPublicDataProvider } from '../lib/publicDataProviderFactory';
 import { electionEventPath, electionsPath, racePath } from '../routes/routePaths';
-import type { PublicElectionEducationDistribution, PublicElectionRaceFacet, PublicPartyElectionPerformance } from '../types/publicViews';
+import type { PublicElectionRaceFacet, PublicPartyElectionPerformance } from '../types/publicViews';
 
 type CategoryOption = RaceCategory & { count: number };
 type RegionOption = { key: string; label: string; count: number };
@@ -94,8 +93,6 @@ export function ElectionEventPage() {
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const eventPending = loading || eventResult?.key !== eventKey;
-  const [educationDistribution, setEducationDistribution] = useState<PublicElectionEducationDistribution[]>([]);
-  const [educationDistributionLoading, setEducationDistributionLoading] = useState(false);
   const [racesLoading, setRacesLoading] = useState(false);
   const [partyPerformance, setPartyPerformance] = useState<PublicPartyElectionPerformance[]>([]);
   const [partyPerformanceLoading, setPartyPerformanceLoading] = useState(false);
@@ -201,39 +198,6 @@ export function ElectionEventPage() {
       active = false;
     };
   }, [event, requestedPage, selectedCategory, selectedQuery, selectedRaceTypes, selectedRegion]);
-
-  useEffect(() => {
-    let active = true;
-    setEducationDistribution([]);
-
-    if (!event || !selectedCategory) {
-      setEducationDistributionLoading(false);
-      return () => {
-        active = false;
-      };
-    }
-
-    setEducationDistributionLoading(true);
-    void publicDataProvider.loadElectionEducationDistribution(
-      event.key,
-      event.elections.map((election) => election.election_id),
-      { raceTypes: selectedRaceTypes, regionKey: selectedRegion || undefined },
-    )
-      .then((rows) => {
-        if (active) setEducationDistribution(rows);
-      })
-      .catch((error: unknown) => {
-        if (import.meta.env.DEV) console.warn('Failed to load election education distribution', error);
-      })
-      .finally(() => {
-        if (active) setEducationDistributionLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [event, selectedCategory, selectedRaceTypes, selectedRegion]);
-
 
   useEffect(() => {
     let active = true;
@@ -385,31 +349,6 @@ export function ElectionEventPage() {
                     electedLabel={t('event.partyPerformanceElected')}
                     rateLabel={t('event.partyPerformanceRate')}
                     otherPartiesLabel={t('event.partyPerformanceOther')}
-                    formatCount={(count) => new Intl.NumberFormat(language).format(count)}
-                  />
-                )}
-              </SectionPanel>
-            ) : null}
-
-            {educationDistributionLoading || educationDistribution.length > 0 ? (
-              <SectionPanel title={t('event.educationDistributionTitle')} eyebrow={t('event.educationDistributionEyebrow')}>
-                {educationDistributionLoading ? (
-                  <p className="text-sm text-slate-400">{t('event.educationDistributionLoading')}</p>
-                ) : (
-                  <ElectionEducationDistributionChart
-                    rows={educationDistribution}
-                    labels={{
-                      doctorate: t('event.educationDoctorate'),
-                      master: t('event.educationMaster'),
-                      university: t('event.educationUniversity'),
-                      tertiary_unspecified: t('event.educationTertiaryUnspecified'),
-                      junior_college: t('event.educationJuniorCollege'),
-                      high_school: t('event.educationHighSchool'),
-                      secondary_or_below: t('event.educationSecondaryOrBelow'),
-                      other: t('event.educationOther'),
-                      unknown: t('event.educationUnknown'),
-                    }}
-                    countLabel={t('event.educationCandidates')}
                     formatCount={(count) => new Intl.NumberFormat(language).format(count)}
                   />
                 )}

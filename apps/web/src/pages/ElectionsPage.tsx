@@ -104,12 +104,12 @@ export function ElectionsPage() {
         ) : !loading && eventGroups.length > 0 ? (
           eventGroups.map(([year, yearEvents]) => (
             <SectionPanel key={year} title={year} eyebrow={t('elections.year')}>
-              <div className="grid gap-3 xl:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                 {yearEvents.map((event) => (
                   <Link
                     key={event.key}
                     to={electionEventPath(event.key)}
-                    className="pixel-corners block border border-line/70 bg-bg/35 p-4 transition hover:border-accent/60 hover:bg-accent/8 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent/35"
+                    className="pixel-corners block min-w-0 border border-line/70 bg-bg/35 p-4 transition hover:border-accent/60 hover:bg-accent/8 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent/35"
                   >
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                       <div className="min-w-0">
@@ -121,14 +121,14 @@ export function ElectionsPage() {
                         {translateElectionStatus(event.status, t)}
                       </span>
                     </div>
-                    <div className="mt-4 grid gap-3 text-sm text-slate-300 md:grid-cols-3">
+                    <div className="mt-4 grid grid-cols-1 gap-3 text-sm text-slate-300 md:grid-cols-3">
                       <div>
                         <p className="text-xs uppercase tracking-[0.18em] text-slate-500">{t('elections.categories')}</p>
-                        <p className="mt-1 truncate">{event.categoryKeys.map((key) => translateRaceCategory(key, t)).join(listSeparator)}</p>
+                        <p className="mt-1 min-w-0 truncate">{event.categoryKeys.map((key) => translateRaceCategory(key, t)).join(listSeparator)}</p>
                       </div>
                       <div>
                         <p className="text-xs uppercase tracking-[0.18em] text-slate-500">{t('elections.regions')}</p>
-                        <p className="mt-1 truncate">{event.regionSummary === '進入查看區域' ? t('elections.viewRegions') : event.regionSummary}</p>
+                        <p className="mt-1 min-w-0 truncate">{event.regionSummary === '進入查看區域' ? t('elections.viewRegions') : event.regionSummary}</p>
                       </div>
                       <div>
                         <p className="text-xs uppercase tracking-[0.18em] text-slate-500">{t('elections.races')}</p>

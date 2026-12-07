@@ -1,0 +1,15 @@
+# 2026-12-07 POW production audit follow-up
+
+## Change order
+
+1. **Timeouts:** Materialize active race and election eligibility once for the party candidate view. Its security barrier, existing columns, eligibility, ordering in the caller, exact counts and grants stay as they were. For election education, retain the query exactly but plan each call against its supplied filters. Discourage nested loops within this routine only. Do not change the anonymous timeout.
+2. **Slow regional reads:** Start the regional branch of the home and region responses with public races by the matched region slug. Preserve public and canonical race/election checks, separate race-type eligibility, limits and sorting; national home selection is unchanged. Party demographics/legal statistics completed in about 0.4 seconds in a later database probe; do not change those functions, asset documents, or issue results on one slow browser sample.
+3. **Mobile:** Allow single-column grids to shrink and safely truncate labels. Add independent production checks for DPP, KMT, the 2022 education chart, and the 360px election index. Existing homepage thresholds remain unchanged.
+
+## Pre-release evidence and remaining gates
+
+- Read-only production comparison of the old and proposed party view: 17,492 rows on each side and zero differences using EXCEPT ALL. DPP 723, KMT 1,929, TPP aliases 98; unknown party empty. The proposed read-only execution plan used the existing party index. This was not a check of the live replacement view.
+- Education: 19,747 candidacies in the 2022 unfiltered baseline across nine buckets. Keep the exact query; a custom hash plan returned in 1.4–4.6 seconds in successful samples, but one other bounded custom probe ran over 5.5 seconds. This does not establish resilience below the 5-second anonymous timeout. An isolated PostgreSQL fixture checked identical ordered results on nine inputs, including narrow region, no match, empty/oversized inputs, verified aliases and private-claim exclusion, with the anonymous grant and function settings intact.
+- Regional home and region RPCs: full before/after JSON matched in 32 inputs each (every stored top-level regional slug plus null and unknown). Taipei point samples varied; the optimized region query was 10–194 ms vs a 1,208 ms baseline sample, not a production SLA. Warm regional home difference did not show a reliable speedup.
+- TypeScript, mock Vite build and lint passed locally. In Chrome with the built branch, 320/360/390/768/1280px did not overflow. Previewing the exact CSS class changes in a read-only production browser gave 385 → 360px in the same 360px viewport, with all 44 live election cards retained. This did not change production.
+- Before any production write/merge, apply migrations in an isolated or staging environment with representative data and measure the complete authenticated-as-anon PostgREST responses, including multiple 2022 visits and both major parties. Do not release if the 2022 API still exceeds its current timeout or actual chart/list is absent. Re-run the real post-deploy checks only after an approved deploy.

@@ -270,3 +270,44 @@ test('production mobile voting area maps a neighborhood without sending it to Su
   expect(apiFailures).toEqual([]);
   expect(browserFailures).toEqual([]);
 });
+
+function waitForPublicRead(page: import('@playwright/test').Page, suffix: string) {
+  return page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return url.origin === expectedSupabaseOrigin && url.pathname.endsWith(suffix);
+  });
+}
+
+for (const party of ['dpp', 'kmt']) {
+  test(`production party candidates render for ${party}`, async ({ page }) => {
+    const read = waitForPublicRead(page, '/rest/v1/active_party_candidates');
+    await page.goto(`/parties/${party}`);
+    const response = await read;
+    expect(response.ok(), 'Active candidate request must complete successfully').toBe(true);
+    const candidates: Array<{ person_name: string }> = await response.json();
+    expect(candidates.length).toBeGreaterThan(0);
+    await expect(page.getByTestId('active-party-candidates').getByRole('heading', {
+      name: candidates[0].person_name, exact: true,
+    }).first()).toBeVisible();
+  });
+}
+
+test('production 2022 overview renders education breakdown', async ({ page }) => {
+  const read = waitForPublicRead(page, '/rest/v1/rpc/election_education_distribution');
+  await page.goto('/elections/events/2022-2022-11-26-local');
+  const response = await read;
+  expect(response.ok(), 'Education distribution request must complete successfully').toBe(true);
+  const buckets: Array<{ candidate_count: number }> = await response.json();
+  expect(buckets.reduce((sum, row) => sum + row.candidate_count, 0)).toBeGreaterThan(0);
+  await expect(page.getByTestId('election-education-distribution').getByRole('img')).toHaveCount(buckets.length);
+});
+
+test('production election cards fit a 360px viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 812 });
+  await page.goto('/elections');
+  const cards = page.locator('main a[href^="/elections/events/"]');
+  await expect(cards.first()).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  const maxRight = await cards.evaluateAll((links) => Math.max(...links.map((link) => link.getBoundingClientRect().right)));
+  expect(maxRight).toBeLessThanOrEqual(361);
+});

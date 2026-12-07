@@ -22,6 +22,7 @@ test('production routes load real public data without application failures', asy
   request,
 }) => {
   const apiRequests: string[] = [];
+  const educationRequests: string[] = [];
   const apiFailures: string[] = [];
   const browserFailures: string[] = [];
   const requestStartedAt = new Map<string, number>();
@@ -36,7 +37,9 @@ test('production routes load real public data without application failures', asy
     }
   });
   page.on('request', (request) => {
-    if (new URL(request.url()).origin === expectedSupabaseOrigin) {
+    const url = new URL(request.url());
+    if (url.origin === expectedSupabaseOrigin) {
+      if (url.pathname.endsWith('/rpc/election_education_distribution')) educationRequests.push(url.pathname);
       requestStartedAt.set(request.url(), Date.now());
     }
   });
@@ -160,6 +163,7 @@ test('production routes load real public data without application failures', asy
 
   await page.waitForTimeout(500);
   expect(apiRequests.length).toBeGreaterThan(0);
+  expect(educationRequests, 'Historical event should not load the paused education distribution').toEqual([]);
   expect(apiFailures).toEqual([]);
   expect(browserFailures).toEqual([]);
   expect(homePageLatencies.length).toBeGreaterThanOrEqual(3);
@@ -291,16 +295,6 @@ for (const party of ['dpp', 'kmt']) {
     }).first()).toBeVisible();
   });
 }
-
-test('production 2022 overview renders education breakdown', async ({ page }) => {
-  const read = waitForPublicRead(page, '/rest/v1/rpc/election_education_distribution');
-  await page.goto('/elections/events/2022-2022-11-26-local');
-  const response = await read;
-  expect(response.ok(), 'Education distribution request must complete successfully').toBe(true);
-  const buckets: Array<{ candidate_count: number }> = await response.json();
-  expect(buckets.reduce((sum, row) => sum + row.candidate_count, 0)).toBeGreaterThan(0);
-  await expect(page.getByTestId('election-education-distribution').getByRole('img')).toHaveCount(buckets.length);
-});
 
 test('production election cards fit a 360px viewport', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 812 });

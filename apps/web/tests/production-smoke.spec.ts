@@ -284,17 +284,43 @@ function waitForPublicRead(page: import('@playwright/test').Page, suffix: string
 
 for (const party of ['dpp', 'kmt']) {
   test(`production party candidates render for ${party}`, async ({ page }) => {
-    const read = waitForPublicRead(page, '/rest/v1/active_party_candidates');
+    const reads = Promise.all([
+      waitForPublicRead(page, '/rest/v1/active_party_candidates'),
+      waitForPublicRead(page, '/rest/v1/rpc/party_people_statistics'),
+      waitForPublicRead(page, '/rest/v1/rpc/party_legal_statistics'),
+    ]);
     await page.goto(`/parties/${party}`);
-    const response = await read;
+    const [response, peopleStats, legalStats] = await reads;
     expect(response.ok(), 'Active candidate request must complete successfully').toBe(true);
     const candidates: Array<{ person_name: string }> = await response.json();
     expect(candidates.length).toBeGreaterThan(0);
     await expect(page.getByTestId('active-party-candidates').getByRole('heading', {
       name: candidates[0].person_name, exact: true,
     }).first()).toBeVisible();
+
+    for (const [result, title] of [[peopleStats, '人物資料概況'], [legalStats, '刑事司法紀錄概況']] as const) {
+      expect(result.ok(), title + ' should load successfully').toBe(true);
+      const rows: Array<{ total_people: number }> = await result.json();
+      expect(rows[0]?.total_people, title + ' should have public data').toBeGreaterThan(0);
+      const section = page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::section[1]');
+      await expect(section.getByRole('img').first()).toBeVisible();
+    }
   });
 }
+
+test('production Hsinchu District 2 shows public filing links', async ({ page }) => {
+  const read = waitForPublicRead(page, '/rest/v1/rpc/candidate_asset_documents_for');
+  await page.goto('/elections/races/518646f6-4081-4e77-92a4-cfbd998df050');
+  const response = await read;
+  expect(response.ok(), 'Filing query must finish successfully').toBe(true);
+  const filings: Array<{ source_url: string }> = await response.json();
+  const officialUrls = new Set(filings.map((row) => row.source_url));
+  expect(officialUrls.size).toBeGreaterThan(0);
+  const links = page.getByRole('link', { name: /財產申報文件/u });
+  await expect(links.first()).toBeVisible();
+  const rendered = await links.evaluateAll((rows) => rows.map((row) => (row as HTMLAnchorElement).href));
+  expect(rendered.every((url) => officialUrls.has(url))).toBe(true);
+});
 
 test('production election cards fit a 360px viewport', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 812 });

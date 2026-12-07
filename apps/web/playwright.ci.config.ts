@@ -8,6 +8,7 @@ export default defineConfig({
   projects: [
     { name: 'support', testMatch: 'oenSupport.spec.ts' },
     { name: 'sharing', testMatch: 'sharingCi.pw.ts' },
+    { name: 'release-data', testMatch: 'releaseDataCi.pw.ts' },
     { name: 'mobile', testMatch: ['browser-smoke.spec.ts', 'aboutCredits.spec.ts', 'homeAssets.spec.ts'], grep: /@mobile-ci/ },
     { name: 'polling-place-notices', testMatch: ['releaseBallotPolling.spec.ts', 'releaseYunlinCultureFallback.spec.ts'] },
   ],
@@ -25,7 +26,8 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
   },
   webServer: {
-    command: `npm run build && npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
+    command: (process.env.POW_CI_PREBUILT_MOCK === '1' ? '' : 'npm run build -- --mode browser-ci && ')
+      + `npm run preview -- --mode browser-ci --host 127.0.0.1 --port ${port} --strictPort`,
     env: {
       VITE_PUBLIC_DATA_PROVIDER: 'mock',
       VITE_SUPABASE_URL: '',

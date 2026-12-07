@@ -1,0 +1,73 @@
+import { expect, test } from '@playwright/test';
+
+test('official election results open the reviewed policy and link to its source', async ({ page }) => {
+  await page.goto('/elections');
+  await page.locator('main a[href="/elections/2026-results"]').click();
+  await expect(page.getByRole('heading', { name: '2026 正式當選與公報政見' })).toBeVisible();
+  await page.getByLabel('查姓名或選區').fill('李玫');
+  await expect(page.getByRole('status').filter({ hasText: '符合筆數' })).toHaveText('符合筆數：1');
+  const result = page.getByRole('listitem').filter({ hasText: '3 李玫' });
+  await expect(result.getByRole('link', { name: '官方公報原頁' })).toHaveAttribute('href', /^https:\/\/eebulletin\.cec\.gov\.tw\/.+#page=1$/u);
+  await result.getByText('展開公報政見', { exact: true }).click();
+  await expect(result.getByText('教育願景三支箭', { exact: false }).first()).toBeVisible();
+});
+
+test('mobile asset disclosures filter by office and district and restore a sorted share link', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 812 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (value: string) => sessionStorage.setItem('ci-filtered-link', value) },
+    });
+  });
+  await page.goto('/asset-disclosures');
+  const directory = page.locator('[data-property-directory]');
+  const rows = directory.locator('[data-property-mobile-list] [data-property-comparison-row]');
+  const names = rows.locator('summary > span:first-child > span:first-child');
+  const sort = directory.getByLabel('排序', { exact: true });
+  await expect(directory.getByRole('heading', { name: '財產申報', exact: true })).toBeVisible();
+  await directory.getByRole('button', { name: '篩選', exact: true }).click();
+  await directory.getByLabel('縣市', { exact: true }).selectOption('新竹市');
+  await directory.getByLabel('參選職位', { exact: true }).selectOption('council');
+  await directory.getByLabel('選區', { exact: true }).selectOption('2');
+  await expect(directory.getByLabel('選舉年份')).toHaveValue('2026');
+  await expect(sort).toHaveValue('assets-desc');
+  await expect(rows.nth(2)).toBeVisible();
+  await expect(rows.first().locator('summary')).toContainText('第2區');
+  await expect(rows.first().locator('summary')).toContainText('新竹市');
+  const firstDescending = await names.first().textContent();
+  await sort.selectOption('assets-asc');
+  await expect(names.first()).not.toHaveText(firstDescending ?? '');
+  const firstAscending = await names.first().textContent();
+  await rows.first().locator('summary').click();
+  await expect(rows.first().locator('[data-asset-breakdown]')).toBeVisible();
+  await expect(rows.first().locator('a[href^="https://pdps-dec.cec.gov.tw/"]').first()).toBeVisible();
+  await directory.getByRole('button', { name: '複製篩選連結' }).click();
+  await expect(directory.getByText('已複製篩選連結。')).toBeVisible();
+  const link = await page.evaluate(() => sessionStorage.getItem('ci-filtered-link'));
+  expect(link).toBeTruthy();
+  await page.goto(link!);
+  await expect(sort).toHaveValue('assets-asc');
+  await expect(names.first()).toHaveText(firstAscending ?? '');
+  await expect(rows.first().locator('summary')).toContainText('第2區');
+});
+
+test('election cards stay inside a 360px viewport after loading', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 812 });
+  await page.goto('/elections');
+  const cards = page.locator('main a[href^="/elections/events/"]');
+  await expect(cards.first()).toBeVisible();
+  // Stress the real card's long, unbroken region-label layout, not the data API.
+  const region = cards.first().getByText('區域', { exact: true }).locator('xpath=following-sibling::p');
+  await region.evaluate((label) => { label.textContent = 'LongRegionWithoutSpaces'.repeat(24); });
+  expect(await region.evaluate((label) => label.scrollWidth)).toBeGreaterThan(
+    await region.evaluate((label) => label.clientWidth),
+  );
+  const layout = await cards.evaluateAll((links) => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    lastEdge: Math.max(...links.map((link) => link.getBoundingClientRect().right)),
+  }));
+  expect(layout.document).toBeLessThanOrEqual(layout.viewport + 1);
+  expect(layout.lastEdge).toBeLessThanOrEqual(layout.viewport + 1);
+});

@@ -66,6 +66,9 @@ jobs:
     env:
       VITE_PUBLIC_DATA_PROVIDER: mock
       VITE_ENABLE_PUBLISHED_PROVIDER: 'false'
+      VITE_SUPABASE_URL: ''
+      VITE_SUPABASE_ANON_KEY: ''
+      POW_CI_PREBUILT_MOCK: '1'
       RUN_LOCAL_CHAT_E2E: '0'
       RUN_LOCAL_PARTICIPATION_E2E: '0'
     defaults:
@@ -87,8 +90,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build mock frontend
-        run: npm run build
+      - name: Build mock frontend with approved release data
+        run: npm run build -- --mode browser-ci
 
       - name: Lint
         run: npm run lint
@@ -109,18 +112,10 @@ jobs:
         run: npm run test:state-safety
 
       - name: Test PWA install and offline fallback (mock)
-        run: npm run test:pwa
-        env:
-          VITE_PUBLIC_DATA_PROVIDER: mock
-          VITE_SUPABASE_URL: ''
-          VITE_SUPABASE_ANON_KEY: ''
+        run: npx --no-install playwright test --config=playwright.pwa.config.ts
 
       - name: Check published exposure boundary
         run: npm run check:published-exposure
-
-      # Keep the live gate available; without DB configuration this command reports skip.
-      - name: Check legacy view retirement (skips without DB configuration)
-        run: npm run check:public-view-contracts
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high

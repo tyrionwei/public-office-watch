@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 !apps/web/.env.example
+!apps/web/.env.browser-ci
 *.user
 *.suo
 .vs/

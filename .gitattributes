@@ -1,0 +1,4 @@
+# Byte-pinned release files must match the approved SHA-256 on every checkout.
+/apps/web/src/release-data/property-manifest.json text eol=lf
+/apps/web/src/release-data/property-index.json text eol=lf
+/apps/web/src/release-data/property-categories.json text eol=lf

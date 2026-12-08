@@ -9,8 +9,15 @@ test('official election results open the reviewed policy and link to its source'
   await expect(page.getByRole('heading', { name: '2026 正式當選與公報政見' })).toBeVisible();
   await page.getByLabel('查姓名或選區').fill('李玫');
   await expect(page.getByRole('status').filter({ hasText: '符合筆數' })).toHaveText('符合筆數：1');
-  const result = page.getByRole('listitem').filter({ hasText: '3 李玫' });
-  await expect(result.getByRole('link', { name: '官方公報原頁' })).toHaveAttribute('href', /^https:\/\/eebulletin\.cec\.gov\.tw\/.+#page=1$/u);
+  const result = page.getByRole('listitem').filter({
+    has: page.getByRole('heading', { name: '李玫', exact: true }),
+  });
+  await expect(result).toContainText(/\b3 號/u);
+  const gazetteLink = result.getByRole('link', { name: '官方公報原頁', exact: true });
+  await expect(gazetteLink).toBeHidden();
+  await result.getByText('官方來源', { exact: true }).click();
+  await expect(gazetteLink).toBeVisible();
+  await expect(gazetteLink).toHaveAttribute('href', /^https:\/\/eebulletin\.cec\.gov\.tw\/.+#page=1$/u);
   await result.getByText('展開公報政見', { exact: true }).click();
   await expect(result.getByText('教育願景三支箭', { exact: false }).first()).toBeVisible();
 });

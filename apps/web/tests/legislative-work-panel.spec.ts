@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test';
+import { startPersonClaimFixture } from './fixtures/person-claim-isolation/server.mjs';
+
+let fixture: Awaited<ReturnType<typeof startPersonClaimFixture>>;
+const personId = 'person-example-a';
+const source = 'https://ppg.ly.gov.tw/ppg/sittings/2026111842/details';
+const vote = (title: string) => ({ title, source, choice: 'yes', meeting: 8 });
+const empty = { attendance: [], votes: [], consentVotes: [], oral: [], written: [] };
+const profile = {
+  term: 11, personId, name: '測試人物',
+  tenure: { start: '2024-02-01', end: null, source },
+  sessions: {
+    '5': { ...empty, oral: [{ title: '較早會期的質詢', source, date: '2026-04-10' }] },
+    '6': {
+      ...empty, attendance: [{ title: '會次出席名冊', source, dates: ['2026-11-20', '2026-12-01'], status: 'present' }],
+      votes: Array.from({ length: 13 }, (_, i) => vote('一般表決 ' + (i + 1))),
+      consentVotes: [{ title: '個別同意權投票', source, choice: 'reject', meeting: 1 }],
+      written: [{ title: '已登記的書面質詢', source, status: 'registered_only' }],
+    },
+  },
+};
+
+test.beforeAll(async () => { fixture = await startPersonClaimFixture(); });
+test.afterAll(async () => { await fixture?.close(); });
+
+test('work records use one shard and keep source-linked categories collapsed on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  const requested: string[] = [];
+  await page.route('**/legislative-profiles/v1/*', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    requested.push(path);
+    if (path.endsWith('/index.json')) return route.fulfill({ json: [personId] });
+    if (path.endsWith('/' + personId + '.json')) return route.fulfill({ json: profile });
+    return route.abort();
+  });
+  await page.goto(fixture.origin + '/people/' + personId);
+  const heading = page.getByRole('heading', { name: '立院工作紀錄' });
+  await expect(page.locator('[data-person-profile-hero]')).toBeVisible();
+  // Start on the real person route. A mobile user may need to scroll past existing sections.
+  await page.getByRole('heading', { name: '參選紀錄', exact: true }).scrollIntoViewIfNeeded();
+  await expect(heading).toBeVisible();
+  const panel = page.locator('[data-legislative-profile]');
+  await expect(panel.getByRole('combobox', { name: '會期' })).toHaveValue('6');
+  await expect(panel.locator('details[open]')).toHaveCount(0);
+  await expect(panel.getByText('會次出席名冊')).toHaveCount(0);
+  await expect(panel.getByText('未收錄不等於缺席', { exact: false })).toBeVisible();
+  expect(requested).toEqual(['/legislative-profiles/v1/index.json', '/legislative-profiles/v1/' + personId + '.json']);
+
+  const attendance = panel.locator('[data-legislative-category=attendance]');
+  await attendance.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(attendance.getByText('會次共用名冊，非逐日簽到')).toBeVisible();
+  await expect(attendance.getByRole('link', { name: '官方來源' })).toHaveAttribute('href', source);
+  const votes = panel.locator('[data-legislative-category=votes]');
+  await votes.locator('summary').click();
+  await expect(votes.locator('li')).toHaveCount(12);
+  await expect(votes.getByText('僅核到會次').first()).toBeVisible();
+  await expect(votes.getByText('個別同意權投票')).toHaveCount(0);
+  await votes.getByRole('button', { name: /顯示更多/ }).click();
+  await expect(votes.locator('li')).toHaveCount(13);
+  const written = panel.locator('[data-legislative-category=written]');
+  await written.locator('summary').click();
+  await expect(written.getByText('已登記；原文或答覆未確認')).toBeVisible();
+  await expect(written.getByRole('link', { name: '正式答覆' })).toHaveCount(0);
+  await panel.getByRole('combobox', { name: '會期' }).selectOption('5');
+  await expect(panel.locator('details[open]')).toHaveCount(0);
+  await panel.locator('[data-legislative-category=oral] summary').click();
+  await expect(panel.getByText('較早會期的質詢')).toBeVisible();
+  expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+});

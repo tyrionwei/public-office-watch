@@ -11,6 +11,7 @@ import { PlatformFulfillmentList } from '../components/PlatformFulfillmentList';
 import { LegalStatusHelp } from '../components/LegalStatusHelp';
 import { LegalRecordSummary } from '../components/LegalRecordSummary';
 import { SectionPanel } from '../components/SectionPanel';
+import { LegislativeWorkPanel } from '../components/LegislativeWorkPanel';
 import {
   pickDefaultCandidateSprite,
   pickPersonCandidateSprite,
@@ -740,6 +741,8 @@ export function PersonPage() {
                 </div>
               </SectionPanel>
             ) : null}
+
+            <LegislativeWorkPanel key={safePersonId} personId={safePersonId} />
 
             <SectionPanel title={t('person.candidaciesTitle')} eyebrow={t('person.candidaciesEyebrow')}>
               {profile.candidate_records.length > 0 ? (

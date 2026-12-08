@@ -32,6 +32,8 @@ test.afterEach(() => {
 });
 
 async function open(page: Page, path = '/') {
+  // Keep the fixture election upcoming independently of the date when CI runs.
+  await page.clock.setFixedTime(new Date('2026-11-27T04:00:00Z'));
   await page.goto(fixture.origin + path);
 }
 

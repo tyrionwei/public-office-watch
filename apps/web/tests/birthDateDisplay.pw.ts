@@ -11,6 +11,13 @@ async function observe(page: Page) {
     external.push(route.request().url()); return route.abort();
   });
 }
+async function openBasicFacts(page: Page) {
+  const basics = page.locator('[data-person-basics]');
+  const disclosure = basics.locator('summary');
+  await expect(disclosure).toBeVisible();
+  if (await basics.getAttribute('open') === null) await disclosure.click();
+  await expect(basics).toHaveAttribute('open', '');
+}
 test.beforeAll(async () => { fixture = await startBirthDateFixture(); });
 test.afterAll(async () => { await fixture?.close(); });
 test.beforeEach(async ({ page }) => { fixture.reset(); errors = []; external = []; await observe(page); });
@@ -24,6 +31,7 @@ test('admin keyboard toggle persists across browsers and restores full date with
   try {
     const viewer = await viewerContext.newPage(); await observe(viewer);
     await viewer.goto(fixture.origin);
+    await openBasicFacts(viewer);
     await expect(viewer.getByText('1981-07-23', { exact: true })).toBeVisible();
     fixture.configure({ saveDelay: 300 });
     await toggle.focus(); await page.keyboard.press('Space');
@@ -36,6 +44,7 @@ test('admin keyboard toggle persists across browsers and restores full date with
     await expect(viewer.getByText('出生年份', { exact: true })).toBeVisible();
     const newViewer = await viewerContext.newPage(); await observe(newViewer);
     await newViewer.goto(fixture.origin);
+    await openBasicFacts(newViewer);
     await expect(newViewer.getByText('1981', { exact: true })).toBeVisible();
     await page.reload(); await expect(toggle).toBeChecked();
     await page.getByRole('heading', { name: '生日公開顯示' }).locator('xpath=ancestor::section[1]').screenshot({ path: testInfo.outputPath('admin-year-only.png') });
@@ -43,6 +52,7 @@ test('admin keyboard toggle persists across browsers and restores full date with
     await expect(toggle).not.toBeChecked();
     await expect(page.getByRole('status')).toContainText('已儲存');
     await viewer.reload();
+    await openBasicFacts(viewer);
     await expect(viewer.getByText('1981-07-23', { exact: true })).toBeVisible();
     expect(await viewer.evaluate(() => (window as unknown as { __birthdayProfile: { public_claims: Array<{ claim_value: string }> } }).__birthdayProfile.public_claims[0].claim_value)).toBe('1981-07-23');
     expect(fixture.snapshot().writes.map((row: { expectedRevision: number }) => row.expectedRevision)).toEqual([0, 1]);
@@ -97,6 +107,7 @@ test('public setting read failure uses year only and visible pages refresh the g
   fixture.configure({ failPublic: true });
   await page.clock.install();
   await page.goto(fixture.origin);
+  await openBasicFacts(page);
   await expect(page.getByText('1981', { exact: true })).toBeVisible();
   await expect(page.getByText('1981-07-23', { exact: true })).toHaveCount(0);
   fixture.configure({ failPublic: false });

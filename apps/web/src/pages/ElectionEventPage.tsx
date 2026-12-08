@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { isPollingClosedPendingResults } from '../lib/electionTiming';
 import { AppShell } from '../components/AppShell';
 import { ElectionBreadcrumbs } from '../components/ElectionBreadcrumbs';
 import { ElectionPartyPerformanceChart } from '../components/ElectionPartyPerformanceChart';
@@ -307,7 +308,7 @@ export function ElectionEventPage() {
                 {t('event.description', { categories: categorySummary, regions: regionCount })}
               </p>
               <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-300">
-                <span className="pixel-corners border border-line/70 bg-bg/35 px-2 py-1">{translateElectionStatus(event.status, t)}</span>
+                <span className="pixel-corners border border-line/70 bg-bg/35 px-2 py-1">{isPollingClosedPendingResults(event.status, event.votingDate) ? t('elections.pollingClosed') : translateElectionStatus(event.status, t)}</span>
                 <span className="pixel-corners border border-line/70 bg-bg/35 px-2 py-1">{categorySummary}</span>
                 <span className="pixel-corners border border-line/70 bg-bg/35 px-2 py-1">{t('event.regionCount', { count: regionCount })}</span>
               </div>

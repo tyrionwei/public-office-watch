@@ -15,9 +15,10 @@ type AppShellProps = PropsWithChildren<{
   headerRight?: ReactNode;
   ticker?: ComponentProps<typeof NextEventTicker>;
   tickerMobileHidden?: boolean;
+  showDesktopVotingRegion?: boolean;
 }>;
 
-export function AppShell({ headerRight, ticker, tickerMobileHidden = false, children }: AppShellProps) {
+export function AppShell({ headerRight, ticker, tickerMobileHidden = false, showDesktopVotingRegion = false, children }: AppShellProps) {
   const { t } = useI18n();
   const [mobilePanel, setMobilePanel] = useState<MobilePanel>(null);
   const { editorOpen: votingRegionEditorOpen, setEditorOpen: setVotingRegionEditorOpen, openPanel, panel } = useVotingRegion();
@@ -36,6 +37,8 @@ export function AppShell({ headerRight, ticker, tickerMobileHidden = false, chil
       </div>
     </div>
   );
+
+  const desktopVotingRegion = <DesktopVotingRegionInline onOpenEditor={() => setVotingRegionEditorOpen(true)} onOpenPollingPlace={() => openPanel('polling')} pollingPlaceOpen={votingRegionEditorOpen && panel === 'polling'} onOpenMyBallots={() => openPanel('ballots')} myBallotsOpen={votingRegionEditorOpen && panel === 'ballots'} />;
 
   return (
     <div className="min-h-screen bg-bg text-fg">
@@ -57,9 +60,11 @@ export function AppShell({ headerRight, ticker, tickerMobileHidden = false, chil
           <div className={`mt-3 ${tickerMobileHidden ? 'hidden md:block' : ''}`}>
             <NextEventTicker
               {...ticker}
-              rightSlot={<DesktopVotingRegionInline ticker={ticker} onOpenEditor={() => setVotingRegionEditorOpen(true)} onOpenPollingPlace={() => openPanel('polling')} pollingPlaceOpen={votingRegionEditorOpen && panel === 'polling'} onOpenMyBallots={() => openPanel('ballots')} myBallotsOpen={votingRegionEditorOpen && panel === 'ballots'} />}
+              rightSlot={desktopVotingRegion}
             />
           </div>
+        ) : showDesktopVotingRegion ? (
+          <div className="mt-3 hidden md:block">{desktopVotingRegion}</div>
         ) : null}
 
         <main className="mt-3">{children}</main>

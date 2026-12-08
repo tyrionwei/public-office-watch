@@ -10,6 +10,7 @@ import { TaiwanStageSelect } from '../components/TaiwanStageSelect';
 import { taiwanRegions } from '../data/taiwanRegions';
 import { useI18n } from '../i18n';
 import { selectHomeRegionId, selectHomeRelatedRaces } from '../lib/homeRaceSelection';
+import { isOpenVotingDate } from '../lib/electionTiming';
 import { publicDataProvider } from '../lib/publicData';
 import { normalizeTaiwanText } from '../lib/taiwanText';
 import { useSelectedRegion } from '../selectedRegion';
@@ -84,10 +85,11 @@ export function HomePage() {
   const selectedRegionId = selectHomeRegionId(homeData.stageRegions, requestedHomeRegionId)
     ?? (taiwanRegions.some((region) => region.slug === requestedHomeRegionId) ? requestedHomeRegionId : null);
   const isNationalView = selectedRegionId === null;
-  const relatedRaces = selectHomeRelatedRaces(homeData, selectedRegionId);
+  const now = new Date();
+  const relatedRaces = selectHomeRelatedRaces(homeData, selectedRegionId, now);
   const myElectionRegionId = selectHomeRegionId(myElectionData.stageRegions, votingCountyId)
     ?? (taiwanRegions.some((region) => region.slug === votingCountyId) ? votingCountyId : null);
-  const myElectionRaces = selectHomeRelatedRaces(myElectionData, myElectionRegionId);
+  const myElectionRaces = selectHomeRelatedRaces(myElectionData, myElectionRegionId, now);
   const [, startTransition] = useTransition();
 
   const selectedRegionNode = selectedRegionId
@@ -144,7 +146,7 @@ export function HomePage() {
   }, [searchParams, setSearchParams, setSelectedRegionId, startTransition, votingCountyId]);
 
   return (
-    <AppShell ticker={!homeLoading && !homeLoadError ? homeData.ticker : undefined} tickerMobileHidden>
+    <AppShell ticker={!homeLoading && !homeLoadError && isOpenVotingDate(homeData.ticker.date, now) ? homeData.ticker : undefined} tickerMobileHidden showDesktopVotingRegion>
       {homeLoading ? <p role="status" className="mb-3 text-sm text-slate-400">{t('office.loading')}</p> : null}
       {homeLoadError || myElectionLoadError || homeData.candidateLoadError || (votingCountyId && myElectionData.candidateLoadError) ? (
         <div role="alert" className="mb-3 border border-rose-300/55 bg-rose-400/10 p-3 text-sm text-rose-100">

@@ -152,7 +152,7 @@ function getElectionEventTitle(year, family, rows, raceTypes) {
   }
   if (family === 'referendum') return `${yearLabel} 公民投票`;
   if (family === 'recall') return `${yearLabel} 罷免投票`;
-  if (family === 'by_election') return `${yearLabel} 補選`;
+  if (family === 'by_election') return rows.length === 1 ? cleanText(rows[0].name) : `${yearLabel} 補選`;
   return rows.length === 1 ? cleanText(rows[0].name) : `${yearLabel} 選舉事件`;
 }
 

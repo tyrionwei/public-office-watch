@@ -79,3 +79,20 @@ test('translates legacy local election titles by their actual office scope', () 
 
   assert.equal(translateElectionEventTitle(event, t), 'event.title.countyCityMayor:2009');
 });
+
+test('uses separate by-election identity for new races without renaming published archives', () => {
+  const historic = election({
+    election_id: 'old-legislator-vacancy', name: '地方立委缺額補選', election_type: 'by_election', voting_date: '2025-02-15', year: 2025,
+  });
+  const next = election({
+    election_id: 'new-legislator-vacancy', name: '某選舉區立委補選', election_type: 'by_election', voting_date: '2027-04-10', year: 2027, status: 'announced',
+  });
+  const summaries = [historic, next].map(item => ({
+    election_id: item.election_id, race_count: 1, race_types: ['legislative_district'] as const,
+  }));
+  const events = buildElectionEvents([historic, next], [], summaries.map(summary => ({ ...summary, race_types: [...summary.race_types] })));
+  assert.equal(events.find(item => item.year === 2025)?.key, '2025-2025-02-15-national');
+  assert.equal(events.find(item => item.year === 2025)?.family, 'by_election');
+  assert.equal(events.find(item => item.year === 2027)?.key, '2027-2027-04-10-by_election');
+  assert.equal(events.find(item => item.year === 2027)?.title, next.name);
+});

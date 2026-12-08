@@ -31,11 +31,15 @@ export function buildElectionEventKey(year, votingDate, family, discriminator = 
 }
 
 export function electionEventIdentity(elections, raceTypes = []) {
-  const family = getEventFamily(elections, raceTypes);
+  const previousFamily = getEventFamily(elections, raceTypes);
+  const family = elections.length > 0 && elections.every(election => election.election_type === 'by_election')
+    ? 'by_election' : previousFamily;
   const year = elections.map(getDisplayElectionYear).find(value => value !== null) ?? null;
   const votingDate = elections.map(election => election.voting_date).find(Boolean) ?? null;
-  const discriminator = family === 'local' && year !== null && year < 2014 ? legacyLocalKind(elections[0]) : null;
-  return { family, year, votingDate, key: buildElectionEventKey(year, votingDate, family, discriminator) };
+  // Preserve already-published archive URLs. New dated by-elections use their own family.
+  const keyFamily = family === 'by_election' && votingDate && votingDate < '2026-12-08' ? previousFamily : family;
+  const discriminator = keyFamily === 'local' && year !== null && year < 2014 ? legacyLocalKind(elections[0]) : null;
+  return { family, year, votingDate, key: buildElectionEventKey(year, votingDate, keyFamily, discriminator) };
 }
 
 // Initial grouping intentionally uses election types, before race summaries refine the family.

@@ -73,3 +73,21 @@ test('work records use one shard and keep source-linked categories collapsed on 
   await expect(panel.getByText('較早會期的質詢')).toBeVisible();
   expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
+
+test('a failed index is distinguishable from no coverage and can be retried', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/legislative-profiles/v1/*', async (route) => {
+    if (route.request().url().endsWith('/index.json')) {
+      attempts++;
+      return attempts === 1 ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ json: [personId] });
+    }
+    return route.fulfill({ json: profile });
+  });
+  await page.goto(fixture.origin + '/people/' + personId);
+  await page.getByRole('heading', { name: '參選紀錄', exact: true }).scrollIntoViewIfNeeded();
+  const retry = page.getByRole('button', { name: /重試.*立院|重試載入|^重試$/ });
+  await expect(retry).toBeVisible();
+  await retry.click();
+  await expect(page.locator('[data-legislative-profile]')).toBeVisible();
+  expect(attempts).toBe(2);
+});

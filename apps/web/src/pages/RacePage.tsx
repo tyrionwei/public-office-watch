@@ -1,6 +1,7 @@
 import { hasCandidatePerson } from '../lib/candidateIdentity';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { isOpenVotingDate, isPollingClosedPendingResults } from '../lib/electionTiming';
 import { AppShell } from '../components/AppShell';
 import { CandidateComparisonPanel } from '../components/CandidateComparisonPanel';
 import { ElectionBreadcrumbs } from '../components/ElectionBreadcrumbs';
@@ -291,8 +292,11 @@ export function RacePage() {
     : referendumQuestion?.result_status === 'not_passed'
       ? t('race.referendumNotPassed')
       : t('race.referendumPending');
-  const raceStatusLabel = translateRaceStatus(race.status, t);
-  const electionStatusLabel = election ? translateElectionStatus(election.status, t) : null;
+  const voteDate = race.voting_date ?? election?.voting_date ?? null;
+  const now = new Date();
+  const referendumAwaitingResult = isReferendumPending && !!voteDate && !isOpenVotingDate(voteDate, now);
+  const raceStatusLabel = isPollingClosedPendingResults(race.status, voteDate, now) ? t('elections.pollingClosed') : translateRaceStatus(race.status, t);
+  const electionStatusLabel = election ? (isPollingClosedPendingResults(election.status, election.voting_date, now) ? t('elections.pollingClosed') : translateElectionStatus(election.status, t)) : null;
 
   return (
     <AppShell>
@@ -361,9 +365,9 @@ export function RacePage() {
                 </div>
                 {isReferendumPending ? (
                   <div className="pixel-corners border border-signal/45 bg-signal/8 p-4" data-referendum-pending role="status">
-                    <p className="font-display text-xl text-signal">{t('race.referendumVotingPending')}</p>
+                    <p className="font-display text-xl text-signal">{t(referendumAwaitingResult ? 'race.referendumResultMissing' : 'race.referendumVotingPending')}</p>
                     <p className="mt-2 text-sm leading-6 text-slate-300">
-                      {t('race.referendumVotingPendingBody', { date: race.voting_date ?? t('race.voteDatePending') })}
+                      {t(referendumAwaitingResult ? 'race.referendumResultMissingBody' : 'race.referendumVotingPendingBody', { date: voteDate ?? t('race.voteDatePending') })}
                     </p>
                   </div>
                 ) : (

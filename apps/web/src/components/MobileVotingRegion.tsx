@@ -5,6 +5,7 @@ import { taiwanRegions } from '../data/taiwanRegions';
 import { selectNextElectionVotingCycle } from '../data/electionVotingCycles';
 import { useI18n } from '../i18n';
 import { publicDataProvider } from '../lib/publicData';
+import { localBallotEventKey } from '../lib/ballotEventKey';
 import { useMyBallot } from '../lib/useMyBallot';
 import { validNeighborhood } from '../lib/pollingPlace';
 import type { StageRegionNode } from '../types/stageMap';
@@ -79,7 +80,7 @@ export function MobileVotingRegion({ editorOpen, onOpenEditor, onCloseEditor }: 
   const contentRef = useRef<HTMLDivElement>(null);
   const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 768px)').matches);
   const activePanel = desktop && preference ? panel : 'settings';
-  const cycle = preference ? selectNextElectionVotingCycle(preference, new Date().toISOString().slice(0, 10)) : null;
+  const cycle = preference ? selectNextElectionVotingCycle(preference) : null;
   const tabs: { id: VotingRegionPanel; label: string }[] = [
     { id: 'ballots', label: language === 'en' ? 'My ballots' : '我的選票' },
     { id: 'polling', label: language === 'en' ? 'Polling places' : '投開票所' },
@@ -508,8 +509,8 @@ export function MobileVotingRegion({ editorOpen, onOpenEditor, onCloseEditor }: 
     ...(selectedVillage ? { village: selectedVillage, neighborhood } : {}),
     ballotCategory, source, confirmedAt: preference?.confirmedAt ?? '',
   } : null;
-  const nextCycle = draftPreference ? selectNextElectionVotingCycle(draftPreference, new Date().toISOString().slice(0, 10)) : null;
-  const { result: draftBallots, error: draftBallotError, retry: retryDraftBallots } = useMyBallot(nextCycle?.electionEventKey, draftPreference,
+  const nextCycle = draftPreference ? selectNextElectionVotingCycle(draftPreference) : null;
+  const { result: draftBallots, error: draftBallotError, retry: retryDraftBallots } = useMyBallot(nextCycle?.electionEventKey === localBallotEventKey ? localBallotEventKey : undefined, draftPreference,
     editorOpen && activePanel === 'settings' && Boolean(draftPreference?.village));
   const needsNeighborhood = Boolean(draftBallots?.items.some((item) => item.missing.includes('neighborhood')));
   const normalizedVillageSearch = villageSearch.trim();
@@ -571,7 +572,7 @@ export function MobileVotingRegion({ editorOpen, onOpenEditor, onCloseEditor }: 
             {desktop && !preference && panel !== 'settings' ? <p role="status" className="mb-3 text-sm text-amber-200">{language === 'en' ? 'Set your registered address first. Saving returns you to your lookup.' : '請先設定戶籍地區，儲存後會回到原本的查詢分頁。'}</p> : null}
             {activePanel !== 'settings' && preference ? <div className="space-y-3">
               <button type="button" onClick={() => selectPanel('settings')} className="min-h-11 text-sm text-accent underline underline-offset-4">{language === 'en' ? 'Change registered address' : '變更戶籍設定'}</button>
-              {activePanel === 'ballots' && cycle?.electionEventKey ? <MyBallots eventKey={cycle.electionEventKey} preference={preference} desktop onNavigate={onCloseEditor} onOpenEditor={() => selectPanel('settings')} />
+              {activePanel === 'ballots' && cycle?.electionEventKey === localBallotEventKey ? <MyBallots eventKey={cycle.electionEventKey} preference={preference} desktop onNavigate={onCloseEditor} onOpenEditor={() => selectPanel('settings')} />
                 : activePanel === 'polling' && cycle?.pollingPlaceLookupUrl ? <MyPollingPlace eventKey={cycle.id} lookupUrl={cycle.pollingPlaceLookupUrl} />
                 : <p className="text-sm text-slate-400">{language === 'en' ? 'No upcoming election information is available.' : '目前沒有可查詢的近期選舉資料。'}</p>}
             </div> : <>

@@ -8,6 +8,7 @@ import { getRegionHighlightBackground, getRegionHighlightImageSources } from '..
 import { compareUpcomingRacesForDisplay } from '../data/upcomingRaceSort';
 import { useI18n } from '../i18n';
 import { getCountyRegionLabel, isCurrentCountyRegion, isHistoricalCountyRegion } from '../lib/countyRegions';
+import { isDatedVoting, isPollingClosedPendingResults } from '../lib/electionTiming';
 import { publicDataProvider } from '../lib/publicData';
 import { electionsPath, homePath, peoplePath, racePath, regionPath } from '../routes/routePaths';
 import { useSelectedRegion } from '../selectedRegion';
@@ -31,6 +32,11 @@ export function RegionPage() {
   const [loadStatus, setLoadStatus] = useState<'loading' | 'loaded' | 'notFound'>(() => (
     regionNode && regionSummary ? 'loaded' : 'loading'
   ));
+  const now = new Date();
+  const nextCountyRaces = relatedRaces.filter(race => isDatedVoting(race.status, race.date, now)
+    && !['legislator', 'legislative_district'].includes(race.raceType))
+    .sort((left, right) => left.date.localeCompare(right.date) || left.id.localeCompare(right.id));
+  const nextCountyRace = nextCountyRaces[0];
   const sortedRelatedRaces = relatedRaces.slice().sort(compareUpcomingRacesForDisplay);
   const highlight = getRegionHighlightBackground(
     regionNode?.id,
@@ -119,15 +125,15 @@ export function RegionPage() {
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="border-l-2 border-signal bg-bg/60 px-3 py-2">
                   <p className="text-[11px] text-slate-500">{t('regionPage.nearestElection')}</p>
-                  <p className="mt-1 line-clamp-2 text-sm text-white">{regionSummary.nearestElectionName}</p>
+                  <p className="mt-1 line-clamp-2 text-sm text-white">{nextCountyRace?.title ?? t('homeSpotlight.noElection')}</p>
                 </div>
                 <div className="border-l-2 border-accent bg-bg/60 px-3 py-2">
                   <p className="text-[11px] text-slate-500">{t('regionPage.voteDate')}</p>
-                  <p className="mt-1 font-display text-sm text-accent">{regionSummary.nearestElectionDate}</p>
+                  <p className="mt-1 font-display text-sm text-accent">{nextCountyRace?.date ?? '—'}</p>
                 </div>
                 <div className="border-l-2 border-cyan-300 bg-bg/60 px-3 py-2">
                   <p className="text-[11px] text-slate-500">{t('regionPage.publicRaces')}</p>
-                  <p className="mt-1 font-display text-sm text-white">{t('regionPage.raceCount', { count: regionSummary.upcomingRaceCount })}</p>
+                  <p className="mt-1 font-display text-sm text-white">{t('regionPage.raceCount', { count: nextCountyRaces.length })}</p>
                 </div>
               </div>
             </div>
@@ -155,7 +161,7 @@ export function RegionPage() {
                             <span>{race.date}</span>
                           </div>
                           <h2 className="mt-2 font-display text-lg text-white">{race.title}</h2>
-                          <p className="mt-1 text-xs text-slate-400">{translateRaceStatus(race.status, t)}</p>
+                          <p className="mt-1 text-xs text-slate-400">{isPollingClosedPendingResults(race.status, race.date, now) ? t('elections.pollingClosed') : translateRaceStatus(race.status, t)}</p>
                         </div>
                         <span className="font-display text-xs text-accent">{t('regionPage.viewCandidates')}</span>
                       </Link>

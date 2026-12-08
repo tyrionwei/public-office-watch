@@ -5,6 +5,8 @@ import { buildElectionEventKey } from '../data/electionEvents';
 import { getRaceCategoryByType, getRaceStatusLabel } from '../data/electionLabels';
 import { getRegionHighlightBackground, getRegionHighlightImageSources } from '../data/regionHighlights';
 import { useI18n } from '../i18n';
+import { daysUntilElection, isOpenVotingDate, taipeiElectionDate } from '../lib/electionTiming';
+import { generalElectionPreviewYear, NextGeneralElectionPreview } from './NextGeneralElectionPreview';
 import { getHomeCandidateOfficeTitle } from '../lib/homeCandidateOfficeTitle';
 import { getHomeCandidateParty } from '../lib/homeCandidateParty';
 import { publicDataProvider } from '../lib/publicData';
@@ -36,11 +38,6 @@ function getCandidateNumber(candidate: PublicCandidate) {
 function compareCandidates(left: PublicCandidate, right: PublicCandidate, locale: string) {
   const numberDifference = getCandidateNumber(left) - getCandidateNumber(right);
   return numberDifference || left.person_name.localeCompare(right.person_name, locale);
-}
-function getDaysUntil(date: string) {
-  const target = Date.parse(`${date}T00:00:00+08:00`);
-  if (!Number.isFinite(target)) return null;
-  return Math.max(0, Math.ceil((target - Date.now()) / 86_400_000));
 }
 
 const chineseDigits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
@@ -388,7 +385,11 @@ export function HomeElectionSpotlight({
     : highlightBackground
       ? getRegionHighlightImageSources(highlightBackground.image)
       : null;
-  const daysUntil = activeRace ? getDaysUntil(activeRace.date) : null;
+  const generalRace = national ? races.find(race => race.raceType === 'president' && race.date.startsWith(`${generalElectionPreviewYear}-`)) : undefined;
+  const showGeneralPreview = national && !generalRace && !isOpenVotingDate('2026-11-28')
+    && Number(taipeiElectionDate().slice(0, 4)) <= generalElectionPreviewYear;
+  const spotlightRace = generalRace ?? activeRace;
+  const daysUntil = spotlightRace ? daysUntilElection(spotlightRace.date) : null;
   const useCandidateGrid = candidates.length <= 2;
 
   const moveCarousel = (direction: -1 | 1) => {
@@ -447,7 +448,7 @@ export function HomeElectionSpotlight({
 
   return (
     <div className="min-w-0 space-y-3 xl:grid xl:h-full xl:grid-rows-[400px_minmax(0,1fr)] xl:gap-3 xl:space-y-0">
-      <PixelFrame title={t('homeSpotlight.title')}>
+      <PixelFrame title={spotlightRace && !showGeneralPreview ? t('homeSpotlight.title') : language === 'en' ? 'Election overview' : '選舉概覽'}>
         <div
           className="theme-dark-surface relative min-h-[312px] overflow-hidden rounded-sm border border-accent/25 bg-[#071b37]"
           data-region-highlight={highlightBackground?.regionId ?? undefined}
@@ -470,14 +471,14 @@ export function HomeElectionSpotlight({
           ) : null}
 
           <div className="relative flex min-h-[312px] flex-col p-4 [text-shadow:0_1px_2px_rgba(0,0,0,0.98),0_0_6px_rgba(0,0,0,0.82)] sm:p-5">
-            {activeRace ? (
+            {showGeneralPreview ? <NextGeneralElectionPreview variant="spotlight" /> : spotlightRace ? (
               <>
-                <h2 className="max-w-[620px] font-display text-2xl leading-tight text-white sm:text-3xl">{national ? normalizeTaiwanText(activeRace.title) : getLocalElectionTitle(regionLabel, language)}</h2>
+                <h2 className="max-w-[620px] font-display text-2xl leading-tight text-white sm:text-3xl">{national ? normalizeTaiwanText(spotlightRace.title) : getLocalElectionTitle(regionLabel, language)}</h2>
 
                 <dl className="mt-5 grid max-w-[440px] grid-cols-2 gap-4 text-sm" data-home-election-timing>
                   <div className="py-1">
                     <dt className="text-xs uppercase tracking-[0.16em] text-cyan-100">{t('homeSpotlight.voteDate')}</dt>
-                    <dd className="mt-1 font-display text-lg text-white">{activeRace.date}</dd>
+                    <dd className="mt-1 font-display text-lg text-white">{spotlightRace.date}</dd>
                   </div>
                   <div className="py-1">
                     <dt className="text-xs uppercase tracking-[0.16em] text-cyan-100">{t('homeSpotlight.countdown')}</dt>
@@ -493,7 +494,7 @@ export function HomeElectionSpotlight({
                       {homeElectionCategoryKeys.map((categoryKey) => (
                         <Link
                           key={categoryKey}
-                          to={getCategoryEventPath(categoryKey, activeRace, regionLabel)}
+                          to={getCategoryEventPath(categoryKey, spotlightRace, regionLabel)}
                           data-home-election-category={categoryKey}
                           className="pixel-corners inline-flex min-h-9 items-center border-2 border-accent/70 bg-[#03142d] px-3 py-2 font-display text-[10px] leading-tight text-white shadow-[0_0_12px_rgba(34,211,238,0.18)] transition hover:border-signal hover:bg-signal hover:text-[#041126] focus:outline-none focus:ring-2 focus:ring-signal/45"
                         >
@@ -514,8 +515,9 @@ export function HomeElectionSpotlight({
               </>
             ) : (
               <div>
-                <h2 className="font-display text-2xl text-white">{national ? (language === 'en' ? 'Nationwide' : '全國') : regionLabel}</h2>
-                <p className="mt-3 text-sm text-slate-300">{national && language !== 'en' ? '目前沒有已公布的即將到來選舉' : t('homeSpotlight.noElection')}</p>
+                <h2 className="font-display text-2xl text-white">{regionLabel}</h2>
+                <p className="mt-3 text-sm text-slate-300">{t('homeSpotlight.noElection')}</p>
+                {regionNode?.id ? <Link className="mt-3 inline-flex min-h-10 items-center text-sm text-cyan-200 underline" to={regionPath(regionNode.id)}>{t('regionHud.viewCounty')}</Link> : null}
               </div>
             )}
           </div>

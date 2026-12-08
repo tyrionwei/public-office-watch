@@ -36,9 +36,8 @@ let manifest: Promise<Set<string>> | undefined;
 
 function readManifest() {
   if (!manifest) {
-    manifest = fetch(profileBase + 'index.json')
+    manifest = fetch(profileBase + 'index.json', { cache: 'no-cache' })
       .then(async (response) => {
-        if (response.status === 404) return new Set<string>();
         if (!response.ok) throw new Error('Legislative profile index unavailable');
         const value: unknown = await response.json();
         if (!Array.isArray(value) || !value.every((id: unknown) => typeof id === 'string')) {
@@ -302,7 +301,7 @@ export function LegislativeWorkPanel({ personId }: { personId: string }) {
     let active = true;
     const controller = new AbortController();
     async function load() {
-      let matched = false;
+      setState({ kind: 'loading' });
       try {
         const ids = await readManifest();
         if (!active) return;
@@ -310,15 +309,13 @@ export function LegislativeWorkPanel({ personId }: { personId: string }) {
           setState({ kind: 'absent' });
           return;
         }
-        matched = true;
-        setState({ kind: 'loading' });
         const response = await fetch(profileBase + encodeURIComponent(personId) + '.json', { signal: controller.signal });
         if (!response.ok) throw new Error('Legislative profile unavailable');
         const value: unknown = await response.json();
         if (!isProfile(value, personId)) throw new Error('Invalid legislative profile');
         if (active) setState({ kind: 'ready', profile: value });
       } catch {
-        if (active) setState({ kind: matched ? 'failed' : 'absent' });
+        if (active) setState({ kind: 'failed' });
       }
     }
     void load();

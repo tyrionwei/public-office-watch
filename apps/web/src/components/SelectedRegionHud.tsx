@@ -1,3 +1,4 @@
+import { isDatedVoting } from '../lib/electionTiming';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import { translateRaceCategory } from '../data/electionI18n';
@@ -20,7 +21,11 @@ export function SelectedRegionHud({ races, regionNode, regionSummary }: Selected
   const { t } = useI18n();
   const categoryCounts = new Map<RaceCategoryKey, { key: RaceCategoryKey; label: string; count: number; order: number }>();
 
-  for (const race of races) {
+  const now = new Date();
+  const scheduledRaces = races.filter(race => isDatedVoting(race.status, race.date, now))
+    .sort((left, right) => left.date.localeCompare(right.date) || left.id.localeCompare(right.id));
+  const nextRace = scheduledRaces[0];
+  for (const race of scheduledRaces) {
     const category = getRaceCategoryByType(race.raceType);
     const current = categoryCounts.get(category.key);
     categoryCounts.set(category.key, {
@@ -78,15 +83,15 @@ export function SelectedRegionHud({ races, regionNode, regionSummary }: Selected
               <div className="grid max-w-[420px] gap-2 text-xs text-slate-100">
               <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-3">
                 <span className="font-semibold uppercase tracking-[0.18em] text-accent">{t('regionHud.nearestElection')}</span>
-                <span className="font-medium text-white">{regionSummary.nearestElectionName}</span>
+                <span className="font-medium text-white">{nextRace?.title ?? t('homeSpotlight.noElection')}</span>
               </div>
               <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-3">
                 <span className="font-semibold uppercase tracking-[0.18em] text-accent">{t('regionHud.voteDate')}</span>
-                <span className="font-display text-base text-signal">{regionSummary.nearestElectionDate}</span>
+                <span className="font-display text-base text-signal">{nextRace?.date ?? '—'}</span>
               </div>
               <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-3">
                 <span className="font-semibold uppercase tracking-[0.18em] text-accent">{t('regionHud.publicItems')}</span>
-                <span className="text-white">{t('regionHud.upcomingRaceCount', { count: regionSummary.upcomingRaceCount })}</span>
+                <span className="text-white">{t('regionHud.upcomingRaceCount', { count: scheduledRaces.length })}</span>
               </div>
               </div>
 

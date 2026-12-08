@@ -74,7 +74,7 @@ export function MobilePostElection({ preference, today, primary }: { preference:
           );
         })}
       </div>
-      <Link to={officialLocalResultsPath} className={linkClass}>{english ? 'View all constituencies' : '查看本屆選舉'}</Link>
+      <Link to={officialLocalResultsPath} className={linkClass}>{english ? 'View 2026 local election results' : '查看 2026 地方選舉結果'}</Link>
     </section>
   );
 }

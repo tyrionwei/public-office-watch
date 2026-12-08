@@ -1,10 +1,12 @@
 import { MobilePostElection } from './MobilePostElection';
-import { officialElectionSource, taipeiElectionDate } from '../lib/mobileOfficialResult';
+import { daysUntilElection, taipeiElectionDate } from '../lib/electionTiming';
+import { localBallotEventKey } from '../lib/ballotEventKey';
+import { generalElectionPreviewYear, NextGeneralElectionPreview } from './NextGeneralElectionPreview';
 import { MyPollingPlace } from './MyPollingPlace';
 import { MyBallots } from './MyBallots';
 import { Link } from 'react-router-dom';
 import { translateCandidateStatus } from '../data/electionI18n';
-import { selectNextElectionVotingCycle } from '../data/electionVotingCycles';
+import { hasOfficialGeneralElectionCycle, selectNextElectionVotingCycle } from '../data/electionVotingCycles';
 import { useI18n } from '../i18n';
 import { normalizePartyLabel, toPartyThemeKey } from '../lib/personData';
 import { normalizeTaiwanText } from '../lib/taiwanText';
@@ -35,13 +37,6 @@ function getRaceGroupKey(race: UpcomingRace): RaceGroupKey {
   return 'other';
 }
 
-function getDaysUntil(date: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  const target = new Date(`${date}T00:00:00+08:00`).getTime();
-  if (!Number.isFinite(target)) return null;
-  return Math.max(0, Math.ceil((target - Date.now()) / 86_400_000));
-}
-
 function uniqueCandidates(candidateSummaries: HomeCandidateSummary[], raceIds: Set<string>) {
   const seen = new Set<string>();
   return candidateSummaries
@@ -67,15 +62,16 @@ export function MobileMyElection({
 }: MobileMyElectionProps) {
   const { language, t } = useI18n();
   const isEnglish = language === 'en';
-  const today = taipeiElectionDate();
-  const nextCycle = selectNextElectionVotingCycle(preference, today);
-  const votingCycle = nextCycle?.officialAnnouncementUrl && officialElectionSource(nextCycle.officialAnnouncementUrl) ? nextCycle : null;
+  const now = new Date();
+  const today = taipeiElectionDate(now);
+  const votingCycle = selectNextElectionVotingCycle(preference, now);
+  const isRegisteredAreaCycle = votingCycle?.scope.kind === 'registered-areas';
   const tickerIsRelated = Boolean(votingCycle && ticker.date === votingCycle.votingDate) && races.some((race) => race.electionId === ticker.electionId);
   const nextVoteTitle = votingCycle?.title[language] ?? (tickerIsRelated ? ticker.title : (isEnglish ? 'No confirmed vote for your registered area' : '目前沒有已確認與戶籍地區相關的投票'));
   const nextVoteDate = votingCycle?.votingDate ?? (tickerIsRelated ? ticker.date : null);
   const hasOfficialPollingPlaceLookup = votingCycle?.pollingPlaceStatus === 'lookup-available'
     && Boolean(votingCycle.pollingPlaceLookupUrl);
-  const daysUntil = nextVoteDate ? getDaysUntil(nextVoteDate) : null;
+  const daysUntil = nextVoteDate ? daysUntilElection(nextVoteDate, now) : null;
   const homepageCandidateRaceIds = new Set(
     races.filter((race) => votingCycle && race.date === votingCycle.votingDate
       && (votingCycle.electionIds?.includes(race.electionId) ?? votingCycle.scope.kind === 'nationwide')
@@ -87,7 +83,7 @@ export function MobileMyElection({
     <section data-mobile-my-election className="space-y-3 md:hidden">
       {votingCycle ? <article className="pixel-corners overflow-hidden border-2 border-signal/60 bg-panel shadow-[0_0_24px_rgba(244,211,94,0.08)]">
         <div className="border-b border-line/70 bg-signal/8 px-4 py-3">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-signal">{isEnglish ? 'NEXT VOTE' : '下一場投票'}</p>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-signal">{isRegisteredAreaCycle ? (isEnglish ? 'Upcoming in your registered area' : '戶籍地區近期選舉') : (isEnglish ? 'NEXT VOTE' : '下一場投票')}</p>
           <h1 className="mt-2 font-display text-xl leading-8 text-white">{normalizeTaiwanText(nextVoteTitle)}</h1>
         </div>
         <dl className="grid grid-cols-2 gap-px bg-line/70">
@@ -106,11 +102,14 @@ export function MobileMyElection({
           <Link to={regionPath(preference.county.id)} className="flex min-h-12 items-center justify-center border border-signal bg-signal/12 px-4 font-display text-sm text-signal focus:outline-none focus:ring-2 focus:ring-signal/40">
             {isEnglish ? 'View elections for my area' : '查看我的地區相關選舉'} <span className="ml-2" aria-hidden="true">›</span>
           </Link>
+          {isRegisteredAreaCycle ? <p className="mt-2 text-xs text-slate-300">{isEnglish ? 'Check the official notice for voter eligibility and candidates.' : '投票資格與參選名單請以官方公告為準。'}</p> : null}
+          {votingCycle.officialAnnouncementUrl ? <a href={votingCycle.officialAnnouncementUrl} className="mt-2 inline-flex min-h-10 items-center text-sm text-accent underline">{isEnglish ? 'Official voting notice' : '查看官方選舉公告'}</a> : null}
         </div>
       </article> : null}
+      {!hasOfficialGeneralElectionCycle(generalElectionPreviewYear) ? <NextGeneralElectionPreview /> : null}
       <MobilePostElection preference={preference} today={today} primary={!votingCycle} />
 
-      {votingCycle?.electionEventKey ? <MyBallots eventKey={votingCycle.electionEventKey} preference={preference} /> : null}
+      {votingCycle?.electionEventKey === localBallotEventKey ? <MyBallots eventKey={votingCycle.electionEventKey} preference={preference} /> : null}
       {hasOfficialPollingPlaceLookup && votingCycle?.pollingPlaceLookupUrl ? (
         <>
           <MyPollingPlace eventKey={votingCycle.id} lookupUrl={votingCycle.pollingPlaceLookupUrl} summary={!pollingPlaceOpen} onClose={onClosePollingPlace} />
@@ -120,7 +119,7 @@ export function MobileMyElection({
         </>
       ) : votingCycle ? <p className="pixel-corners border border-line/80 bg-panel p-4 text-sm text-slate-400">{isEnglish ? 'Polling place announcement pending.' : '投開票所公告待補。'}</p> : null}
 
-      {votingCycle ? <section className="pixel-corners border border-line/80 bg-panel p-4" aria-labelledby="my-election-candidates-title">
+      {votingCycle?.scope.kind === 'nationwide' ? <section className="pixel-corners border border-line/80 bg-panel p-4" aria-labelledby="my-election-candidates-title">
         <div className="flex items-end justify-between gap-3 border-b border-line/70 pb-3">
           <h2 id="my-election-candidates-title" className="font-display text-lg text-white">{isEnglish ? 'Recorded candidates' : '已收錄參選名單'}</h2>
           <span className="text-xs text-slate-400">{candidates.length}</span>

@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 
 test('official election results open the reviewed policy and link to its source', async ({ page }) => {
   await page.goto('/elections');
-  await page.locator('main a[href="/elections/2026-results"]').click();
+  const main = page.getByRole('main');
+  const results = main.getByRole('link', { name: '2026 正式當選與公報政見', exact: true });
+  await expect(main.getByRole('link', { name: '查看 2026 地方選舉結果', exact: true })).toHaveAttribute('href', '/elections/2026-results');
+  await results.click();
   await expect(page.getByRole('heading', { name: '2026 正式當選與公報政見' })).toBeVisible();
   await page.getByLabel('查姓名或選區').fill('李玫');
   await expect(page.getByRole('status').filter({ hasText: '符合筆數' })).toHaveText('符合筆數：1');

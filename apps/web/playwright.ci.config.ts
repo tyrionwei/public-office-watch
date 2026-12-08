@@ -12,6 +12,7 @@ export default defineConfig({
     { name: 'mobile', testMatch: ['browser-smoke.spec.ts', 'aboutCredits.spec.ts', 'homeAssets.spec.ts'], grep: /@mobile-ci/ },
     { name: 'legislative-person', testMatch: 'legislative-work-panel.spec.ts' },
     { name: 'election-rollover', testMatch: 'election-rollover.spec.ts' },
+    { name: 'public-pages-polish', testMatch: ['public-pages-polish.spec.ts', 'mobile-people-list.spec.ts'] },
     { name: 'polling-place-notices', testMatch: ['releaseBallotPolling.spec.ts', 'releaseYunlinCultureFallback.spec.ts'] },
   ],
   timeout: 30_000,

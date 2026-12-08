@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, useTransition } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { HomeElectionSpotlight } from '../components/HomeElectionSpotlight';
@@ -17,9 +17,18 @@ import { useSelectedRegion } from '../selectedRegion';
 import { useVotingRegion } from '../votingRegion';
 
 const NATIONAL_REGION_QUERY = 'national';
+const desktopMapQuery = '(min-width: 768px)';
+function subscribeDesktopMap(callback: () => void) {
+  const media = window.matchMedia(desktopMapQuery);
+  media.addEventListener('change', callback);
+  return () => media.removeEventListener('change', callback);
+}
+const readDesktopMap = () => window.matchMedia(desktopMapQuery).matches;
+const noServerMap = () => false;
 
 export function HomePage() {
   const { t } = useI18n();
+  const showDesktopMap = useSyncExternalStore(subscribeDesktopMap, readDesktopMap, noServerMap);
   const { selectedRegionId: storedRegionId, setSelectedRegionId } = useSelectedRegion();
   const { preference: votingRegionPreference } = useVotingRegion();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -180,13 +189,13 @@ export function HomePage() {
         data-home-research-grid
         className={`${showMobileBrowse ? 'grid' : 'hidden md:grid'} gap-3 xl:min-h-[880px] xl:grid-cols-[minmax(420px,0.95fr)_minmax(480px,1.08fr)_minmax(300px,0.75fr)] xl:items-stretch`}
       >
-        <section className="hidden min-w-0 md:block xl:h-full">
+        {showDesktopMap ? <section className="hidden min-w-0 md:block xl:h-full">
           <TaiwanStageSelect
             regions={homeData.stageRegions}
             selectedRegionId={selectedRegionId}
             onSelectRegion={handleSelectRegion}
           />
-        </section>
+        </section> : null}
 
         <section data-mobile-browse-results={showMobileBrowse ? '' : undefined} className="min-w-0 xl:h-full">
           <HomeElectionSpotlight

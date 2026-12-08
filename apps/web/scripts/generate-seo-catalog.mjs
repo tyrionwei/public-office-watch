@@ -1,4 +1,5 @@
 import { enrichSeoPages } from './seo-public-summary.mjs';
+import { canonicalRaceId } from '../src/data/raceAliases.mjs';
 import { electionEventIdentity, initialElectionEventKey } from '../src/data/electionEventIdentity.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -273,6 +274,7 @@ export function createSeoCatalog(datasets, generatedAt = new Date().toISOString(
   for (const source of sources) {
     const rows = Array.isArray(datasets[source.key]) ? datasets[source.key] : [];
     for (const row of rows) {
+      if (source.key === 'races' && canonicalRaceId(row.race_id) !== row.race_id) continue;
       const page = pageMappers[source.key](row);
       if (page && !pageByPath.has(page.path)) pageByPath.set(page.path, page);
     }

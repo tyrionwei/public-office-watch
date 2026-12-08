@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { featureShortcuts } from '../lib/searchShortcuts';
 import { useI18n } from '../i18n';
 import { toPartyThemeKey } from '../lib/personData';
 import { publicDataProvider } from '../lib/publicData';
@@ -24,12 +25,13 @@ const searchExampleKeys = [
 
 type GlobalSearchProps = {
   autoFocus?: boolean;
+  inlineResults?: boolean;
   id?: string;
   onNavigate?: () => void;
 };
 
-export function GlobalSearch({ autoFocus = false, id = 'global-search', onNavigate }: GlobalSearchProps) {
-  const { t } = useI18n();
+export function GlobalSearch({ autoFocus = false, inlineResults = false, id = 'global-search', onNavigate }: GlobalSearchProps) {
+  const { t, language } = useI18n();
   const [query, setQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const [results, setResults] = useState<PublicSearchResult[]>([]);
@@ -74,6 +76,7 @@ export function GlobalSearch({ autoFocus = false, id = 'global-search', onNaviga
   }, [query, requestVersion]);
 
   const showPanel = isFocused;
+  const shortcuts = featureShortcuts(query, import.meta.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES === 'true');
 
   const groupedResults = useMemo(
     () =>
@@ -88,7 +91,7 @@ export function GlobalSearch({ autoFocus = false, id = 'global-search', onNaviga
 
   return (
     <div
-      className="relative min-w-0 flex-1"
+      className={inlineResults ? 'relative flex min-h-0 min-w-0 flex-1 flex-col' : 'relative min-w-0 flex-1'}
       onFocus={() => setIsFocused(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
@@ -104,7 +107,7 @@ export function GlobalSearch({ autoFocus = false, id = 'global-search', onNaviga
       <label htmlFor={id} className="sr-only">
         {t('search.placeholder')}
       </label>
-      <div className="pixel-corners flex min-h-14 items-center gap-2 border border-line/80 bg-bg/55 px-3 shadow-[inset_0_0_18px_rgba(114,232,255,0.08)] focus-within:border-accent/70 focus-within:ring-2 focus-within:ring-accent/20">
+      <div className="pixel-corners flex min-h-14 shrink-0 items-center gap-2 border border-line/80 bg-bg/55 px-3 shadow-[inset_0_0_18px_rgba(114,232,255,0.08)] focus-within:border-accent/70 focus-within:ring-2 focus-within:ring-accent/20">
         <span className="font-display text-sm text-signal" aria-hidden="true">
           ⌕
         </span>
@@ -124,7 +127,11 @@ export function GlobalSearch({ autoFocus = false, id = 'global-search', onNaviga
       </div>
 
       {showPanel ? (
-        <div data-testid="global-search-results" className="pixel-corners absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 max-h-[420px] overflow-auto border border-accent/60 bg-panel p-3 shadow-[0_20px_48px_rgba(0,0,0,0.36)]">
+        <div data-testid="global-search-results" className={`pixel-corners overflow-auto border border-accent/60 bg-panel p-3 shadow-[0_20px_48px_rgba(0,0,0,0.36)] ${inlineResults ? 'mt-2 min-h-0 overscroll-contain' : 'absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 max-h-[420px]'}`}>
+          {shortcuts.length > 0 ? <section aria-label={language === 'en' ? 'Site shortcuts' : '功能捷徑'} className="mb-2 grid gap-1 border-b border-line pb-2">
+            <p className="px-2 text-[10px] tracking-widest text-accent">{language === 'en' ? 'Site shortcuts' : '功能捷徑'}</p>
+            {shortcuts.map(({ href, title }) => <Link key={href} to={href} onClick={() => { setQuery(''); setIsFocused(false); onNavigate?.(); }} className="rounded border border-line px-3 py-2 text-sm text-white hover:border-accent focus:outline-none focus:ring-2 focus:ring-accent/50">{title[language]}</Link>)}
+          </section> : null}
           {query.trim().length === 0 ? (
             <div data-testid="global-search-examples" className="px-2 py-2">
               <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">{t('search.examplesTitle')}</p>
@@ -197,7 +204,7 @@ export function GlobalSearch({ autoFocus = false, id = 'global-search', onNaviga
               ))}
             </div>
           ) : (
-            <p className="px-2 py-3 text-xs text-slate-400">{t('search.noResults')}</p>
+            shortcuts.length === 0 ? <p className="px-2 py-3 text-xs text-slate-400">{t('search.noResults')}</p> : null
           )}
         </div>
       ) : null}

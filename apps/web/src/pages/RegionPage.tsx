@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { canonicalRaceId } from '../data/raceAliases.mjs';
 import { AppShell } from '../components/AppShell';
 import { LocalOfficeSummaryPanel } from '../components/LocalOfficeSummaryPanel';
 import { SectionPanel } from '../components/SectionPanel';
@@ -33,11 +34,13 @@ export function RegionPage() {
     regionNode && regionSummary ? 'loaded' : 'loading'
   ));
   const now = new Date();
-  const nextCountyRaces = relatedRaces.filter(race => isDatedVoting(race.status, race.date, now)
+  // During rollout the snapshot can still contain the reviewed empty alias rows.
+  const visibleRaces = relatedRaces.filter(race => canonicalRaceId(race.id) === race.id);
+  const nextCountyRaces = visibleRaces.filter(race => isDatedVoting(race.status, race.date, now)
     && !['legislator', 'legislative_district'].includes(race.raceType))
     .sort((left, right) => left.date.localeCompare(right.date) || left.id.localeCompare(right.id));
   const nextCountyRace = nextCountyRaces[0];
-  const sortedRelatedRaces = relatedRaces.slice().sort(compareUpcomingRacesForDisplay);
+  const sortedRelatedRaces = visibleRaces.slice().sort(compareUpcomingRacesForDisplay);
   const highlight = getRegionHighlightBackground(
     regionNode?.id,
     regionNode?.publicRegionId,
@@ -146,7 +149,7 @@ export function RegionPage() {
                 eyebrow={t('regionPage.electionsEyebrow')}
                 action={<Link to={electionsPath()} className="text-xs text-accent hover:text-white">{t('regionPage.viewAllElections')}</Link>}
               >
-                {relatedRaces.length > 0 ? (
+                {visibleRaces.length > 0 ? (
                   <div className="divide-y divide-line/60 border-y border-line/60">
                     {sortedRelatedRaces.map((race) => (
                       <Link

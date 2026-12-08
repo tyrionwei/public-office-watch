@@ -162,7 +162,7 @@ export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: Mobile
             </header>
 
             {panel === 'search' ? (
-              <GlobalSearch id="mobile-global-search" autoFocus onNavigate={() => setPanel(null)} />
+              <GlobalSearch id="mobile-global-search" autoFocus inlineResults onNavigate={() => setPanel(null)} />
             ) : panel === 'explore' ? (
               <nav className="grid gap-2" aria-label={t('nav.mobileExploreTitle')}>
                 {assetDisclosuresPath && <NavLink to={assetDisclosuresPath} onClick={() => setPanel(null)} className="pixel-corners flex min-h-14 items-center border border-accent/60 bg-accent/10 px-4 text-fg focus:outline-none focus:ring-2 focus:ring-accent/40">

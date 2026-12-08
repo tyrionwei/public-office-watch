@@ -77,16 +77,21 @@ export function UpdatesPage() {
           ) : null}
           {status === 'ready' && updates.length > 0 ? (
             <ol className="space-y-3">
-              {updates.map((update) => (
+              {updates.map((update) => {
+              const happened = update.occurred_at && Number.isFinite(Date.parse(update.occurred_at)) ? update.occurred_at : update.published_at;
+              return (
                 <li key={update.update_id}>
                   <article className="pixel-corners border border-line/75 bg-bg/35 p-4 transition hover:border-accent/40 sm:p-5">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="border border-accent/45 bg-accent/10 px-2 py-1 font-display text-accent">
                         {t(updateLabelKeys[update.update_type])}
                       </span>
-                      <time dateTime={update.published_at} className="text-slate-500">
-                        {formatPublishedAt(update.published_at, language)}
+                      <time dateTime={happened} className="text-slate-500">
+                        {formatPublishedAt(happened, language)}
                       </time>
+                      {happened !== update.published_at && formatPublishedAt(happened, language) !== formatPublishedAt(update.published_at, language) ? (
+                        <span className="text-slate-500">{language === 'en' ? 'Posted' : '刊登'} <time dateTime={update.published_at}>{formatPublishedAt(update.published_at, language)}</time></span>
+                      ) : null}
                     </div>
                     <h3 className="mt-3 font-display text-lg text-white">{update.title}</h3>
                     <p className="mt-2 text-sm leading-6 text-slate-300">{update.summary}</p>
@@ -111,7 +116,7 @@ export function UpdatesPage() {
                     ) : null}
                   </article>
                 </li>
-              ))}
+              ); })}
             </ol>
           ) : null}
         </SectionPanel>

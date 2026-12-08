@@ -1,3 +1,4 @@
+import { canonicalRaceId } from '../src/data/raceAliases.mjs';
 import { handleParticipationRequest } from './participation.ts';
 import { renderShareCardPng, shareCardForUrl, shareCardSvg } from './share-image.js';
 
@@ -454,6 +455,15 @@ const worker = {
 
     if (url.pathname.startsWith('/api/participation/')) {
       return addSecurityHeaders(await handleParticipationRequest(request, env), url.pathname);
+    }
+
+    if (isGetOrHead) {
+      const raceId = /^\/elections\/races\/([^/]+)\/?$/.exec(url.pathname)?.[1];
+      const id = raceId ? canonicalRaceId(raceId) : null;
+      if (id && id !== raceId) {
+        url.pathname = '/elections/races/' + id;
+        return new Response(null, { status: 308, headers: { Location: url.pathname + url.search, 'Cache-Control': 'public, max-age=300' } });
+      }
     }
 
     if (isGetOrHead && url.pathname === '/og/share.png') {

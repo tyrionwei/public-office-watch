@@ -149,6 +149,15 @@ for(const x of read(base('term11-written-question-exceptions.review.json'))){
   written(x.session,x,x.name,x.date,x.questionSource,undefined,undefined,'exception|'+x.name+'|'+x.date);
 }
 assert.deepEqual([1,2,3,4,5].map(n=>stats[n].written),[47,27,25,28,30]);
+// Supplemental printed original outside the 157 registered-item reconciliation.
+// A shared dispatch number is not a unique key. Do not use this reply for the April 28 registration.
+const may26Original='https://ppg.ly.gov.tw/ppg/PublicationBulletinDetail/download/communique1/final/pdf/115/41/LCIDC01_1154101_00005.pdf#page=45';
+const may26Reply='https://ppg.ly.gov.tw/ppg/SittingRelatedDocumentQuestionsEyReply/download/agenda1/02/pdf/11/05/16/LCEWA01_110516_00076.pdf#page=3';
+const chenWritten=lookup('陳素月').sessions[5].written;
+assert.equal(chenWritten.filter(x=>x.date==='2026-04-28'&&x.status==='registered_only'&&!x.reply).length,1);
+assert(!chenWritten.some(x=>x.date==='2026-05-26'||x.reply===may26Reply));
+written(5,null,'陳素月','2026-05-26',may26Original,may26Reply,'教育部 AI 人才方舟計畫','1150702291/30|陳素月|2026-05-26',11);
+assert.equal(stats[5].written,31);
 const six=JSON.parse(gunzipSync(fs.readFileSync(session6Path)));
 const consentCoverage=verifyConsentInventory(reviewDir,consentDossiers,six);
 const sixSittings = new Map(six.persons[0].attendance.map(a=>[a.sitting,a.dates]));

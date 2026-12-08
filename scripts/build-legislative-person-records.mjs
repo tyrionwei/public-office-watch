@@ -110,7 +110,10 @@ for(const day of ['20250930','20251107','20260313','20260505','20260703']){
   for(const x of [].concat(data)){
     const counts=x.counts??[x.agree,x.disagree,x.invalid];
     assert.deepEqual(['consent','reject','invalid'].map(ch=>x.cast.filter(row=>paperChoice[row.choice]===ch).length),counts,'Official totals '+x.id);
-    consentDossiers.push(x);
+    // Keep ballot grouping IDs internal; the profile displays the public office name.
+    const office=x.office??(x.instrumentGroup==='cec-seven-nominations-same-session'?'中央選舉委員會':undefined);
+    assert(office,'Missing public office label '+x.id);
+    consentDossiers.push({...x,office});
   }
 }
 for(const x of consentDossiers) {
@@ -119,7 +122,7 @@ for(const x of consentDossiers) {
     const byOfficialName=lookup(row.name??row.rawName);
     const p=row.powPersonId?byId.get(row.powPersonId):byOfficialName;
     if (!p||p!==byOfficialName||!paperChoice[row.choice]) {rejected.push({session:x.session,category:'consentVotes',name:row.name,recordKey:x.id,cause:'paper_ballot_identity_or_choice_unconfirmed'});continue;}
-    insert(p,x.session,'consentVotes',{meeting:x.meeting,title:[x.office??x.instrumentGroup??'同意權',x.nominee].join('｜'),date:date(x.date),choice:paperChoice[row.choice],source:row.page&&x.sha256?x.officialMinutes+'#page='+row.page:(x.officialMinutes??x.sourceResult??row.source)},x.id);
+    insert(p,x.session,'consentVotes',{meeting:x.meeting,title:[x.office??'同意權',x.nominee].join('｜'),date:date(x.date),choice:paperChoice[row.choice],source:row.page&&x.sha256?x.officialMinutes+'#page='+row.page:(x.officialMinutes??x.sourceResult??row.source)},x.id);
   }
 }
 const written = (n,x,name,d,source,reply,topic,key,meeting) => {

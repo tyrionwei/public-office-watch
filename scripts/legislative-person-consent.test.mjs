@@ -28,3 +28,33 @@ test('2024-12 交接以任期切分，並保留同人對各提名人不同選擇
  const former=profiles.find(p=>p.name==='洪申翰'),next=profiles.find(p=>p.name==='王義川');assert(former&&next);assert.equal(former.sessions[2].eligible.consentVotes,0);assert.equal(next.sessions[2].eligible.consentVotes,20);
  const w=profiles.find(p=>p.name==='王定宇').sessions[3].consentVotes;assert.equal(w.find(v=>v.title.endsWith('｜陳慈陽')).choice,'invalid');assert.equal(w.find(v=>v.title.endsWith('｜蔡秋明')).choice,'consent');
 });
+test('第4、5期五場同意權逐案對齊原件，無效票不套到同張票的其他提名人',()=>{
+ const counts=new Map(), invalid=new Map();
+ for(const p of profiles)for(const n of [4,5])for(const v of p.sessions[n]?.consentVotes??[]){
+  assert.match(v.source,/^https:\/\/ppg\.ly\.gov\.tw\/.+\.pdf#page=\d+$/);
+  assert(p.tenure.start<=v.date&&(!p.tenure.end||v.date<p.tenure.end));
+  const [office,nominee]=v.title.split('｜');
+  assert(office&&nominee);
+  if(v.date==='2026-03-13')assert.equal(office,'中央選舉委員會');
+  const key=v.date+'｜'+nominee;
+  const m=counts.get(key)??new Map();
+  assert(!m.has(p.personId));
+  m.set(p.personId,v.choice);counts.set(key,m);
+  if(v.choice==='invalid'&&v.date!=='2026-03-13')invalid.set(key,p.name);
+ }
+ const expected=[
+  ['2025-09-30','陳瑞敏',112,0,0],
+  ...['蔣榮先','程明修','黃葳威','羅慧雯'].map(n=>['2025-11-07',n,50,60,0]),
+  ...['游盈隆','李禮仲','蘇嘉宏','蘇子喬'].map(n=>['2026-03-13',n,112,0,0]),
+  ['2026-03-13','胡博硯',51,9,52],['2026-03-13','黃文玲',51,8,53],['2026-03-13','陳宗義',51,9,52],
+  ['2026-05-05','徐錫祥',50,61,1],
+  ['2026-07-03','沈淑妃',50,60,1],['2026-07-03','蔡維哲',50,61,0],['2026-07-03','黃謀信',50,61,0],
+ ];
+ assert.equal(counts.size,expected.length);
+ for(const [day,name,...want] of expected){
+  const key=day+'｜'+name;
+  const choices=[...(counts.get(key)??new Map()).values()];
+  assert.deepEqual(['consent','reject','invalid'].map(ch=>choices.filter(c=>c===ch).length),want,key);
+ }
+ assert.deepEqual([...invalid].sort(),[['2026-05-05｜徐錫祥','王鴻薇'],['2026-07-03｜沈淑妃','盧縣一']]);
+});

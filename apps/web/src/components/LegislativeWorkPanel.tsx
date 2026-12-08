@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SectionPanel } from './SectionPanel';
 import { useI18n } from '../i18n';
+import { legislativeProfileBase, readLegislativeProfileIds } from '../lib/legislativeProfiles';
 
 type RecordRow = {
   title: string;
@@ -19,7 +20,7 @@ const categories = ['attendance', 'votes', 'consentVotes', 'oral', 'written'] as
 type Category = typeof categories[number];
 const ratioCategories = ['attendance', 'votes', 'consentVotes'] as const;
 type RatioCategory = typeof ratioCategories[number];
-type Session = Record<Category, RecordRow[]> & { eligible?: Record<RatioCategory, number | null> };
+type Session = Record<Category, RecordRow[]> & { eligible?: Record<RatioCategory, number | null>; consentCoverage?: { status: 'reviewed' | 'incomplete'; unit: 'nominee'; throughMeeting?: number; source?: string } };
 type LegislativeProfile = {
   term: 11;
   personId: string;
@@ -31,28 +32,6 @@ type LegislativeProfile = {
 type ProfileState = { kind: 'ready'; profile: LegislativeProfile } | { kind: 'absent' | 'loading' | 'failed' };
 
 const PAGE_SIZE = 12;
-const profileBase = import.meta.env.BASE_URL + 'legislative-profiles/v1/';
-let manifest: Promise<Set<string>> | undefined;
-
-function readManifest() {
-  if (!manifest) {
-    manifest = fetch(profileBase + 'index.json', { cache: 'no-cache' })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('Legislative profile index unavailable');
-        const value: unknown = await response.json();
-        if (!Array.isArray(value) || !value.every((id: unknown) => typeof id === 'string')) {
-          throw new Error('Invalid legislative profile index');
-        }
-        return new Set<string>(value);
-      })
-      .catch((error: unknown) => {
-        manifest = undefined;
-        throw error;
-      });
-  }
-  return manifest;
-}
-
 function isRow(value: unknown): value is RecordRow {
   if (!value || typeof value !== 'object') return false;
   const row = value as Partial<RecordRow>;
@@ -92,6 +71,9 @@ const zh = {
   attendance: '出席與請假', votes: '一般記名表決', consentVotes: '同意權投票',
   oral: '口頭質詢', written: '書面質詢', preparatory: '預備會議',
   preface: '預備會議另列，不納入一般院會統計。',
+  currentScope: '第 6 會期目前只收錄第 1–8 次院會。',
+  metricUnits: '出席按會次、記名表決按案次、同意權按提名人次；質詢只計已收錄院會。',
+  consentIncomplete: '同意權資料未齊，暫不顯示比率。',
 };
 const en: typeof zh = {
   heading: 'Legislative work', term: '11th Legislative Yuan', session: 'Session', all: 'All sessions',
@@ -104,6 +86,9 @@ const en: typeof zh = {
   attendance: 'Attendance and leave', votes: 'Ordinary roll calls', consentVotes: 'Confirmation votes',
   oral: 'Oral questions', written: 'Written questions', preparatory: 'Preparatory meeting',
   preface: 'Preparatory meeting records are separate from regular plenary counts.',
+  currentScope: 'Session 6 currently covers plenary sittings 1–8 only.',
+  metricUnits: 'Attendance counts sittings, roll calls count motions, confirmation votes count nominees, and questions cover recorded plenary sittings only.',
+  consentIncomplete: 'Confirmation vote coverage is incomplete. No rate is shown.',
 };
 
 const knownValues: Record<string, [string, string]> = {
@@ -215,7 +200,11 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
   for (const group of groups) {
     if (!ratioCategories.some((key) => key === group.key)) continue;
     const key = group.key as RatioCategory;
-    const counts = selectedSessions.map((n) => profile.sessions[n]?.eligible?.[key]);
+    const counts = selectedSessions.map((n) => {
+      const session = profile.sessions[n];
+      if (key === 'consentVotes' && (session?.consentCoverage?.status === 'incomplete' || (!session?.consentCoverage && (n === '2' || n === '3')))) return null;
+      return session?.eligible?.[key];
+    });
     const eligible = counts.some((v) => v == null) ? null : counts.reduce<number>((sum, n) => sum + (n ?? 0), 0);
     const leave = key === 'attendance' ? group.rows.filter(({ row }) => row.status === 'leave' || row.status === 'excused').length : 0;
     const actual = key === 'attendance' ? group.rows.filter(({ row }) => row.status === 'present').length : group.rows.length;
@@ -234,7 +223,11 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
               {labels.tenure}：{profile.tenure.start} · {profile.tenure.end ? labels.end + ' ' + profile.tenure.end : labels.present}
               {' ' }<OfficialLink url={profile.tenure.source} label={labels.source} />
             </p>
-            <p>{labels.scope}</p>
+            {selectedSessions.includes('6') ? <p data-legislative-session-scope>{labels.currentScope}</p> : null}
+            <details>
+              <summary className="cursor-pointer text-accent">{english ? 'How these counts are calculated' : '統計怎麼算？'}</summary>
+              <p className="mt-1">{labels.scope} {labels.metricUnits}</p>
+            </details>
           </div>
           {sessions.length ? (
             <label className="flex items-center gap-2 text-sm text-slate-200">
@@ -261,6 +254,7 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
             ))}
           </dl>
         ) : null}
+        {stats.some(group => group.key === 'consentVotes' && group.metric?.eligible === null) ? <p className="text-xs text-slate-300">{labels.consentIncomplete}</p> : null}
         <div className="grid gap-2">
           {groups.filter((group) => sessions.length || group.key === 'preparatory')
             .map((group) => <RecordGroup key={selected + ':' + group.key} group={group} labels={labels} english={english} />)}
@@ -303,13 +297,13 @@ export function LegislativeWorkPanel({ personId }: { personId: string }) {
     async function load() {
       setState({ kind: 'loading' });
       try {
-        const ids = await readManifest();
+        const ids = await readLegislativeProfileIds();
         if (!active) return;
         if (!ids.has(personId)) {
           setState({ kind: 'absent' });
           return;
         }
-        const response = await fetch(profileBase + encodeURIComponent(personId) + '.json', { signal: controller.signal });
+        const response = await fetch(legislativeProfileBase + encodeURIComponent(personId) + '.json', { signal: controller.signal });
         if (!response.ok) throw new Error('Legislative profile unavailable');
         const value: unknown = await response.json();
         if (!isProfile(value, personId)) throw new Error('Invalid legislative profile');

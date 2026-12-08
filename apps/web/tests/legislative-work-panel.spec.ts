@@ -10,6 +10,7 @@ const profile = {
   term: 11, personId, name: '測試人物',
   tenure: { start: '2024-02-01', end: null, source },
   sessions: {
+    '3': { ...empty, eligible: { attendance: null, votes: 193, consentVotes: 0 }, consentCoverage: { status: 'incomplete', unit: 'nominee' } },
     '5': { ...empty, eligible: { attendance: 0, votes: null, consentVotes: 0 }, oral: [{ title: '較早會期的質詢', source, date: '2026-04-10' }] },
     '6': {
       ...empty, eligible: { attendance: 8, votes: 34, consentVotes: 27 }, attendance: [{ title: '會次出席名冊', source, dates: ['2026-11-20', '2026-12-01'], status: 'present' }, { title: '另次會議名冊', source, date: '2026-10-27', status: 'leave' }],
@@ -46,7 +47,10 @@ test('work records use one shard and keep source-linked categories collapsed on 
   await expect(panel.locator('[data-legislative-metric=votes]')).toHaveText('13 / 34');
   await expect(panel.locator('[data-legislative-metric=consentVotes]')).toHaveText('1 / 27');
   await expect(panel.getByText('會次出席名冊')).toHaveCount(0);
+  await expect(panel.locator('[data-legislative-session-scope]')).toContainText('第 1–8 次院會');
+  await panel.getByText('統計怎麼算？', { exact: true }).click();
   await expect(panel.getByText('未列名不等於缺席', { exact: false })).toBeVisible();
+  await panel.getByText('統計怎麼算？', { exact: true }).click();
   expect(requested).toEqual(['/legislative-profiles/v1/index.json', '/legislative-profiles/v1/' + personId + '.json']);
 
   const attendance = panel.locator('[data-legislative-category=attendance]');
@@ -71,15 +75,19 @@ test('work records use one shard and keep source-linked categories collapsed on 
   await expect(panel.locator('details[open]')).toHaveCount(0);
   await panel.locator('[data-legislative-category=oral] summary').click();
   await expect(panel.getByText('較早會期的質詢')).toBeVisible();
+  await panel.getByRole('combobox', { name: '會期' }).selectOption('all');
+  await expect(panel.getByText('同意權資料未齊，暫不顯示比率。')).toBeVisible();
+  await expect(panel.locator('[data-legislative-metric=consentVotes]')).toHaveText('1（分母未核清）');
   expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
 
 test('a failed index is distinguishable from no coverage and can be retried', async ({ page }) => {
   let attempts = 0;
+  let temporarilyUnavailable = true;
   await page.route('**/legislative-profiles/v1/*', async (route) => {
     if (route.request().url().endsWith('/index.json')) {
       attempts++;
-      return attempts === 1 ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ json: [personId] });
+      return temporarilyUnavailable ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ json: [personId] });
     }
     return route.fulfill({ json: profile });
   });
@@ -87,7 +95,10 @@ test('a failed index is distinguishable from no coverage and can be retried', as
   await page.getByRole('heading', { name: '參選紀錄', exact: true }).scrollIntoViewIfNeeded();
   const retry = page.getByRole('button', { name: /重試.*立院|重試載入|^重試$/ });
   await expect(retry).toBeVisible();
+  const attemptsBeforeRetry = attempts;
+  expect(attemptsBeforeRetry).toBeGreaterThan(0);
+  temporarilyUnavailable = false;
   await retry.click();
   await expect(page.locator('[data-legislative-profile]')).toBeVisible();
-  expect(attempts).toBe(2);
+  expect(attempts).toBe(attemptsBeforeRetry + 1);
 });

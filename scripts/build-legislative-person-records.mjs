@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import {personConsentDossiers,verifyConsentInventory} from './legislative-person-consent.mjs';
 import { gunzipSync } from 'node:zlib';
 
 // Usage: node scripts/build-legislative-person-records.mjs <reviewed local-data dir> <session 6 gzip> <output directory> <audit file>
@@ -103,16 +104,22 @@ for(const f of fs.readdirSync(sourceProfiles).filter(f=>f!=='index.json'&&f.ends
   }
 }
 const paperChoice={agree:'consent',disagree:'reject',invalid:'invalid',consent:'consent',reject:'reject'};
+const consentDossiers=personConsentDossiers(reviewDir,roster,canonical);
 for(const day of ['20250930','20251107','20260313','20260505','20260703']){
   const data=read(base('paper-ballot-'+day+'-verified.review.json'));
-  for(const x of [].concat(data)) {
+  for(const x of [].concat(data)){
+    const counts=x.counts??[x.agree,x.disagree,x.invalid];
+    assert.deepEqual(['consent','reject','invalid'].map(ch=>x.cast.filter(row=>paperChoice[row.choice]===ch).length),counts,'Official totals '+x.id);
+    consentDossiers.push(x);
+  }
+}
+for(const x of consentDossiers) {
     addEvent(x.session,'consentVotes',x.id,[x.date]);
     for(const row of x.cast??[]) {
     const byOfficialName=lookup(row.name??row.rawName);
     const p=row.powPersonId?byId.get(row.powPersonId):byOfficialName;
     if (!p||p!==byOfficialName||!paperChoice[row.choice]) {rejected.push({session:x.session,category:'consentVotes',name:row.name,recordKey:x.id,cause:'paper_ballot_identity_or_choice_unconfirmed'});continue;}
-    insert(p,x.session,'consentVotes',{title:[x.office??x.instrumentGroup??'同意權',x.nominee].join('｜'),date:date(x.date),choice:paperChoice[row.choice],source:x.officialMinutes??x.sourceResult??row.source},x.id);
-  }
+    insert(p,x.session,'consentVotes',{meeting:x.meeting,title:[x.office??x.instrumentGroup??'同意權',x.nominee].join('｜'),date:date(x.date),choice:paperChoice[row.choice],source:row.page&&x.sha256?x.officialMinutes+'#page='+row.page:(x.officialMinutes??x.sourceResult??row.source)},x.id);
   }
 }
 const written = (n,x,name,d,source,reply,topic,key,meeting) => {
@@ -140,6 +147,7 @@ for(const x of read(base('term11-written-question-exceptions.review.json'))){
 }
 assert.deepEqual([1,2,3,4,5].map(n=>stats[n].written),[47,27,25,28,30]);
 const six=JSON.parse(gunzipSync(fs.readFileSync(session6Path)));
+const consentCoverage=verifyConsentInventory(reviewDir,consentDossiers,six);
 const sixSittings = new Map(six.persons[0].attendance.map(a=>[a.sitting,a.dates]));
 assert.equal(sixSittings.size,8);
 for(const [n,days] of sixSittings){
@@ -149,6 +157,13 @@ for(const [n,days] of sixSittings){
 }
 for(const x of six.rollCalls)addEvent(6,'votes',[x.sitting,x.appendixNumber].join(':'),x.date?[x.date]:sixSittings.get(x.sitting),x.time);
 for(const x of six.consentPaperBallots)addEvent(6,'consentVotes',[x.sitting,x.appendixNumber].join(':'),[x.date],x.time);
+for(const x of six.consentPaperBallots){
+  assert.equal(Object.values(x.votes).flat().length,x.reportedParticipants);
+  for(const [choice,names] of Object.entries(x.votes)){
+    const ids=names.map(name=>lookup(name)?.personId);
+    assert(ids.every(Boolean));assert.deepEqual(ids.sort(),[...x.personIdsByChoice[choice]].sort(),'S6 printed voter / POW ID mismatch '+x.nominee);
+  }
+}
 for(const x of six.persons) {
   const p=byId.get(x.powPersonId); assert(p&&canonical(p.name)===canonical(x.officialName));
   for(const a of x.attendance) insert(p,6,'attendance',{title:'院會出席名冊',status:a.status,meeting:a.sitting,dates:a.dates,source:a.source},a.sitting);
@@ -206,6 +221,8 @@ for(const profile of byId.values()){
       const participated=cat==='attendance'?session[cat].filter(row=>row.status==='present').length:session[cat].length;
       assert(counted[cat]===null||participated<=counted[cat], profile.name+' '+cat+' '+n);
     }
+    session.consentCoverage=consentCoverage[n]??{status:'incomplete',unit:'nominee'};
+    if(session.consentCoverage.status!=='reviewed')counted.consentVotes=null;
     session.eligible=counted;
   }
 }
@@ -223,5 +240,5 @@ for(const [id,p] of byId) {
   sizes.push(Buffer.byteLength(json));
 }
 fs.writeFileSync(path.join(out,'index.json'),JSON.stringify([...byId.keys()].sort()));
-fs.writeFileSync(auditPath,JSON.stringify({people:byId.size,countsBySession:stats,rejected,s6Sources:six.officialMinutes,largestShardBytes:Math.max(...sizes),scope:'個別立委的可追溯會次紀錄；不計曝光率或出席率，不把跨日名單拆成逐日，更不把未列名視為缺席。第6會期僅第1–8次。'},null,2));
+fs.writeFileSync(auditPath,JSON.stringify({people:byId.size,countsBySession:stats,consentCoverage,consentDossiers:consentDossiers.map(x=>({session:x.session,date:x.date,nominee:x.nominee,source:x.officialMinutes??x.sourceResult,sha256:x.sha256,individualVotes:x.cast?.length})),rejected,s6Sources:six.officialMinutes,largestShardBytes:Math.max(...sizes),scope:'個別立委的可追溯會次紀錄；不計曝光率或出席率，不把跨日名單拆成逐日，更不把未列名視為缺席。第6會期僅第1–8次。'},null,2));
 console.log(JSON.stringify({people:byId.size,countsBySession:stats,rejected:rejected.length,largestShardBytes:Math.max(...sizes)}));

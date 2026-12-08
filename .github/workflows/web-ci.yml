@@ -102,6 +102,9 @@ jobs:
       - name: Test web contracts (DB write E2E explicitly disabled)
         run: npm run test:read-contracts
 
+      - name: Check official confirmation vote totals and tenure
+        run: node --test ../../scripts/legislative-person-consent.test.mjs
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 

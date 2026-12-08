@@ -28,7 +28,10 @@ test('result browsing loads gazette text only on expansion and retains the origi
   await expect(disclosure).not.toContainText('正在載入公報文字');
   await expect(disclosure).not.toContainText('公報文字載入失敗');
   expect(requests).toHaveLength(1);
-  await expect(control.locator('../..').getByRole('link', { name: '官方公報原頁' })).toBeVisible();
+  const card = control.locator('../..');
+  await expect(card.getByRole('link', { name: '官方公報原頁', exact: true })).toBeHidden();
+  await card.getByText('官方來源', { exact: true }).click();
+  await expect(card.getByRole('link', { name: '官方公報原頁', exact: true })).toBeVisible();
 });
 
 test('mobile search offers a feature shortcut instead of treating it as a person', async ({ page }) => {
@@ -40,4 +43,43 @@ test('mobile search offers a feature shortcut instead of treating it as a person
   await expect(shortcut).toHaveAttribute('href', '/elections/2026-results');
   await shortcut.click();
   await expect(page.getByRole('heading', { name: '2026 正式當選與公報政見' })).toBeVisible();
+});
+
+test('Yunlin recount note keeps the proclaimed votes and does not leak to other races', async ({ page }) => {
+  await page.goto('/elections/2026-results');
+  const query = page.getByLabel('查姓名或選區');
+  await query.fill('劉建國');
+  const card = page.getByRole('heading', { name: '劉建國', exact: true }).locator('..');
+  await expect(card).toContainText('3 號');
+  await expect(card).toContainText('178,357 票');
+  await expect(card.getByRole('link', { name: '法院說明' })).toHaveAttribute('href', 'https://www.judicial.gov.tw/tw/cp-1888-1658716-5fe41-1.html');
+  await query.fill('曹以標');
+  await expect(page.getByRole('heading', { name: '曹以標', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '法院說明' })).toHaveCount(0);
+});
+
+test('mobile explore gives people and elections distinct labeled icons', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const explore = page.getByRole('button', { name: '探索', exact: true });
+  await expect(explore).toHaveAttribute('aria-expanded', 'false');
+  await explore.click();
+  await expect(explore).toHaveAttribute('aria-expanded', 'true');
+  const menu = page.getByRole('dialog');
+  const people = menu.locator('a[href="/people"]');
+  const elections = menu.locator('a[href="/elections"]');
+  await expect(people).toBeVisible();
+  await expect(elections).toBeVisible();
+  const paths = await Promise.all([explore, people, elections].map(node => node.locator('svg path').getAttribute('d')));
+  expect(paths.every(Boolean)).toBe(true);
+  expect(new Set(paths).size).toBe(3);
+});
+
+test('mobile asset disclosure places warnings next to estimated amounts', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/asset-disclosures');
+  const amount = page.locator('[data-property-comparison-row] summary [aria-label^="推估資產："]').filter({ hasText: /金額待核|有金額排除/ }).first();
+  await expect(amount).toBeVisible();
+  await expect(amount.locator('..')).toHaveText(/元/);
+  await expect(amount.locator('..').locator('span').filter({ hasText: /金額待核|有金額排除/ }).last()).toBeVisible();
 });

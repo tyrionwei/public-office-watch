@@ -12,6 +12,8 @@ const rows = Object.entries(winners).flatMap(([id, entries]) => entries.map(([ba
   id, ballot: Number(ballot), name: String(name), url: String(url), page: Number(page), votes: Number(votes), district: districts[id] ?? id,
 })));
 const pageSize = 20;
+const yunlinMagistrateRace = '2026-10009-mayor';
+const yunlinRecountSource = 'https://www.judicial.gov.tw/tw/cp-1888-1658716-5fe41-1.html';
 const keyText = (s: string) => s.normalize('NFC').toLowerCase().replace(/\s+/g, '');
 
 function GazetteText({ row, en }: { row: Exclude<Gazette, { kind: 'source' }>; en: boolean }) {
@@ -75,10 +77,18 @@ export function OfficialLocalResultsPage() {
     <ul className="space-y-2">{filtered.slice(page * pageSize, (page + 1) * pageSize).map(row => {
       const hasGazette = available[row.id]?.includes(row.ballot);
       return <li key={row.id + ':' + row.ballot} className="min-w-0 rounded border border-line bg-panel p-3">
-        <p>{row.district} · <strong>{row.ballot} {row.name}</strong> · {row.votes.toLocaleString(language)} {en ? 'votes' : '票'}</p>
-        <p className="flex flex-wrap gap-3 py-2"><a className="text-accent underline" href={'https://web.cec.gov.tw/api/file/75e342d7-567e-48b9-bf11-bf9bf690df09.pdf#page=' + row.page}>{en ? 'Proclamation page' : '公告頁碼'} {row.page}</a>
-          <a className="text-accent underline" href={row.url}>{en ? 'Official gazette' : '官方公報原頁'}</a></p>
-        {hasGazette ? <GazetteDisclosure race={row.id} ballot={row.ballot} en={en} /> : null}
+        <h2 className="text-base font-semibold text-white">{row.name}</h2>
+        <p className="mt-0.5 text-sm text-slate-300">{row.district} <span aria-hidden="true">·</span> {en ? 'No. ' + row.ballot : row.ballot + ' 號'} <span aria-hidden="true">·</span> {row.votes.toLocaleString(language)} {en ? 'votes' : '票'}</p>
+        {row.id === yunlinMagistrateRace ? <p className="mt-2 text-sm text-amber-300">
+          {en ? 'December 4 CEC count; see the court’s separate recount notice.' : '票數為 12/4 中選會公告值，另有重新計票程序。'}{' '}
+          <a className="underline" href={yunlinRecountSource}>{en ? 'Court notice' : '法院說明'}</a>
+        </p> : null}
+        {hasGazette ? <GazetteDisclosure race={row.id} ballot={row.ballot} en={en} /> : <a className="inline-flex min-h-11 items-center text-accent underline" href={row.url}>{en ? 'Open the official gazette' : '看官方公報原頁'}</a>}
+        <details>
+          <summary className="cursor-pointer text-sm text-slate-300 hover:text-white">{en ? 'Official sources' : '官方來源'}</summary>
+          <p className="flex flex-wrap gap-3 py-2"><a className="text-accent underline" href={'https://web.cec.gov.tw/api/file/75e342d7-567e-48b9-bf11-bf9bf690df09.pdf#page=' + row.page}>{en ? 'Proclamation page' : '公告頁碼'} {row.page}</a>
+            <a className="text-accent underline" href={row.url}>{en ? 'Official gazette' : '官方公報原頁'}</a></p>
+        </details>
       </li>;
     })}</ul>
     <div className="flex gap-3"><button type="button" className={button} disabled={page === 0} onClick={() => setPage(page - 1)}>{en ? 'Previous' : '上一頁'}</button>

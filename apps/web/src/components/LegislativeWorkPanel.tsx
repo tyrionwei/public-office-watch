@@ -17,7 +17,9 @@ type RecordRow = {
 
 const categories = ['attendance', 'votes', 'consentVotes', 'oral', 'written'] as const;
 type Category = typeof categories[number];
-type Session = Record<Category, RecordRow[]>;
+const ratioCategories = ['attendance', 'votes', 'consentVotes'] as const;
+type RatioCategory = typeof ratioCategories[number];
+type Session = Record<Category, RecordRow[]> & { eligible?: Record<RatioCategory, number | null> };
 type LegislativeProfile = {
   term: 11;
   personId: string;
@@ -72,13 +74,18 @@ function isProfile(value: unknown, personId: string): value is LegislativeProfil
     && !!profile.sessions && typeof profile.sessions === 'object' && !Array.isArray(profile.sessions)
     && Object.entries(profile.sessions).every(([key, session]) =>
       /^[1-6]$/.test(key) && !!session
-      && categories.every((category) => Array.isArray(session[category]) && session[category].every(isRow)))
+      && categories.every((category) => Array.isArray(session[category]) && session[category].every(isRow))
+      && (session.eligible == null || ratioCategories.every((key) => {
+        const count = session.eligible?.[key];
+        return count === null || (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0);
+      })))
     && (profile.preparatory == null || (Array.isArray(profile.preparatory) && profile.preparatory.every(isRow)));
 }
 
 const zh = {
   heading: '立院工作紀錄', term: '第 11 屆', session: '會期', all: '全部會期',
-  scope: '僅顯示已核對的院會紀錄，未收錄不等於缺席或未表決。',
+  scope: '分子是名冊所列出席或表決參與，分母是任內已核對的可參與次數。未列名不等於缺席。',
+  leaveCount: '另有請假', noRatio: '無可比次數', uncertainRatio: '分母未核清', leaveReasonMissing: '未收錄請假原因',
   tenure: '本屆任期', present: '仍在任', end: '離職生效', source: '官方來源', video: '影音', reply: '正式答覆',
   loading: '正在載入立院工作紀錄…', failure: '暫時無法載入立院工作紀錄。', retry: '重試',
   empty: '目前沒有可列出的已核對紀錄。', more: '顯示更多', units: '筆',
@@ -89,7 +96,8 @@ const zh = {
 };
 const en: typeof zh = {
   heading: 'Legislative work', term: '11th Legislative Yuan', session: 'Session', all: 'All sessions',
-  scope: 'Verified plenary records only. An unlisted record does not mean the member was absent or did not vote.',
+  scope: 'Listed attendance or voting / verified opportunities in office. Unlisted does not mean absent.',
+  leaveCount: 'On leave', noRatio: 'No comparable opportunities', uncertainRatio: 'Denominator unverified', leaveReasonMissing: 'Leave reason not recorded here',
   tenure: 'Term of service', present: 'In office', end: 'Departure effective', source: 'Official source', video: 'Video', reply: 'Official reply',
   loading: 'Loading legislative work…', failure: 'Legislative work could not be loaded.', retry: 'Retry',
   empty: 'No verified records to show.', more: 'Show more', units: 'records',
@@ -126,8 +134,15 @@ function OfficialLink({ url, label }: { url?: string; label: string }) {
 }
 
 type LabeledRow = { session: string | null; row: RecordRow };
-type Group = { key: Category | 'preparatory'; rows: LabeledRow[] };
+type Group = { key: Category | 'preparatory'; rows: LabeledRow[]; metric?: { actual: number; eligible: number | null; leave: number } };
 
+function formatMetric(group: Group, labels: typeof zh) {
+  if (!group.metric) return group.rows.length.toLocaleString();
+  const { actual, eligible } = group.metric;
+  if (eligible === null || actual > eligible) return actual.toLocaleString() + '（' + labels.uncertainRatio + '）';
+  if (eligible === 0) return '—';
+  return actual.toLocaleString() + ' / ' + eligible.toLocaleString();
+}
 function RecordGroup({ group, labels, english }: { group: Group; labels: typeof zh; english: boolean }) {
   const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -139,7 +154,7 @@ function RecordGroup({ group, labels, english }: { group: Group; labels: typeof 
         focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
         <span>{labels[group.key]}</span>
         <span className="shrink-0 font-normal tabular-nums text-slate-300">
-          {group.rows.length.toLocaleString()} {labels.units} <span aria-hidden="true">▾</span>
+          {formatMetric(group, labels)} {!group.metric ? labels.units : null} <span aria-hidden="true">▾</span>
         </span>
       </summary>
       {open ? (
@@ -165,6 +180,7 @@ function RecordGroup({ group, labels, english }: { group: Group; labels: typeof 
                         {group.key === 'attendance' && (row.dates?.length ?? 0) > 1 ? <span>{labels.group}</span> : null}
                       </p>
                       <p className="break-words text-sm text-white">{row.title}</p>
+                      {group.key === 'attendance' && (row.status === 'leave' || row.status === 'excused') ? <p className="text-xs text-slate-300">{labels.leaveReasonMissing}</p> : null}
                       {tag ? <span className="inline-block rounded border border-line/70 px-1.5 py-0.5 text-xs text-slate-200">{tag}</span> : null}
                     </div>
                     <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs sm:justify-end">
@@ -197,6 +213,15 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
     key,
     rows: selectedSessions.flatMap((session) => (profile.sessions[session]?.[key] ?? []).map((row) => ({ session, row }))),
   }));
+  for (const group of groups) {
+    if (!ratioCategories.some((key) => key === group.key)) continue;
+    const key = group.key as RatioCategory;
+    const counts = selectedSessions.map((n) => profile.sessions[n]?.eligible?.[key]);
+    const eligible = counts.some((v) => v == null) ? null : counts.reduce<number>((sum, n) => sum + (n ?? 0), 0);
+    const leave = key === 'attendance' ? group.rows.filter(({ row }) => row.status === 'leave' || row.status === 'excused').length : 0;
+    const actual = key === 'attendance' ? group.rows.filter(({ row }) => row.status === 'present').length : group.rows.length;
+    group.metric = { actual, eligible, leave };
+  }
   if (profile.preparatory?.length && (selected === 'all' || sessions.length === 0)) {
     groups.push({ key: 'preparatory', rows: profile.preparatory.map((row) => ({ session: null, row })) });
   }
@@ -228,7 +253,11 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
             {stats.map((group) => (
               <div key={group.key} className="min-w-0">
                 <dt className="text-xs leading-normal text-slate-300">{labels[group.key]}</dt>
-                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-white">{group.rows.length.toLocaleString()}</dd>
+                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-white" data-legislative-metric={group.key}>
+                  {formatMetric(group, labels)}
+                </dd>
+                {group.metric?.leave ? <dd className="text-xs text-slate-300">{labels.leaveCount} {group.metric.leave} {labels.units}</dd> : null}
+                {group.metric?.eligible === 0 ? <dd className="text-xs text-slate-300">{labels.noRatio}</dd> : null}
               </div>
             ))}
           </dl>

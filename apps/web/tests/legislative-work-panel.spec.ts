@@ -10,9 +10,9 @@ const profile = {
   term: 11, personId, name: '測試人物',
   tenure: { start: '2024-02-01', end: null, source },
   sessions: {
-    '5': { ...empty, oral: [{ title: '較早會期的質詢', source, date: '2026-04-10' }] },
+    '5': { ...empty, eligible: { attendance: 0, votes: null, consentVotes: 0 }, oral: [{ title: '較早會期的質詢', source, date: '2026-04-10' }] },
     '6': {
-      ...empty, attendance: [{ title: '會次出席名冊', source, dates: ['2026-11-20', '2026-12-01'], status: 'present' }],
+      ...empty, eligible: { attendance: 8, votes: 34, consentVotes: 27 }, attendance: [{ title: '會次出席名冊', source, dates: ['2026-11-20', '2026-12-01'], status: 'present' }, { title: '另次會議名冊', source, date: '2026-10-27', status: 'leave' }],
       votes: Array.from({ length: 13 }, (_, i) => vote('一般表決 ' + (i + 1))),
       consentVotes: [{ title: '個別同意權投票', source, choice: 'reject', meeting: 1 }],
       written: [{ title: '已登記的書面質詢', source, status: 'registered_only' }],
@@ -42,15 +42,19 @@ test('work records use one shard and keep source-linked categories collapsed on 
   const panel = page.locator('[data-legislative-profile]');
   await expect(panel.getByRole('combobox', { name: '會期' })).toHaveValue('6');
   await expect(panel.locator('details[open]')).toHaveCount(0);
+  await expect(panel.locator('[data-legislative-metric=attendance]')).toHaveText('1 / 8');
+  await expect(panel.locator('[data-legislative-metric=votes]')).toHaveText('13 / 34');
+  await expect(panel.locator('[data-legislative-metric=consentVotes]')).toHaveText('1 / 27');
   await expect(panel.getByText('會次出席名冊')).toHaveCount(0);
-  await expect(panel.getByText('未收錄不等於缺席', { exact: false })).toBeVisible();
+  await expect(panel.getByText('未列名不等於缺席', { exact: false })).toBeVisible();
   expect(requested).toEqual(['/legislative-profiles/v1/index.json', '/legislative-profiles/v1/' + personId + '.json']);
 
   const attendance = panel.locator('[data-legislative-category=attendance]');
   await attendance.locator('summary').focus();
   await page.keyboard.press('Enter');
   await expect(attendance.getByText('會次共用名冊，非逐日簽到')).toBeVisible();
-  await expect(attendance.getByRole('link', { name: '官方來源' })).toHaveAttribute('href', source);
+  await expect(attendance.getByText('未收錄請假原因')).toBeVisible();
+  await expect(attendance.getByRole('link', { name: '官方來源' }).first()).toHaveAttribute('href', source);
   const votes = panel.locator('[data-legislative-category=votes]');
   await votes.locator('summary').click();
   await expect(votes.locator('li')).toHaveCount(12);
@@ -63,6 +67,7 @@ test('work records use one shard and keep source-linked categories collapsed on 
   await expect(written.getByText('已登記；原文或答覆未確認')).toBeVisible();
   await expect(written.getByRole('link', { name: '正式答覆' })).toHaveCount(0);
   await panel.getByRole('combobox', { name: '會期' }).selectOption('5');
+  await expect(panel.locator('[data-legislative-metric=votes]')).toContainText('分母未核清');
   await expect(panel.locator('details[open]')).toHaveCount(0);
   await panel.locator('[data-legislative-category=oral] summary').click();
   await expect(panel.getByText('較早會期的質詢')).toBeVisible();

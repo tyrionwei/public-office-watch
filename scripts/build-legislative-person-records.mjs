@@ -16,7 +16,8 @@ const date = (s) => {
   return [Number(m[1]) + (m[1].length === 3 ? 1911 : 0), m[2].padStart(2,'0'), m[3].padStart(2,'0')].join('-');
 };
 const canonical = (s) => s.normalize('NFKC').replace(/[\s·‧・.]/g,'').replaceAll('鳯','鳳').replaceAll('寳','寶');
-const roster = read(base('term11-person-plenary-evidence.review.json')).members;
+const evidence = read(base('term11-person-plenary-evidence.review.json'));
+const roster = evidence.members;
 const chair = read(base('term11-profile-identity-addendum.review.json'));
 const official = {
   roster:'https://www.ly.gov.tw/Pages/List.aspx?nodeid=109',
@@ -40,6 +41,20 @@ const qualifies = (p, d, time) => p.tenure.start <= d && (!p.tenure.end || d < p
 const reviewedAliases = new Map([['伍麗華','伍麗華Saidhai‧Tahovecahe'],['鄭天財','鄭天財 Sra Kacaw']]);
 const lookup = (name) => byName.get(canonical(reviewedAliases.get(name)??name));
 const stats = {}; const rejected = []; const observed = new Set();
+const windowBySession = new Map();
+function addEvent(n,category,key,dates,time,verified=true) {
+  const sk=String(n), normalized=dates.map(d=>date(d)).filter(Boolean);
+  assert(normalized.length>0,'Missing denominator date: '+key);
+  if(!windowBySession.has(sk))windowBySession.set(sk,{attendance:new Map(),votes:new Map(),consentVotes:new Map()});
+  const map=windowBySession.get(sk)[category];
+  const record={dates:normalized,time,verified};
+  if(map.has(key)) assert.deepEqual(map.get(key),record,'Conflicting denominator event '+key);
+  else map.set(key,record);
+}
+for(const r of evidence.attendanceMeetingSource){
+  const verified = Boolean(r.officialMinutes && /^[a-f0-9]{64}$/.test(r.sha256??'') && !r.problems?.length);
+  addEvent(r.session,'attendance',r.meeting,r.dates,undefined,verified);
+}
 const empty = () => ({attendance:[],votes:[],consentVotes:[],oral:[],written:[]});
 const stat = (n,key) => (stats[n] ??= {})[key]=(stats[n][key]??0)+1;
 const sourceValid = (s) => {
@@ -76,6 +91,7 @@ for(const f of fs.readdirSync(sourceProfiles).filter(f=>f!=='index.json'&&f.ends
       insert(p,n,'attendance',{title:boundary?'院會名冊（含在任及非在任日期；不能拆算逐日出席）':'院會出席名冊',meeting:x.meeting,dates,status:x.status,source:x.source},x.meeting);
     }
     for(const x of s.votes??[]){
+      addEvent(n,'votes',x.id,[x.date],x.time);
       const choice=['yes','no','abstain'][x.choice];
       if (!choice) {rejected.push({person:p.name,session:n,category:'votes',recordKey:x.id,cause:'unknown_choice'});continue;}
       insert(p,n,'votes',{title:x.title,date:date(x.date),time:x.time,meeting:x.meeting,choice,source:x.source,video:x.video},x.id);
@@ -89,11 +105,14 @@ for(const f of fs.readdirSync(sourceProfiles).filter(f=>f!=='index.json'&&f.ends
 const paperChoice={agree:'consent',disagree:'reject',invalid:'invalid',consent:'consent',reject:'reject'};
 for(const day of ['20250930','20251107','20260313','20260505','20260703']){
   const data=read(base('paper-ballot-'+day+'-verified.review.json'));
-  for(const x of [].concat(data)) for(const row of x.cast??[]) {
+  for(const x of [].concat(data)) {
+    addEvent(x.session,'consentVotes',x.id,[x.date]);
+    for(const row of x.cast??[]) {
     const byOfficialName=lookup(row.name??row.rawName);
     const p=row.powPersonId?byId.get(row.powPersonId):byOfficialName;
     if (!p||p!==byOfficialName||!paperChoice[row.choice]) {rejected.push({session:x.session,category:'consentVotes',name:row.name,recordKey:x.id,cause:'paper_ballot_identity_or_choice_unconfirmed'});continue;}
     insert(p,x.session,'consentVotes',{title:[x.office??x.instrumentGroup??'同意權',x.nominee].join('｜'),date:date(x.date),choice:paperChoice[row.choice],source:x.officialMinutes??x.sourceResult??row.source},x.id);
+  }
   }
 }
 const written = (n,x,name,d,source,reply,topic,key,meeting) => {
@@ -121,6 +140,15 @@ for(const x of read(base('term11-written-question-exceptions.review.json'))){
 }
 assert.deepEqual([1,2,3,4,5].map(n=>stats[n].written),[47,27,25,28,30]);
 const six=JSON.parse(gunzipSync(fs.readFileSync(session6Path)));
+const sixSittings = new Map(six.persons[0].attendance.map(a=>[a.sitting,a.dates]));
+assert.equal(sixSittings.size,8);
+for(const [n,days] of sixSittings){
+  const src=six.officialMinutes.find(x=>x.sitting===n);
+  assert(src?.source && /^[a-f0-9]{64}$/.test(src.sha256??''),'Unverified S6 original');
+  addEvent(6,'attendance',n,days);
+}
+for(const x of six.rollCalls)addEvent(6,'votes',[x.sitting,x.appendixNumber].join(':'),x.date?[x.date]:sixSittings.get(x.sitting),x.time);
+for(const x of six.consentPaperBallots)addEvent(6,'consentVotes',[x.sitting,x.appendixNumber].join(':'),[x.date],x.time);
 for(const x of six.persons) {
   const p=byId.get(x.powPersonId); assert(p&&canonical(p.name)===canonical(x.officialName));
   for(const a of x.attendance) insert(p,6,'attendance',{title:'院會出席名冊',status:a.status,meeting:a.sitting,dates:a.dates,source:a.source},a.sitting);
@@ -149,6 +177,44 @@ for (const p of byId.values()) for (const session of Object.values(p.sessions)) 
     items.sort((a,b)=>String(b.date??b.dates?.[0]??'').localeCompare(String(a.date??a.dates?.[0]??''))||(b.meeting??0)-(a.meeting??0));
   }
 }
+// Count a shared roster once. An undated multi-day vote is comparable
+// only if eligibility is the same across all its possible dates.
+const reviewByName = new Map(roster.map(m=>[m.name,m.sessions]));
+for(const profile of byId.values()){
+  for(const [n,events] of windowBySession){
+    const reviewed=reviewByName.get(profile.name)?.[n];
+    const applicable=[...events.attendance.values()].filter(v=>v.dates.some(d=>qualifies(profile,d)));
+    const eligibleSittings=applicable.length;
+    const counted={attendance:applicable.every(v=>v.verified)?eligibleSittings:null};
+    for(const cat of ['votes','consentVotes']){
+      let total=0;let ambiguous=false;
+      for(const {dates,time} of events[cat].values()){
+        const allowed=dates.filter(d=>qualifies(profile,d,time)).length;
+        if(allowed===dates.length)total++;
+        else if(allowed>0)ambiguous=true;
+        else if(profile.name==='許忠信'&&dates.includes('2026-04-22')&&!time)ambiguous=true;
+      }
+      counted[cat]=ambiguous?null:total;
+    }
+    if(reviewed){
+      assert.equal(eligibleSittings,reviewed.meetings.length,profile.name+' attendance session '+n);
+      if(counted.votes!==null)assert.equal(counted.votes,reviewed.agendaRollCallsInTerm,profile.name+' votes session '+n);
+    }
+    if(!eligibleSittings&&!counted.votes&&!counted.consentVotes&&!profile.sessions[n])continue;
+    const session=profile.sessions[n]??=empty();
+    for(const cat of ['attendance','votes','consentVotes']){
+      const participated=cat==='attendance'?session[cat].filter(row=>row.status==='present').length:session[cat].length;
+      assert(counted[cat]===null||participated<=counted[cat], profile.name+' '+cat+' '+n);
+    }
+    session.eligible=counted;
+  }
+}
+const huang=lookup('黃仁');
+assert.deepEqual(huang.sessions[6].eligible,{attendance:8,votes:34,consentVotes:27});
+assert.equal(huang.sessions[6].votes.length,26);
+assert(!you.sessions[1]);
+assert.notEqual(lookup('許忠信').sessions[5].eligible.attendance,23);
+assert.notEqual(lookup('李貞秀').sessions[5].eligible.attendance,23);
 fs.mkdirSync(out,{recursive:true});
 const sizes=[];
 for(const [id,p] of byId) {

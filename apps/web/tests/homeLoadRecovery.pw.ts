@@ -12,16 +12,22 @@ declare global {
 }
 
 let fixture: Awaited<ReturnType<typeof startHomeLoadFixture>>;
+let scopeFixture: Awaited<ReturnType<typeof startHomeLoadFixture>>;
+let fixtureOrigin = '';
 let pageErrors: string[] = [];
 let externalRequests: string[] = [];
-test.beforeAll(async () => { fixture = await startHomeLoadFixture(); });
-test.afterAll(async () => { await fixture?.close(); });
+test.beforeAll(async () => {
+  fixture = await startHomeLoadFixture();
+  scopeFixture = await startHomeLoadFixture({ electionScope: true });
+});
+test.afterAll(async () => { await Promise.all([fixture?.close(), scopeFixture?.close()]); });
 test.beforeEach(async ({ page }) => {
+  fixtureOrigin = fixture.origin;
   pageErrors = [];
   externalRequests = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.route('**/*', route => {
-    if (new URL(route.request().url()).origin === fixture.origin) return route.continue();
+    if (new URL(route.request().url()).origin === fixtureOrigin) return route.continue();
     externalRequests.push(route.request().url());
     return route.abort();
   });
@@ -67,4 +73,36 @@ test('a late home response for an old region cannot replace the newly selected r
   await expect(page.locator('[data-races]')).toContainText('Race beta');
   await expect(page.locator('[data-races]')).not.toContainText('Race alpha');
   expect(await page.evaluate(() => window.__homeRecovery.calls)).toEqual(['taipei', 'new-taipei-city']);
+});
+
+async function openElectionScope(page: Page, path: string) {
+  fixtureOrigin = scopeFixture.origin;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.clock.setFixedTime(new Date('2027-01-03T04:00:00Z'));
+  await page.goto(scopeFixture.origin + path);
+}
+
+test('county homepage promotes the exact local referendum, not invented local offices', async ({ page }) => {
+  await openElectionScope(page, '/?region=taipei-city');
+  await expect(page.getByRole('heading', { name: '臺北市地方公民投票第1案', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '查看公投：臺北市地方公民投票第1案', exact: true }))
+    .toHaveAttribute('href', '/elections/races/taipei-referendum-1');
+  await expect(page.locator('[data-home-election-category]')).toHaveCount(0);
+  await expect(page.locator('[data-home-election-timing]')).toContainText('2027-03-20');
+});
+
+test('earlier nationwide referendum takes priority over a later presidential election', async ({ page }) => {
+  await openElectionScope(page, '/?region=national');
+  await expect(page.getByRole('heading', { name: '全國性公民投票第23案', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '查看公投：全國性公民投票第23案', exact: true }))
+    .toHaveAttribute('href', '/elections/races/national-referendum-23');
+  await expect(page.locator('[data-general-election-preview]')).toHaveCount(0);
+});
+
+test('published presidential date suppresses the unknown-date card before races exist', async ({ page }) => {
+  await openElectionScope(page, '/elections?presidential=announced');
+  await expect(page.locator('main a[href*="2028-01-15-national"]')).toContainText('2028-01-15');
+  await expect(page.locator('[data-general-election-preview]')).toHaveCount(0);
+  await openElectionScope(page, '/elections?presidential=cancelled');
+  await expect(page.locator('[data-general-election-preview]')).toContainText('投票日待中選會公告');
 });

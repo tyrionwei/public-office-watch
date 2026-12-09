@@ -12,6 +12,7 @@ type RecordRow = {
   meeting?: number;
   status?: string;
   choice?: string;
+  decisionAxis?: 'maintain_resolution';
   video?: string;
   reply?: string;
 };
@@ -20,7 +21,7 @@ const categories = ['attendance', 'votes', 'consentVotes', 'oral', 'written'] as
 type Category = typeof categories[number];
 const ratioCategories = ['attendance', 'votes', 'consentVotes'] as const;
 type RatioCategory = typeof ratioCategories[number];
-type Session = Record<Category, RecordRow[]> & { eligible?: Record<RatioCategory, number | null>; consentCoverage?: { status: 'reviewed' | 'incomplete'; unit: 'nominee'; throughMeeting?: number; source?: string } };
+type Session = Record<Category, RecordRow[]> & { voteCoverage?: { status: 'reviewed' | 'incomplete' }; eligible?: Record<RatioCategory, number | null>; consentCoverage?: { status: 'reviewed' | 'incomplete'; unit: 'nominee'; throughMeeting?: number; source?: string } };
 type LegislativeProfile = {
   term: 11;
   personId: string;
@@ -38,6 +39,7 @@ function isRow(value: unknown): value is RecordRow {
   const optionalText = [row.date, row.time, row.status, row.choice, row.video, row.reply];
   return typeof row.title === 'string' && typeof row.source === 'string'
     && optionalText.every((item) => item == null || typeof item === 'string')
+    && (row.decisionAxis == null || row.decisionAxis === 'maintain_resolution')
     && (row.dates == null || (Array.isArray(row.dates) && row.dates.every((date) => typeof date === 'string')))
     && (row.meeting == null || (typeof row.meeting === 'number' && Number.isInteger(row.meeting)));
 }
@@ -74,6 +76,8 @@ const zh = {
   currentScope: '第 6 會期目前只收錄第 1–8 次院會。',
   metricUnits: '出席按會次、記名表決按案次、同意權按提名人次；質詢只計已收錄院會。',
   consentIncomplete: '同意權資料未齊，暫不顯示比率。',
+  recordedCount: '已收錄', notComplete: '未完整盤點',
+  partialScope: '一般記名表決與書面質詢只顯示已收錄紀錄；未收錄不代表未投票或未質詢。',
 };
 const en: typeof zh = {
   heading: 'Legislative work', term: '11th Legislative Yuan', session: 'Session', all: 'All sessions',
@@ -89,12 +93,15 @@ const en: typeof zh = {
   currentScope: 'Session 6 currently covers plenary sittings 1–8 only.',
   metricUnits: 'Attendance counts sittings, roll calls count motions, confirmation votes count nominees, and questions cover recorded plenary sittings only.',
   consentIncomplete: 'Confirmation vote coverage is incomplete. No rate is shown.',
+  recordedCount: 'Recorded', notComplete: 'Not fully checked',
+  partialScope: 'Ordinary roll calls and written questions show records collected so far. An unlisted record is not evidence that no vote or question took place.',
 };
 
 const knownValues: Record<string, [string, string]> = {
   present: ['出席', 'Present'], leave: ['請假', 'On leave'], excused: ['請假', 'On leave'],
   unknown: ['未能判定', 'Not determined'], yes: ['贊成', 'Yes'], no: ['反對', 'No'],
   abstain: ['棄權', 'Abstained'], consent: ['同意', 'Consent'], reject: ['不同意', 'Reject'],
+  original_only: ['已核對原文；未核對正式答覆', 'Official text verified; reply unverified'],
   invalid: ['無效票', 'Invalid ballot'], paired: ['已核對原文與正式答覆', 'Question and official reply matched'], registered_only: ['已登記；原文或答覆未確認', 'Registered; text or reply unverified'],
 };
 function displayValue(value: string | undefined, english: boolean) {
@@ -121,7 +128,9 @@ type LabeledRow = { session: string | null; row: RecordRow };
 type Group = { key: Category | 'preparatory'; rows: LabeledRow[]; metric?: { actual: number; eligible: number | null; leave: number } };
 
 function formatMetric(group: Group, labels: typeof zh) {
-  if (!group.metric) return group.rows.length.toLocaleString();
+  const partial = group.key === 'written' || (group.key === 'votes' && group.metric?.eligible == null);
+  if (partial) return group.rows.length ? labels.recordedCount + ' ' + group.rows.length.toLocaleString() + ' ' + labels.units : labels.notComplete;
+  if (!group.metric) return group.rows.length.toLocaleString() + ' ' + labels.units;
   const { actual, eligible } = group.metric;
   if (eligible === null || actual > eligible) return actual.toLocaleString() + '（' + labels.uncertainRatio + '）';
   if (eligible === 0) return '—';
@@ -138,7 +147,7 @@ function RecordGroup({ group, labels, english }: { group: Group; labels: typeof 
         focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
         <span>{labels[group.key]}</span>
         <span className="shrink-0 font-normal tabular-nums text-slate-300">
-          {formatMetric(group, labels)} {!group.metric ? labels.units : null} <span aria-hidden="true">▾</span>
+          {formatMetric(group, labels)} <span aria-hidden="true">▾</span>
         </span>
       </summary>
       {open ? (
@@ -150,7 +159,11 @@ function RecordGroup({ group, labels, english }: { group: Group; labels: typeof 
                 const dateText = row.date
                   ? [row.date, row.time].filter(Boolean).join(' ')
                   : row.dates?.length ? row.dates.join(' / ') : labels.noDate;
-                const tag = displayValue(row.choice ?? row.status, english);
+                const tag = row.decisionAxis === 'maintain_resolution' && (row.choice === 'yes' || row.choice === 'no')
+                  ? row.choice === 'yes'
+                    ? english ? 'Uphold the original decision (oppose reconsideration)' : '維持原決議（反對覆議）'
+                    : english ? 'Overturn the original decision (support reconsideration)' : '不維持原決議（贊成覆議）'
+                  : displayValue(row.choice ?? row.status, english);
                 const meetingText = row.meeting
                   ? english ? 'Sitting ' + row.meeting : '第 ' + row.meeting + ' 次'
                   : null;
@@ -202,6 +215,8 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
     const key = group.key as RatioCategory;
     const counts = selectedSessions.map((n) => {
       const session = profile.sessions[n];
+      // Legacy shards never established an independent complete case inventory.
+      if (key === 'votes' && session?.voteCoverage?.status !== 'reviewed') return null;
       if (key === 'consentVotes' && (session?.consentCoverage?.status === 'incomplete' || (!session?.consentCoverage && (n === '2' || n === '3')))) return null;
       return session?.eligible?.[key];
     });
@@ -254,6 +269,7 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
             ))}
           </dl>
         ) : null}
+        {sessions.length ? <p className="text-xs text-slate-300">{labels.partialScope}</p> : null}
         {stats.some(group => group.key === 'consentVotes' && group.metric?.eligible === null) ? <p className="text-xs text-slate-300">{labels.consentIncomplete}</p> : null}
         <div className="grid gap-2">
           {groups.filter((group) => sessions.length || group.key === 'preparatory')

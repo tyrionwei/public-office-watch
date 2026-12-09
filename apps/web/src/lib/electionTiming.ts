@@ -9,14 +9,14 @@ export function taipeiElectionDate(now = new Date()) {
 const votingStatuses = new Set(['active', 'upcoming', 'announced', 'registration_open', 'candidates_announced', 'voting']);
 export const isVotingStatus = (status: string) => votingStatuses.has(status);
 
-function isCalendarDate(date: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+export function hasCalendarVotingDate(date: string | null | undefined): date is string {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const parsed = new Date(date + 'T00:00:00Z');
   return Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === date;
 }
 
 export function isOpenVotingDate(date: string | null | undefined, now = new Date(), closesAt?: string) {
-  if (!date || !isCalendarDate(date)) return false;
+  if (!hasCalendarVotingDate(date)) return false;
   // The published 2026 local election and referendum shared polling hours.
   // Other dates without verified hours expire at the end of their Taipei date.
   const closing = closesAt ?? (date === '2026-11-28' ? '16:00' : null);
@@ -34,5 +34,5 @@ export function isDatedVoting(status: string, date: string | null, now = new Dat
 }
 
 export function isPollingClosedPendingResults(status: string, date: string | null, now = new Date()) {
-  return isVotingStatus(status) && !!date && isCalendarDate(date) && !isOpenVotingDate(date, now);
+  return isVotingStatus(status) && hasCalendarVotingDate(date) && !isOpenVotingDate(date, now);
 }

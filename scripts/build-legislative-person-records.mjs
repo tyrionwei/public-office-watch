@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {personConsentDossiers,verifyConsentInventory} from './legislative-person-consent.mjs';
 import { gunzipSync } from 'node:zlib';
+import {applyVerifiedLegislativeSupplements} from './legislative-person-coverage.mjs';
 
 // Usage: node scripts/build-legislative-person-records.mjs <reviewed local-data dir> <session 6 gzip> <output directory> <audit file>
 const [reviewDir, session6Path, out, auditPath] = process.argv.slice(2);
@@ -194,6 +195,7 @@ for(const v of six.writtenQuestionIndex){
   insert(byId.get(v.powPersonId),6,'written',{title:v.kind+'｜質詢登記',source:v.minutes,meeting:v.sitting,status:'registered_only'},[v.sitting,v.powPersonId,v.kind].join(':'));
 }
 assert.deepEqual(stats[6],{attendance:904,votes:3050,consentVotes:2970,oral:94,written:8});
+const targetedSupplementCoverage=applyVerifiedLegislativeSupplements({lookup,insert,stats});
 const boundary=lookup('李貞秀').sessions[5].attendance.find(v=>v.meeting===6);
 assert(boundary?.title.includes('不能拆算')&&boundary.dates.includes('2026-04-14'));
 assert(!lookup('許忠信').sessions[5].attendance.some(v=>v.meeting<8));
@@ -228,6 +230,9 @@ for(const profile of byId.values()){
       if(counted.votes!==null)assert.equal(counted.votes,reviewed.agendaRollCallsInTerm,profile.name+' votes session '+n);
     }
     if(!eligibleSittings&&!counted.votes&&!counted.consentVotes&&!profile.sessions[n])continue;
+    // Legacy personal rows are not an independent complete case inventory.
+    // Keep the source-linked rows but withhold ratios until both coverage and eligibility are reviewed.
+    counted.votes=null;
     const session=profile.sessions[n]??=empty();
     for(const cat of ['attendance','votes','consentVotes']){
       const participated=cat==='attendance'?session[cat].filter(row=>row.status==='present').length:session[cat].length;
@@ -236,10 +241,11 @@ for(const profile of byId.values()){
     session.consentCoverage=consentCoverage[n]??{status:'incomplete',unit:'nominee'};
     if(session.consentCoverage.status!=='reviewed')counted.consentVotes=null;
     session.eligible=counted;
+    session.voteCoverage={status:'incomplete'};
   }
 }
 const huang=lookup('黃仁');
-assert.deepEqual(huang.sessions[6].eligible,{attendance:8,votes:34,consentVotes:27});
+assert.deepEqual(huang.sessions[6].eligible,{attendance:8,votes:null,consentVotes:27});
 assert.equal(huang.sessions[6].votes.length,26);
 assert(!you.sessions[1]);
 assert.notEqual(lookup('許忠信').sessions[5].eligible.attendance,23);
@@ -252,5 +258,5 @@ for(const [id,p] of byId) {
   sizes.push(Buffer.byteLength(json));
 }
 fs.writeFileSync(path.join(out,'index.json'),JSON.stringify([...byId.keys()].sort()));
-fs.writeFileSync(auditPath,JSON.stringify({people:byId.size,countsBySession:stats,consentCoverage,consentDossiers:consentDossiers.map(x=>({session:x.session,date:x.date,nominee:x.nominee,source:x.officialMinutes??x.sourceResult,sha256:x.sha256,individualVotes:x.cast?.length})),rejected,s6Sources:six.officialMinutes,largestShardBytes:Math.max(...sizes),scope:'個別立委的可追溯會次紀錄；不計曝光率或出席率，不把跨日名單拆成逐日，更不把未列名視為缺席。第6會期僅第1–8次。'},null,2));
+fs.writeFileSync(auditPath,JSON.stringify({people:byId.size,countsBySession:stats,targetedSupplementCoverage,consentCoverage,consentDossiers:consentDossiers.map(x=>({session:x.session,date:x.date,nominee:x.nominee,source:x.officialMinutes??x.sourceResult,sha256:x.sha256,individualVotes:x.cast?.length})),rejected,s6Sources:six.officialMinutes,largestShardBytes:Math.max(...sizes),scope:'個別立委的可追溯會次紀錄；不計曝光率或出席率，不把跨日名單拆成逐日，更不把未列名視為缺席。第6會期僅第1–8次。'},null,2));
 console.log(JSON.stringify({people:byId.size,countsBySession:stats,rejected:rejected.length,largestShardBytes:Math.max(...sizes)}));

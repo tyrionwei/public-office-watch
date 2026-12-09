@@ -299,6 +299,30 @@ test('published provider loads races for a region omitted from the bounded home 
   assert.equal(restored[0]?.id, 'race-region-1');
 });
 
+test('cached local referendum never leaks into another county or national results', async () => {
+  const baseBridge = createBridge();
+  const oldHome = await baseBridge.loadHomePageData();
+  const national = {
+    ...oldHome.upcomingRaces[0], id: 'nationwide-question', raceType: 'referendum',
+    region: '全國', regionId: 'taiwan',
+  };
+  const local = {
+    ...national, id: 'taipei-question', title: '臺北市地方公投第1案', region: '臺北市', regionId: 'taipei',
+  };
+  const assembly = createPublishedPublicDataProvider(createBridge({
+    loadHomePageData: async () => ({ ...oldHome, upcomingRaces: [national] }),
+    loadRegionPageData: async (id) => ({
+      region: null, summary: null, card: null, childRegions: [], relatedRaces: id === 'taipei' ? [local] : [],
+    }),
+  }));
+  const ids = (items: Array<{ id: string }>) => items.map(race => race.id);
+  await assembly.refresh();
+  assert.deepEqual(ids(await assembly.provider.loadRelatedRacesByRegionId('taipei')), [national.id, local.id]);
+  assert.deepEqual(ids(await assembly.provider.loadRelatedRacesByRegionId('tainan')), [national.id]);
+  assert.deepEqual(ids(assembly.provider.getRelatedRacesByRegionId('national')), [national.id]);
+  assert.deepEqual(ids(await assembly.provider.loadRelatedRacesByRegionId('taipei')), [national.id, local.id]);
+});
+
 test('published provider hydrates a region opened directly before the home snapshot loads', async () => {
   const bridge = createBridge({
     async loadRegionPageData() {

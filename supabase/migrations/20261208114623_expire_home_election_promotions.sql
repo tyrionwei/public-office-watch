@@ -1,7 +1,7 @@
 BEGIN;
 
 -- Filter past dates and special-election scope before bounded homepage selection.
--- Existing event keys, historical records, RPC permissions and materialized views are unchanged.
+-- Scope referendums by the official question; keep historical records and RPC permissions unchanged.
 CREATE OR REPLACE FUNCTION published.home_page_for(p_region_slug text DEFAULT NULL::text)
  RETURNS TABLE(payload jsonb)
  LANGUAGE sql
@@ -47,7 +47,23 @@ region_summary_rows AS MATERIALIZED (
 national_regions AS MATERIALIZED (
  SELECT id FROM public.regions
  WHERE is_public = TRUE AND name IN ('全國','臺灣','台灣')
-), national_race_candidates AS MATERIALIZED (
+),
+live_referendums AS MATERIALIZED (
+    SELECT race.id AS race_id, race.election_id, race.region_id, question.referendum_type
+    FROM public.referendum_questions question
+    JOIN public.races race ON race.id = question.race_id
+    JOIN public.elections election ON election.id = race.election_id
+    WHERE question.is_public = TRUE AND question.result_status = 'pending'
+      AND race.race_type = 'referendum' AND race.is_public = TRUE
+      AND race.status IN ('active','announced','upcoming','registration_open','candidates_announced','voting')
+      AND race.voting_date >= (SELECT earliest_voting_date FROM params)
+      AND election.election_type = 'referendum' AND election.is_public = TRUE
+      AND election.status NOT IN ('draft','cancelled','completed')
+      AND (race.region_id IS NULL OR EXISTS (
+        SELECT 1 FROM public.regions region WHERE region.id = race.region_id AND region.is_public = TRUE
+      ))
+),
+national_race_candidates AS MATERIALIZED (
  SELECT race.id AS race_id, race.election_id
  FROM public.races race
  WHERE NOT EXISTS (SELECT 1 FROM selected_region)
@@ -64,6 +80,12 @@ national_regions AS MATERIALIZED (
  WHERE NOT EXISTS (SELECT 1 FROM selected_region)
    AND race.is_public = TRUE
    AND race.status IN ('announced','upcoming','registration_open','candidates_announced','voting')
+   AND race.race_type <> 'referendum'
+ UNION
+ SELECT live.race_id, live.election_id
+ FROM live_referendums live
+ WHERE NOT EXISTS (SELECT 1 FROM selected_region)
+   AND live.referendum_type IN ('national','constitutional')
 ),
 national_race_ids AS MATERIALIZED (
     SELECT candidate.race_id
@@ -86,8 +108,8 @@ race_rows AS MATERIALIZED (
             election.id AS election_id,
             election.name AS election_name,
             region.id AS region_id,
-            region.name AS region_name,
-            region.slug AS region_slug,
+            CASE WHEN race.race_type = 'referendum' THEN '全國' ELSE region.name END AS region_name,
+            CASE WHEN race.race_type = 'referendum' THEN 'taiwan' ELSE region.slug END AS region_slug,
             race.race_type,
             race.title,
             race.voting_date,
@@ -134,6 +156,7 @@ race_rows AS MATERIALIZED (
         WHERE region.is_public = TRUE
           AND race.is_public = TRUE
           AND race.status IN (
+              'active',
               'announced',
               'upcoming',
               'registration_open',
@@ -150,6 +173,10 @@ race_rows AS MATERIALIZED (
               'councilor_district',
               'referendum'
           )
+          AND (race.race_type <> 'referendum' OR EXISTS (
+              SELECT 1 FROM live_referendums live
+              WHERE live.race_id = race.id AND live.referendum_type = 'local'
+          ))
     ) AS scoped
     WHERE scoped.voting_date >= (SELECT earliest_voting_date FROM params)
     ORDER BY scoped.voting_date, scoped.title, scoped.race_id
@@ -338,11 +365,11 @@ SELECT pg_catalog.jsonb_build_object(
                 OR (home.election_type = 'local' AND home.voting_date = DATE '2026-11-28')
                 OR (home.election_type = 'referendum' AND EXISTS (
                     SELECT 1
-                    FROM public.races race
-                    JOIN national_regions region ON region.id = race.region_id
-                    JOIN public.race_canonical_map rm ON rm.race_id = race.id AND rm.canonical_race_id = race.id
-                    WHERE race.election_id = home.election_id AND race.race_type = 'referendum'
-                      AND race.is_public = TRUE AND race.voting_date = home.voting_date
+                    FROM live_referendums live
+                    JOIN public.race_canonical_map rm ON rm.race_id = live.race_id AND rm.canonical_race_id = live.race_id
+                    JOIN public.races race ON race.id = live.race_id
+                    WHERE live.election_id = home.election_id
+                      AND live.referendum_type IN ('national','constitutional') AND race.voting_date = home.voting_date
                 ))
               )
             ORDER BY home.voting_date, home.election_id
@@ -419,6 +446,145 @@ SELECT pg_catalog.jsonb_build_object(
             ORDER BY seat.seat_count DESC, seat.party_name
         )
         FROM seat_rows seat
+    ), '[]'::JSONB)
+) AS payload;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION published.region_page_for(p_region_slug text)
+ RETURNS TABLE(payload jsonb)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+WITH params AS (
+    SELECT CASE WHEN clock.taipei_now::date = DATE '2026-11-28'
+                  AND clock.taipei_now::time >= TIME '16:00'
+                THEN DATE '2026-11-29'
+                ELSE clock.taipei_now::date
+           END AS earliest_voting_date
+    FROM (SELECT pg_catalog.now() AT TIME ZONE 'Asia/Taipei' AS taipei_now) clock
+), release AS MATERIALIZED (
+    SELECT state.release_id, state.published_at
+    FROM published.release_state state
+    WHERE state.state_key = 'current'
+    LIMIT 1
+),
+selected_region AS MATERIALIZED (
+    SELECT
+        region.region_id,
+        region.name,
+        region.slug,
+        region.region_type,
+        region.parent_region_id,
+        region.official_code,
+        region.map_code,
+        region.display_order
+    FROM published.regions region
+    WHERE region.slug = pg_catalog.btrim(p_region_slug)
+    ORDER BY region.region_id
+    LIMIT 1
+),
+summary_rows AS MATERIALIZED (
+    SELECT
+        summary.region_id,
+        summary.region_name,
+        summary.region_slug,
+        summary.region_type,
+        summary.next_election_id,
+        summary.next_election_name,
+        summary.next_voting_date,
+        summary.upcoming_race_count
+    FROM published.home_region_summary summary
+    JOIN selected_region region ON region.region_id = summary.region_id
+    ORDER BY summary.region_id
+    LIMIT 1
+),
+child_region_rows AS MATERIALIZED (
+    SELECT
+        child.region_id,
+        child.name,
+        child.slug,
+        child.region_type,
+        child.parent_region_id,
+        child.official_code,
+        child.map_code,
+        child.display_order
+    FROM published.regions child
+    JOIN selected_region region ON child.parent_region_id = region.region_id
+    ORDER BY child.display_order, child.name, child.region_id
+    LIMIT 65
+),
+race_rows AS MATERIALIZED (
+    SELECT
+        race.id AS race_id,
+        election.id AS election_id,
+        election.name AS election_name,
+        region.id AS region_id,
+        region.name AS region_name,
+        region.slug AS region_slug,
+        race.race_type,
+        race.title,
+        race.voting_date,
+        race.status
+    FROM public.regions region
+    JOIN public.races race ON race.region_id = region.id
+    JOIN public.race_canonical_map rm ON rm.race_id = race.id
+      AND rm.canonical_race_id = race.id
+    JOIN public.election_canonical_map em ON em.election_id = race.election_id
+      AND em.canonical_election_id = race.election_id
+    JOIN public.elections election ON election.id = race.election_id
+      AND election.is_public = TRUE
+    WHERE region.slug = (SELECT slug FROM selected_region)
+      AND region.is_public = TRUE
+      AND race.is_public = TRUE
+      AND race.voting_date >= (SELECT earliest_voting_date FROM params)
+      AND (race.race_type <> 'referendum' OR (
+        election.election_type = 'referendum'
+        AND election.status NOT IN ('draft','cancelled','completed')
+        AND EXISTS (
+            SELECT 1 FROM public.referendum_questions question
+            WHERE question.race_id = race.id
+              AND question.is_public = TRUE AND question.referendum_type = 'local'
+              AND question.result_status = 'pending'
+        )
+      ))
+      AND race.status IN (
+        'active',
+        'announced',
+        'upcoming',
+        'registration_open',
+        'candidates_announced',
+        'voting'
+    )
+    ORDER BY
+        CASE race.race_type
+            WHEN 'municipality_mayor' THEN 10
+            WHEN 'county_mayor' THEN 10
+            WHEN 'local_chief' THEN 10
+            WHEN 'city_councilor' THEN 20
+            WHEN 'county_councilor' THEN 20
+            WHEN 'councilor_district' THEN 20
+            ELSE 30
+        END,
+        race.voting_date,
+        race.title,
+        race.id
+    LIMIT 25
+)
+SELECT pg_catalog.jsonb_build_object(
+    'api_version', 1,
+    'release_id', (SELECT release.release_id FROM release),
+    'published_at', (SELECT release.published_at FROM release),
+    'region_row', (SELECT pg_catalog.to_jsonb(region) FROM selected_region region),
+    'summary_row', (SELECT pg_catalog.to_jsonb(summary) FROM summary_rows summary),
+    'child_region_rows', COALESCE((
+        SELECT pg_catalog.jsonb_agg(pg_catalog.to_jsonb(child) ORDER BY child.display_order, child.name, child.region_id)
+        FROM child_region_rows child
+    ), '[]'::JSONB),
+    'race_rows', COALESCE((
+        SELECT pg_catalog.jsonb_agg(pg_catalog.to_jsonb(race) ORDER BY race.voting_date, race.title, race.race_id)
+        FROM race_rows race
     ), '[]'::JSONB)
 ) AS payload;
 $function$

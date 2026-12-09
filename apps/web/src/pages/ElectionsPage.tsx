@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { generalElectionPreviewYear, NextGeneralElectionPreview } from '../components/NextGeneralElectionPreview';
-import { isDatedVoting, isPollingClosedPendingResults } from '../lib/electionTiming';
+import { hasCalendarVotingDate, isDatedVoting, isPollingClosedPendingResults } from '../lib/electionTiming';
 import { AppShell } from '../components/AppShell';
 import { HudStatCard } from '../components/HudStatCard';
 import { PixelFrame } from '../components/PixelFrame';
@@ -68,9 +68,12 @@ export function ElectionsPage() {
   const now = new Date();
   const isUpcoming = (event: (typeof events)[number]) => isDatedVoting(event.status, event.votingDate, now);
   const upcomingEvents = events.filter(isUpcoming);
-  const generalDatePublished = events.some(event => event.year === generalElectionPreviewYear
-    && event.family === 'national' && event.categoryKeys.includes('presidential')
-    && Boolean(event.votingDate) && !['draft', 'cancelled', 'unknown'].includes(event.status));
+  const generalDatePublished = indexData.elections.some(election => (
+    ['presidential', 'president'].includes(election.election_type)
+    && ['announced', 'upcoming', 'active', 'completed'].includes(election.status)
+    && hasCalendarVotingDate(election.voting_date)
+    && election.voting_date.startsWith(`${generalElectionPreviewYear}-`)
+  ));
   const totalRaces = events.reduce((total, event) => total + event.raceCount, 0);
   const listSeparator = language === 'en' ? ', ' : '、';
   const summarizeSources = (event: (typeof events)[number]) => {
@@ -103,7 +106,7 @@ export function ElectionsPage() {
           </div>
         </PixelFrame>
 
-        {!generalDatePublished ? <NextGeneralElectionPreview /> : null}
+        {!loading && !loadError && !generalDatePublished ? <NextGeneralElectionPreview /> : null}
         {loadError ? (
           <PixelFrame title={t('elections.loadErrorTitle')}>
             <p role="alert" className="text-sm text-slate-300">{t('app.loadError')}</p>

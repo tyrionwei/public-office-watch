@@ -386,9 +386,15 @@ export function HomeElectionSpotlight({
       ? getRegionHighlightImageSources(highlightBackground.image)
       : null;
   const generalRace = national ? races.find(race => race.raceType === 'president' && race.date.startsWith(`${generalElectionPreviewYear}-`)) : undefined;
-  const showGeneralPreview = national && !generalRace && !isOpenVotingDate('2026-11-28')
+  const nextNationalRace = national
+    ? races.reduce<UpcomingRace | null>((next, race) => !next || race.date < next.date ? race : next, null)
+    : null;
+  const spotlightRace = nextNationalRace
+    ? [generalRace, activeRace, nextNationalRace].find((race) => race?.date === nextNationalRace.date) ?? nextNationalRace
+    : activeRace;
+  const spotlightIsReferendum = spotlightRace?.raceType === 'referendum';
+  const showGeneralPreview = national && !spotlightRace && !isOpenVotingDate('2026-11-28')
     && Number(taipeiElectionDate().slice(0, 4)) <= generalElectionPreviewYear;
-  const spotlightRace = generalRace ?? activeRace;
   const daysUntil = spotlightRace ? daysUntilElection(spotlightRace.date) : null;
   const useCandidateGrid = candidates.length <= 2;
 
@@ -473,7 +479,7 @@ export function HomeElectionSpotlight({
           <div className="relative flex min-h-[312px] flex-col p-4 [text-shadow:0_1px_2px_rgba(0,0,0,0.98),0_0_6px_rgba(0,0,0,0.82)] sm:p-5">
             {showGeneralPreview ? <NextGeneralElectionPreview variant="spotlight" /> : spotlightRace ? (
               <>
-                <h2 className="max-w-[620px] font-display text-2xl leading-tight text-white sm:text-3xl">{national ? normalizeTaiwanText(spotlightRace.title) : getLocalElectionTitle(regionLabel, language)}</h2>
+                <h2 className="max-w-[620px] font-display text-2xl leading-tight text-white sm:text-3xl">{national || spotlightIsReferendum ? normalizeTaiwanText(spotlightRace.title) : getLocalElectionTitle(regionLabel, language)}</h2>
 
                 <dl className="mt-5 grid max-w-[440px] grid-cols-2 gap-4 text-sm" data-home-election-timing>
                   <div className="py-1">
@@ -489,7 +495,7 @@ export function HomeElectionSpotlight({
                 </dl>
 
                 <div className="mt-auto flex flex-wrap items-end gap-3 pt-5">
-                  {!national ? (
+                  {!national && !spotlightIsReferendum ? (
                     <div className="flex flex-wrap gap-2">
                       {homeElectionCategoryKeys.map((categoryKey) => (
                         <Link
@@ -503,6 +509,11 @@ export function HomeElectionSpotlight({
                       ))}
                     </div>
                   ) : null}
+                  {!national || spotlightIsReferendum ? referendumRaces.map((race) => (
+                    <Link key={race.id} to={racePath(race.id)} className="inline-flex min-h-11 items-center text-sm text-cyan-200 underline">
+                      {language === 'en' ? 'View referendum: ' : '查看公投：'}{normalizeTaiwanText(race.title)}
+                    </Link>
+                  )) : null}
                   {!national && regionNode?.id ? (
                     <Link
                       to={regionPath(regionNode.id)}

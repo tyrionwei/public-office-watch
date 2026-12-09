@@ -43,7 +43,12 @@ test('release snapshot includes 940 winners across 242 reviewed races, with only
   assert.equal(find('2026-10015-mayor')?.declaration, undefined);
   assert.ok(find('2026-10015-mayor')?.recount);
   assert.ok(find('2026-10015-councilor-1')?.declaration);
-  assert.equal(find('2026-10009-mayor')?.declaration?.winners[0].name, '劉建國');
+  const yunlin = find('2026-10009-mayor');
+  assert.equal(yunlin?.declaration?.winners[0].name, '劉建國');
+  assert.equal(yunlin?.declaration?.notice.issuedOn, '2026-12-04');
+  assert.equal(yunlin?.recount?.issuedOn, '2026-11-30');
+  assert.equal(yunlin?.recount?.url, 'https://www.judicial.gov.tw/tw/cp-1888-1658716-5fe41-1.html');
+  assert.equal(find('2026-10009-councilor-7')?.recount, undefined);
   assert.ok(find('2026-66000-councilor-12')?.declaration?.winners.some(row => row.name === '黃佳恬'));
   assert.ok(find('2026-10009-councilor-7')?.declaration?.winners.some(row => row.name === '呂佶娜 Aniu‧Wuhsin'));
 });

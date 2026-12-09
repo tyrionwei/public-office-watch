@@ -1,3 +1,4 @@
+import { officialRaceNameAliases } from '../src/data/officialRaceNameAliases.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -90,4 +91,50 @@ test('allows one reviewed bilingual alias only at the exact official race and ba
   assert.equal(applyOfficialRaceResult(roster, result).candidates[0].vote_count, 12);
   assert.equal(applyOfficialRaceResult(roster, { ...result, source: sample.source }).candidates[0].vote_count, null);
   assert.equal(applyOfficialRaceResult([...roster, candidate('5', '王昌智 Mac Lunai')], result).candidates[0].vote_count, null);
+});
+
+test('does not mix an unmatched newer winner with old winners or copy any stale votes', () => {
+  const roster = [
+    candidate('1', '林夏陞'),
+    candidate('2', '姓名已更正', { is_elected: true, election_result: 'elected', vote_count: 500 }),
+  ];
+  const result = applyOfficialRaceResult(roster, sample);
+  assert.equal(result.resultsConflict, true);
+  assert.equal(result.candidates, roster);
+  assert.equal(result.candidates[0].vote_count, null);
+  assert.equal(result.candidates[1].vote_count, 500);
+  assert.deepEqual(result.unmatched, []);
+});
+
+test('fails closed even with a vote-rate-only result on a duplicate number', () => {
+  const roster = [candidate('1', '林夏陞', { vote_rate: 42.22 }), candidate('1', '另列'), candidate('2', '雲翔')];
+  assert.equal(applyOfficialRaceResult(roster, sample).resultsConflict, true);
+  assert.equal(applyOfficialRaceResult(roster, sample).candidates, roster);
+});
+
+test('reconciles all 12 reviewed spelling pairs without fuzzy matching or changing roster names', () => {
+  assert.equal(officialRaceNameAliases.length, 12);
+  assert.equal(new Set(officialRaceNameAliases.map(row => row.candidateId)).size, 12);
+  let elected = 0;
+  for (const alias of officialRaceNameAliases) {
+    const mapping = ballotMappings2026.find(row => row.raceId === alias.raceId);
+    assert(mapping);
+    const result = races[mapping.id];
+    const vote = result.rows.find(row => row[0] === alias.ballot && row[1] === alias.officialName);
+    assert(vote);
+    const verified = candidate(null, alias.publishedName, {
+      candidate_id: alias.candidateId, person_id: alias.personId, race_id: alias.raceId,
+    });
+    const resultRow = applyOfficialRaceResult([verified], result).candidates[0];
+    assert.equal(resultRow.person_name, alias.publishedName);
+    assert.equal(resultRow.candidate_no, String(alias.ballot));
+    assert.equal(resultRow.vote_count, vote[2]);
+    assert.equal(resultRow.is_elected, vote[4]);
+    assert.equal(applyOfficialRaceResult([{ ...verified, candidate_id: 'wrong-id' }], result).candidates[0].vote_count, null);
+    assert.equal(applyOfficialRaceResult([{ ...verified, race_id: 'wrong-race' }], result).candidates[0].vote_count, null);
+    assert.equal(applyOfficialRaceResult([{ ...verified, candidate_no: '99' }], result).candidates[0].vote_count, null);
+    assert.match(alias.evidence, /^https:\/\/(?:eebulletin|pdps-dec)\.cec\.gov\.tw\//u);
+    elected += Number(vote[4]);
+  }
+  assert.equal(elected, 7);
 });

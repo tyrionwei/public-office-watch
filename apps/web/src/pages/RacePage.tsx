@@ -130,19 +130,26 @@ export function RacePage() {
   const officialMapping = race?.race_id === safeRaceId
     ? ballotMappings2026.find((mapping) => mapping.raceId === safeRaceId && mapping.id !== '2026-10015-mayor')
     : undefined;
-  const [officialResult, setOfficialResult] = useState<{ raceId: string; result: OfficialRaceResult | null } | null>(null);
+  const [officialResult, setOfficialResult] = useState<{
+    raceId: string;
+    status: 'ready' | 'error';
+    result: OfficialRaceResult | null;
+  } | null>(null);
   useEffect(() => {
     if (!officialMapping) return;
     let active = true;
     void loadOfficial2026RaceResult(officialMapping.id, officialMapping.countyCode)
-      .then((result) => { if (active) setOfficialResult({ raceId: safeRaceId, result }); })
+      .then((result) => { if (active) setOfficialResult({ raceId: safeRaceId, status: 'ready', result }); })
       .catch((error: unknown) => {
-        if (active) setOfficialResult({ raceId: safeRaceId, result: null });
+        if (active) setOfficialResult({ raceId: safeRaceId, status: 'error', result: null });
         if (import.meta.env.DEV) console.warn('Failed to load official race results', error);
       });
     return () => { active = false; };
   }, [officialMapping, safeRaceId]);
-  const officialSnapshot = officialMapping && officialResult?.raceId === safeRaceId ? officialResult.result : null;
+  const officialLoad = officialMapping && officialResult?.raceId === safeRaceId ? officialResult : null;
+  const officialSnapshot = officialLoad?.result ?? null;
+  const officialLoading = Boolean(officialMapping && !officialLoad);
+  const officialLoadFailed = officialLoad?.status === 'error';
   const roster = useMemo(
     () => detail.candidates.filter(isEffectiveCandidate).slice().sort((left, right) => compareCandidates(left, right, language)),
     [detail.candidates, language],
@@ -378,7 +385,7 @@ export function RacePage() {
               ) : (
                 <>
                   <HudStatCard label={t(isPresidentialTicket ? 'race.candidateTickets' : 'race.candidates')} value={<span className="font-display text-xl text-white">{candidateGroups.length}</span>} />
-                  <HudStatCard label={t('race.elected')} value={<span className={electedCount === null ? 'font-display text-base text-slate-300' : 'font-display text-xl text-signal'}>{electedCount ?? t('race.resultNotCollected')}</span>} />
+                  <HudStatCard label={t('race.elected')} value={<span className={electedCount === null ? 'font-display text-base text-slate-300' : 'font-display text-xl text-signal'}>{electedCount ?? t(officialLoadFailed ? 'race.resultLoadFailed' : officialLoading ? 'race.resultLoading' : 'race.resultNotCollected')}</span>} />
                   <HudStatCard label={t('race.region')} value={<span className="font-display text-xl text-white">{region.label}</span>} />
                 </>
               )}
@@ -495,6 +502,19 @@ export function RacePage() {
         {!isReferendum && !isPartyList ? <SectionPanel title={candidateGroups.length > 0 ? t('race.listTitle') : t('race.listFallbackTitle')} eyebrow={t('race.roster')}>
           {assetDocumentsState?.key === assetDocumentKey && assetDocumentsState.status === 'error' ? (
             <p role="status" className="mb-3 text-xs text-amber-200">{t('race.assetDeclarationDocumentsUnavailable')}</p>
+          ) : null}
+          {officialLoadFailed ? (
+            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-xs text-amber-200" role="status" data-official-result-error>
+              <span>{t('race.officialResultLoadError')}</span>
+              <button className="text-accent underline" type="button" onClick={() => window.location.reload()}>{t('race.officialResultRetry')}</button>
+              <a className="text-accent underline" href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html" target="_blank" rel="noreferrer">{t('race.openCecResults')}</a>
+            </div>
+          ) : null}
+          {resultsConflict && officialSnapshot ? (
+            <p className="mb-3 flex flex-wrap gap-x-3 gap-y-2 text-xs text-amber-200" role="status" data-official-result-conflict>
+              <span>{t('race.officialResultConflict')}</span>
+              <a className="text-accent underline" href={officialSnapshot.source} target="_blank" rel="noreferrer">{t('race.officialResultSource')}</a>
+            </p>
           ) : null}
           {shownOfficialResult ? (
             <p className="mb-3 flex flex-wrap gap-x-3 gap-y-2 text-xs text-slate-300">

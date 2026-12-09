@@ -1,6 +1,8 @@
 import { hasCandidatePerson } from '../lib/candidateIdentity';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { loadOfficial2026RaceResult } from '../lib/official2026RaceResults';
+import { applyOfficialRaceResult, hasPublishedCandidateOutcomes, type OfficialRaceResult } from '../lib/officialRaceResult';
 import { isOpenVotingDate, isPollingClosedPendingResults } from '../lib/electionTiming';
 import { AppShell } from '../components/AppShell';
 import { CandidateComparisonPanel } from '../components/CandidateComparisonPanel';
@@ -10,6 +12,7 @@ import { PartyListRacePanel } from '../components/PartyListRacePanel';
 import { PixelFrame } from '../components/PixelFrame';
 import { SectionPanel } from '../components/SectionPanel';
 import { ballotMappings2026 } from '../data/ballotMappings2026';
+import { yunlinMagistrateMappingId, yunlinMagistrateRecountNotice } from '../data/officialRecountNotices';
 import { buildElectionEvents, getElectionEventForRace, getRaceRegionGroup } from '../data/electionEvents';
 import { isCandidateElected, isEffectiveCandidate, translateCandidateStatus, translateElectionEventTitle, translateElectionStatus, translateRaceCategory, translateRaceStatus, translateRaceType } from '../data/electionI18n';
 import { getRaceCategory } from '../data/electionLabels';
@@ -124,13 +127,42 @@ export function RacePage() {
   }, [loadAttempt, safeRaceId]);
 
   const { race, election } = detail;
-  const candidates = useMemo(
+  const officialMapping = race?.race_id === safeRaceId
+    ? ballotMappings2026.find((mapping) => mapping.raceId === safeRaceId && mapping.id !== '2026-10015-mayor')
+    : undefined;
+  const [officialResult, setOfficialResult] = useState<{
+    raceId: string;
+    status: 'ready' | 'error';
+    result: OfficialRaceResult | null;
+  } | null>(null);
+  useEffect(() => {
+    if (!officialMapping) return;
+    let active = true;
+    void loadOfficial2026RaceResult(officialMapping.id, officialMapping.countyCode)
+      .then((result) => { if (active) setOfficialResult({ raceId: safeRaceId, status: 'ready', result }); })
+      .catch((error: unknown) => {
+        if (active) setOfficialResult({ raceId: safeRaceId, status: 'error', result: null });
+        if (import.meta.env.DEV) console.warn('Failed to load official race results', error);
+      });
+    return () => { active = false; };
+  }, [officialMapping, safeRaceId]);
+  const officialLoad = officialMapping && officialResult?.raceId === safeRaceId ? officialResult : null;
+  const officialSnapshot = officialLoad?.result ?? null;
+  const officialLoading = Boolean(officialMapping && !officialLoad);
+  const officialLoadFailed = officialLoad?.status === 'error';
+  const roster = useMemo(
     () => detail.candidates.filter(isEffectiveCandidate).slice().sort((left, right) => compareCandidates(left, right, language)),
     [detail.candidates, language],
   );
+  const { candidates, unmatched, resultsConflict } = useMemo(
+    () => applyOfficialRaceResult(roster, officialSnapshot),
+    [roster, officialSnapshot],
+  );
+  const shownOfficialResult = resultsConflict ? null : officialSnapshot;
+  const effectiveRaceStatus = shownOfficialResult ? 'completed' : race?.status;
   const candidateGroups = useMemo(
-    () => groupRaceCandidates(candidates, race?.title, race?.status),
-    [candidates, race?.status, race?.title],
+    () => groupRaceCandidates(candidates.slice().sort((left, right) => compareCandidates(left, right, language)), race?.title, effectiveRaceStatus),
+    [candidates, race?.title, effectiveRaceStatus, language],
   );
   const isPresidentialTicket = isPresidentialTicketRace(race?.title);
   const candidatePersonIds = useMemo(
@@ -138,8 +170,8 @@ export function RacePage() {
     [candidates],
   );
   const assetDocumentCandidateIds = useMemo(
-    () => Array.from(new Set(candidates.map((candidate) => candidate.candidate_id))).sort(),
-    [candidates],
+    () => Array.from(new Set(roster.map((candidate) => candidate.candidate_id))).sort(),
+    [roster],
   );
   const assetDocumentKey = assetDocumentCandidateIds.join(',');
   const supportsAssetDeclarationDocuments = election?.year === 2026 && (
@@ -197,7 +229,11 @@ export function RacePage() {
   const comparisonProfiles = comparisonMatches ? comparisonResult.profiles : [];
   const comparisonLoading = selectedPersonIds.length >= 2 && (!comparisonMatches || comparisonResult.status === 'loading');
   const comparisonError = comparisonMatches && comparisonResult.status === 'error';
-  const electedCount = candidateGroups.filter((group) => group.isElected).length;
+  const electedCount = shownOfficialResult
+    ? shownOfficialResult.rows.filter((row) => row[4]).length
+    : hasPublishedCandidateOutcomes(candidates)
+      ? candidateGroups.filter((group) => group.isElected).length
+      : null;
   useEffect(() => {
     const personIds = comparisonKey ? comparisonKey.split(',') : [];
     if (personIds.length < 2) {
@@ -297,7 +333,7 @@ export function RacePage() {
   const voteDate = race.voting_date ?? election?.voting_date ?? null;
   const now = new Date();
   const referendumAwaitingResult = isReferendumPending && !!voteDate && !isOpenVotingDate(voteDate, now);
-  const raceStatusLabel = isPollingClosedPendingResults(race.status, voteDate, now) ? t('elections.pollingClosed') : translateRaceStatus(race.status, t);
+  const raceStatusLabel = shownOfficialResult ? translateRaceStatus('completed', t) : isPollingClosedPendingResults(race.status, voteDate, now) ? t('elections.pollingClosed') : translateRaceStatus(race.status, t);
   const electionStatusLabel = election ? (isPollingClosedPendingResults(election.status, election.voting_date, now) ? t('elections.pollingClosed') : translateElectionStatus(election.status, t)) : null;
 
   return (
@@ -325,7 +361,7 @@ export function RacePage() {
               <div data-race-badges className="mt-4 flex flex-wrap gap-2 text-xs text-slate-300">
                 <span className="pixel-corners border border-line/70 bg-bg/35 px-2 py-1">{translateRaceType(race.race_type, t)}</span>
                 <span className="pixel-corners border border-line/70 bg-bg/35 px-2 py-1">{raceStatusLabel}</span>
-                {electionStatusLabel && electionStatusLabel !== raceStatusLabel ? (
+                {!shownOfficialResult && electionStatusLabel && electionStatusLabel !== raceStatusLabel ? (
                   <span className="pixel-corners border border-line/70 bg-bg/35 px-2 py-1">{electionStatusLabel}</span>
                 ) : null}
               </div>
@@ -349,7 +385,7 @@ export function RacePage() {
               ) : (
                 <>
                   <HudStatCard label={t(isPresidentialTicket ? 'race.candidateTickets' : 'race.candidates')} value={<span className="font-display text-xl text-white">{candidateGroups.length}</span>} />
-                  <HudStatCard label={t('race.elected')} value={<span className="font-display text-xl text-signal">{electedCount}</span>} />
+                  <HudStatCard label={t('race.elected')} value={<span className={electedCount === null ? 'font-display text-base text-slate-300' : 'font-display text-xl text-signal'}>{electedCount ?? t(officialLoadFailed ? 'race.resultLoadFailed' : officialLoading ? 'race.resultLoading' : 'race.resultNotCollected')}</span>} />
                   <HudStatCard label={t('race.region')} value={<span className="font-display text-xl text-white">{region.label}</span>} />
                 </>
               )}
@@ -466,6 +502,41 @@ export function RacePage() {
         {!isReferendum && !isPartyList ? <SectionPanel title={candidateGroups.length > 0 ? t('race.listTitle') : t('race.listFallbackTitle')} eyebrow={t('race.roster')}>
           {assetDocumentsState?.key === assetDocumentKey && assetDocumentsState.status === 'error' ? (
             <p role="status" className="mb-3 text-xs text-amber-200">{t('race.assetDeclarationDocumentsUnavailable')}</p>
+          ) : null}
+          {officialLoadFailed ? (
+            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-2 text-xs text-amber-200" role="status" data-official-result-error>
+              <span>{t('race.officialResultLoadError')}</span>
+              <button className="text-accent underline" type="button" onClick={() => window.location.reload()}>{t('race.officialResultRetry')}</button>
+              <a className="text-accent underline" href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html" target="_blank" rel="noreferrer">{t('race.openCecResults')}</a>
+            </div>
+          ) : null}
+          {resultsConflict && officialSnapshot ? (
+            <p className="mb-3 flex flex-wrap gap-x-3 gap-y-2 text-xs text-amber-200" role="status" data-official-result-conflict>
+              <span>{t('race.officialResultConflict')}</span>
+              <a className="text-accent underline" href={officialSnapshot.source} target="_blank" rel="noreferrer">{t('race.officialResultSource')}</a>
+            </p>
+          ) : null}
+          {shownOfficialResult ? (
+            <p className="mb-3 flex flex-wrap gap-x-3 gap-y-2 text-xs text-slate-300">
+              <a className="text-accent underline" href={shownOfficialResult.source} target="_blank" rel="noreferrer">{t('race.officialResultSource')}</a>
+              {officialMapping?.id === yunlinMagistrateMappingId ? (
+                <a className="text-accent underline" href={yunlinMagistrateRecountNotice.url} target="_blank" rel="noreferrer">{t('race.officialRecountNotice')}</a>
+              ) : null}
+            </p>
+          ) : null}
+          {shownOfficialResult && unmatched.length > 0 ? (
+            <details className="mb-3 border border-line/70 px-3 py-2" data-official-unmatched-results>
+              <summary className="cursor-pointer text-sm text-slate-200">{t('race.officialUnmatchedResults')}</summary>
+              <ul className="mt-2 divide-y divide-line/60 text-sm text-slate-300">
+                {unmatched.map(([no, name, votes, rate, elected]) => (
+                  <li className="flex flex-wrap gap-x-3 py-2" key={no}>
+                    <span>#{no} {name}</span>
+                    <span className="tabular-nums">{formatNumber(votes, language)} · {formatPercent(rate)}</span>
+                    {elected ? <span className="text-signal">{t('race.elected')}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </details>
           ) : null}
           {candidateGroups.length > 0 ? (
             <div className="overflow-hidden pixel-corners border border-line/70">

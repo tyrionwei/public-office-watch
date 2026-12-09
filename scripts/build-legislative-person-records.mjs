@@ -195,7 +195,7 @@ for(const v of six.writtenQuestionIndex){
   insert(byId.get(v.powPersonId),6,'written',{title:v.kind+'｜質詢登記',source:v.minutes,meeting:v.sitting,status:'registered_only'},[v.sitting,v.powPersonId,v.kind].join(':'));
 }
 assert.deepEqual(stats[6],{attendance:904,votes:3050,consentVotes:2970,oral:94,written:8});
-const targetedSupplementCoverage=applyVerifiedLegislativeSupplements({lookup,insert,stats});
+const targetedSupplementCoverage=applyVerifiedLegislativeSupplements({lookup,insert,stats,profiles:[...byId.values()]});
 const boundary=lookup('李貞秀').sessions[5].attendance.find(v=>v.meeting===6);
 assert(boundary?.title.includes('不能拆算')&&boundary.dates.includes('2026-04-14'));
 assert(!lookup('許忠信').sessions[5].attendance.some(v=>v.meeting<8));

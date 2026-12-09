@@ -13,28 +13,41 @@ export function verifiedVoteSupplements(inventory = caseInventory.votes, rows = 
   return inventory.map((item) => {
     const counts = { yes: 0, no: 0, abstain: 0 };
     const seen = new Set();
-    const cast = rows[item.id].map(([name, choice, page]) => {
+    const cast = rows[item.id].map(([name, choice, page, personId]) => {
       assert(name && !seen.has(name), 'Repeated or empty name in ' + item.id);
       assert(choices.includes(choice) && Number.isInteger(page) && page > 0, 'Invalid ballot evidence in ' + item.id);
       seen.add(name);
       counts[choice]++;
-      return { name, choice, source: item.source + '#page=' + page };
+      return { name, choice, ...(personId && { personId }), source: item.source + '#page=' + page };
     });
     assert.deepEqual(counts, item.reported, 'Official choice totals differ for ' + item.id);
     return { ...item, cast };
   });
 }
 
-export function applyVerifiedLegislativeSupplements({lookup, insert, stats}) {
+// A paper vote is distinct from the reviewed electronic decisions on the same date.
+export function isDistinctElectronicVote(existing, item) {
+  const distinct = item.distinctElectronicVotes;
+  return !existing.officialCaseId && Boolean(distinct &&
+    existing.source === distinct.source && distinct.times.includes(existing.time));
+}
+
+export function applyVerifiedLegislativeSupplements({lookup, insert, stats, profiles}) {
   const votes = verifiedVoteSupplements();
-  const datesBySitting = new Map();
-  for (const item of votes) datesBySitting.set(item.session + ':' + item.meeting, item);
-  const voters = new Set(votes.flatMap((item) => item.cast.map((voter) => lookup(voter.name))));
-  assert(!voters.has(undefined), 'Official roster contains an unmapped person');
-  for (const profile of voters) {
-    for (const item of datesBySitting.values()) {
-      assert(!profile.sessions[item.session]?.votes.some((vote) => vote.date === item.date && vote.meeting === item.meeting),
-        'Legacy ballot on a supplemental sitting: reconcile duplicate case identities first');
+  for (const item of votes) {
+    const seenPeople = new Set();
+    for (const voter of item.cast) {
+      const profile = lookup(voter.name);
+      assert(profile && (!voter.personId || voter.personId === profile.personId), 'Official roster identity mismatch in ' + item.id);
+      assert(!seenPeople.has(profile.personId), 'Duplicate mapped voter in ' + item.id);
+      seenPeople.add(profile.personId);
+    }
+    for (const profile of profiles) {
+      for (const existing of profile.sessions[item.session]?.votes ?? []) {
+        if (existing.date !== item.date || existing.meeting !== item.meeting) continue;
+        assert(isDistinctElectronicVote(existing, item),
+          'Unreconciled ballot on a supplemental sitting: ' + item.id);
+      }
     }
   }
   for (const item of votes) {

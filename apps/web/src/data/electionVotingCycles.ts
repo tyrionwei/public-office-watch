@@ -1,3 +1,5 @@
+import { officialElectionSource } from '../lib/mobileOfficialResult.ts';
+import { isOpenVotingDate } from '../lib/electionTiming.ts';
 import type { VotingRegionPreference } from '../votingRegion';
 
 export type VotingCycleArea = {
@@ -10,6 +12,7 @@ export type ElectionVotingCycle = {
   id: string;
   electionEventKey?: string;
   electionIds?: readonly string[];
+  generalElectionYear?: number;
   title: {
     'zh-TW': string;
     en: string;
@@ -58,13 +61,21 @@ function matchesRegisteredArea(cycle: ElectionVotingCycle, preference: VotingReg
   });
 }
 
+export function hasOfficialGeneralElectionCycle(year: number, cycles: readonly ElectionVotingCycle[] = electionVotingCycles) {
+  return cycles.some(cycle => cycle.generalElectionYear === year && cycle.scope.kind === 'nationwide'
+    && cycle.votingDate.startsWith(`${year}-`) && cycle.officialAnnouncementUrl && officialElectionSource(cycle.officialAnnouncementUrl));
+}
+
 export function selectNextElectionVotingCycle(
   preference: VotingRegionPreference,
-  earliestDate: string,
+  now = new Date(),
   cycles: readonly ElectionVotingCycle[] = electionVotingCycles,
 ) {
   return cycles
-    .filter((cycle) => cycle.votingDate >= earliestDate)
+    .filter((cycle) => cycle.officialAnnouncementUrl && officialElectionSource(cycle.officialAnnouncementUrl))
+    .filter((cycle) => cycle.votingHours
+      ? isOpenVotingDate(cycle.votingDate, now, cycle.votingHours.endsAt)
+      : isOpenVotingDate(cycle.votingDate, now))
     .filter((cycle) => matchesRegisteredArea(cycle, preference))
     .sort((left, right) => left.votingDate.localeCompare(right.votingDate) || left.id.localeCompare(right.id))[0] ?? null;
 }

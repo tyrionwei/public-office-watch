@@ -27,10 +27,21 @@ type MobileNavigationProps = {
   onOpenVotingRegion: () => void;
 };
 
+const navIconPaths = {
+  compass: 'M8 1H16V3H20V6H22V18H20V21H16V23H8V21H4V18H2V6H4V3H8Z M16 7L14 14L7 17L10 10Z',
+  person: 'M9 3H15V5H17V11H15V13H9V11H7V5H9Z M7 15H17V17H20V22H4V17H7Z',
+  ballot: 'M3 11H21V21H3Z M7 11V7H10V3H17V7H15V11 M8 15H16',
+  party: 'M5 22V3 M5 4H19V6H16V9H19V11H5',
+  assets: 'M4 5H20V20H4Z M4 9H21V16H15V9 M17 12H18',
+} as const;
+function NavIcon({ name }: { name: keyof typeof navIconPaths }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={navIconPaths[name]} /></svg>;
+}
+
 const exploreItems = [
-  { labelKey: 'nav.people', mark: '◎', to: peoplePath() },
-  { labelKey: 'nav.elections', mark: '◇', to: electionsPath() },
-  { labelKey: 'nav.parties', mark: '▧', to: partiesPath() },
+  { labelKey: 'nav.people', icon: 'person', to: peoplePath() },
+  { labelKey: 'nav.elections', icon: 'ballot', to: electionsPath() },
+  { labelKey: 'nav.parties', icon: 'party', to: partiesPath() },
 ] as const;
 
 const moreItems = [
@@ -112,8 +123,8 @@ export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: Mobile
             </>
           )}
         </NavLink>
-        <button type="button" onClick={event => openPanel('explore', event.currentTarget)} className={itemClass(exploreActive || panel === 'explore')}>
-          <span aria-hidden="true" className={exploreActive || panel === 'explore' ? 'text-signal' : 'text-slate-500'}>◇</span>
+        <button type="button" onClick={event => openPanel('explore', event.currentTarget)} aria-expanded={panel === 'explore'} className={itemClass(exploreActive || panel === 'explore')}>
+          <span aria-hidden="true" className={exploreActive || panel === 'explore' ? 'text-signal' : 'text-slate-500'}><NavIcon name="compass" /></span>
           <span className="text-[10px] leading-tight">{t('nav.mobileExplore')}</span>
         </button>
         <button type="button" onClick={event => openPanel('search', event.currentTarget)} className={itemClass(panel === 'search')}>
@@ -162,11 +173,11 @@ export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: Mobile
             </header>
 
             {panel === 'search' ? (
-              <GlobalSearch id="mobile-global-search" autoFocus onNavigate={() => setPanel(null)} />
+              <GlobalSearch id="mobile-global-search" autoFocus inlineResults onNavigate={() => setPanel(null)} />
             ) : panel === 'explore' ? (
               <nav className="grid gap-2" aria-label={t('nav.mobileExploreTitle')}>
-                {assetDisclosuresPath && <NavLink to={assetDisclosuresPath} onClick={() => setPanel(null)} className="pixel-corners flex min-h-14 items-center border border-accent/60 bg-accent/10 px-4 text-fg focus:outline-none focus:ring-2 focus:ring-accent/40">
-                  {language === 'en' ? 'Asset disclosures' : '財產申報'}
+                {assetDisclosuresPath && <NavLink to={assetDisclosuresPath} onClick={() => setPanel(null)} className="pixel-corners flex min-h-14 items-center gap-3 border border-accent/60 bg-accent/10 px-4 text-fg focus:outline-none focus:ring-2 focus:ring-accent/40">
+                  <span className="text-accent"><NavIcon name="assets" /></span>{language === 'en' ? 'Asset disclosures' : '財產申報'}
                 </NavLink>}
                 {exploreItems.map((item) => (
                   <NavLink
@@ -175,7 +186,7 @@ export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: Mobile
                     onClick={() => setPanel(null)}
                     className="pixel-corners flex min-h-14 items-center gap-3 border border-line/80 bg-bg/45 px-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-accent/40"
                   >
-                    <span className="text-accent" aria-hidden="true">{item.mark}</span>
+                    <span className="text-accent"><NavIcon name={item.icon} /></span>
                     <span>{t(item.labelKey)}</span>
                   </NavLink>
                 ))}

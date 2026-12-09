@@ -1,3 +1,4 @@
+import { isDatedVoting } from '../lib/electionTiming.ts';
 import type { PublicElection, PublicElectionRaceSummary, PublicRace } from '../types/publicViews.ts';
 import { compareElectionRegionLabels, compareRacesForDisplay, getElectionCountyCityName, getRaceCategory, getRaceCategoryByType, groupRacesByCategory } from './electionLabels.ts';
 import type { RaceCategoryKey } from './electionLabels.ts';
@@ -65,7 +66,7 @@ function buildEventTitle(year: number | null, family: ElectionEventFamily, elect
   }
   if (family === 'referendum') return `${yearLabel} 公民投票`;
   if (family === 'recall') return `${yearLabel} 罷免投票`;
-  if (family === 'by_election') return `${yearLabel} 補選`;
+  if (family === 'by_election') return elections.length === 1 ? elections[0].name : `${yearLabel} 補選`;
 
   if (elections.length === 1) return elections[0].name;
   return `${yearLabel} 選舉事件`;
@@ -154,11 +155,12 @@ export function buildElectionEvents(elections: PublicElection[], races: PublicRa
     groups.set(key, group);
   }
 
+  const now = new Date();
   return Array.from(groups.values())
     .map((group) => finalizeEvent(group, races, raceSummaries))
     .sort((left, right) => {
-      const leftUpcoming = ['active', 'upcoming', 'announced'].includes(left.status);
-      const rightUpcoming = ['active', 'upcoming', 'announced'].includes(right.status);
+      const leftUpcoming = isDatedVoting(left.status, left.votingDate, now);
+      const rightUpcoming = isDatedVoting(right.status, right.votingDate, now);
 
       if (leftUpcoming !== rightUpcoming) return leftUpcoming ? -1 : 1;
       if (left.votingDate && right.votingDate && left.votingDate !== right.votingDate) {

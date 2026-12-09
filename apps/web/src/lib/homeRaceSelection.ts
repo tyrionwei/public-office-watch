@@ -1,23 +1,21 @@
+import { isOpenVotingDate, isVotingStatus } from './electionTiming.ts';
 import { isCurrentCountyRegion } from './countyRegions.ts';
 import type { StageRegionNode } from '../types/stageMap.ts';
 import type { HomePageData, UpcomingRace } from './publicDataProvider.ts';
 
-function isNationalRace(race: UpcomingRace) {
-  const regionKey = `${race.regionId ?? ''} ${race.region ?? ''}`.toLowerCase();
+export function isNationalUpcomingRace(race: UpcomingRace) {
+  const hasNationalRegion = [race.regionId, race.region].some((value) => /^(?:region-)?(?:taiwan|nationwide|national|全國|臺灣|台灣)$/i.test(value.trim()));
   return race.raceType === 'president'
     || race.raceType === 'vice_president'
-    || race.raceType === 'legislator'
-    || race.raceType === 'legislative_district'
     || race.raceType === 'party_list_legislator'
     || race.raceType === 'indigenous'
-    || race.raceType === 'referendum'
-    || /taiwan|nationwide|全國|臺灣|台灣/.test(regionKey);
+    || hasNationalRegion;
 }
 
-function isLocalChiefRace(race: UpcomingRace) {
-  return race.raceType === 'municipality_mayor'
-    || race.raceType === 'county_mayor'
-    || race.raceType === 'local_chief';
+function localRacePriority(race: UpcomingRace) {
+  if (['municipality_mayor', 'county_mayor', 'local_chief'].includes(race.raceType)) return 0;
+  if (['city_councilor', 'county_councilor', 'councilor_district'].includes(race.raceType)) return 1;
+  return 2;
 }
 
 export function selectHomeRegionId(regions: Pick<StageRegionNode, 'id' | 'label' | 'level'>[], requestedRegionId: string | null) {
@@ -30,9 +28,12 @@ export function selectHomeRegionId(regions: Pick<StageRegionNode, 'id' | 'label'
 export function selectHomeRelatedRaces(
   homeData: Pick<HomePageData, 'stageRegions' | 'upcomingRaces'>,
   selectedRegionId: string | null,
+  now = new Date(),
 ) {
-  const upcomingRaces = homeData.upcomingRaces.filter((race) => race.status !== 'completed');
-  if (!selectedRegionId) return upcomingRaces.filter(isNationalRace);
+  const upcomingRaces = homeData.upcomingRaces.filter((race) => isVotingStatus(race.status) && isOpenVotingDate(race.date, now)
+    // District races need an official registered-area cycle, not a county-wide fallback.
+    && !['legislator', 'legislative_district'].includes(race.raceType));
+  if (!selectedRegionId) return upcomingRaces.filter(isNationalUpcomingRace);
 
   const region = homeData.stageRegions.find((item) => (
     item.id === selectedRegionId || item.publicRegionId === selectedRegionId
@@ -44,6 +45,6 @@ export function selectHomeRelatedRaces(
   ].filter((key): key is string => Boolean(key)));
 
   return upcomingRaces
-    .filter((race) => regionKeys.has(race.regionId) || isNationalRace(race))
-    .sort((left, right) => Number(isLocalChiefRace(right)) - Number(isLocalChiefRace(left)));
+    .filter((race) => regionKeys.has(race.regionId) || isNationalUpcomingRace(race))
+    .sort((left, right) => left.date.localeCompare(right.date) || localRacePriority(left) - localRacePriority(right));
 }

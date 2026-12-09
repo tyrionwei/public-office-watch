@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { PixelFrame } from '../components/PixelFrame';
+import { pickPersonCandidateSprite } from '../data/defaultCharacterAssets';
 import { useI18n } from '../i18n';
 import type { TranslationKey } from '../i18n';
 import { getCountyRegionLabel } from '../lib/countyRegions';
@@ -176,6 +177,9 @@ export function PeoplePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = getFilters(searchParams);
   const { party, query, regionId, role, status } = filters;
+  const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
+  const advancedFiltersId = useId();
+  const advancedFilterCount = [party, regionId, role, status].filter(Boolean).length;
   const requestedPage = getPage(searchParams);
   const [peoplePage, setPeoplePage] = useState<{ items: PublicPersonListItem[]; total: number }>({ items: [], total: 0 });
   const [loading, setLoading] = useState(true);
@@ -297,18 +301,33 @@ export function PeoplePage() {
     <AppShell>
       <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="space-y-3">
-          <PixelFrame title={t('people.filterTitle')}>
-            <div className="space-y-4">
+          <PixelFrame className="max-lg:p-3">
+            <h2 className="hud-divider relative mb-4 hidden pb-3 font-display text-xs uppercase tracking-[0.32em] text-accent lg:block">
+              {t('people.filterTitle')}
+            </h2>
+            <div className="space-y-2 lg:space-y-4">
               <KeywordFilter value={filters.query ?? ''} onSearch={(value) => updateFilter('q', value)} label={t('people.keyword')} buttonLabel={t('common.search')} />
 
-              <SelectFilter label={t('people.region')} value={filters.regionId ?? ''} options={regionOptions} onChange={(value) => updateFilter('region', value)} allLabel={t('common.all')} />
-              <SelectFilter label={t('people.party')} value={filters.party ?? ''} options={partyOptions} onChange={(value) => updateFilter('party', value)} allLabel={t('common.all')} />
-              <SelectFilter label={t('people.role')} value={filters.role ?? ''} options={roleOptions} onChange={(value) => updateFilter('role', value)} allLabel={t('common.all')} />
-              <SelectFilter label={t('people.status')} value={filters.status ?? ''} options={statusOptions} onChange={(value) => updateFilter('status', value)} allLabel={t('common.all')} />
+              <button
+                type="button"
+                aria-controls={advancedFiltersId}
+                aria-expanded={advancedFiltersOpen}
+                onClick={() => setAdvancedFiltersOpen((open) => !open)}
+                className="pixel-corners flex min-h-11 w-full items-center justify-between gap-3 border border-line/70 bg-bg/35 px-3 py-2 text-left text-sm text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent lg:hidden"
+              >
+                <span>{t('people.filterTitle')}{advancedFilterCount > 0 ? ` (${advancedFilterCount})` : ''}</span>
+                <span aria-hidden="true">{advancedFiltersOpen ? '−' : '+'}</span>
+              </button>
+              <div id={advancedFiltersId} className={advancedFiltersOpen ? 'space-y-4' : 'hidden space-y-4 lg:block'}>
+                <SelectFilter label={t('people.region')} value={filters.regionId ?? ''} options={regionOptions} onChange={(value) => updateFilter('region', value)} allLabel={t('common.all')} />
+                <SelectFilter label={t('people.party')} value={filters.party ?? ''} options={partyOptions} onChange={(value) => updateFilter('party', value)} allLabel={t('common.all')} />
+                <SelectFilter label={t('people.role')} value={filters.role ?? ''} options={roleOptions} onChange={(value) => updateFilter('role', value)} allLabel={t('common.all')} />
+                <SelectFilter label={t('people.status')} value={filters.status ?? ''} options={statusOptions} onChange={(value) => updateFilter('status', value)} allLabel={t('common.all')} />
+              </div>
 
               <Link
                 to={peoplePath()}
-                className="pixel-corners block border border-line/70 bg-bg/35 px-3 py-2 text-center text-sm text-slate-300 hover:border-accent/55 hover:text-white"
+                className={`pixel-corners border border-line/70 bg-bg/35 px-3 py-2 text-center text-sm text-slate-300 hover:border-accent/55 hover:text-white ${advancedFiltersOpen || activeFilterItems.length > 0 ? 'block' : 'hidden lg:block'}`}
               >
                 {t('common.clearFilters')}
               </Link>
@@ -324,8 +343,8 @@ export function PeoplePage() {
             </span>
           }
         >
-          <div className="mb-4 grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.42fr)]">
-            <div className="pixel-corners border border-line/70 bg-bg/35 px-3 py-2 text-xs leading-5 text-slate-300">
+          <div className="mb-2 grid gap-2 lg:mb-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.42fr)]">
+            <div className={`pixel-corners border border-line/70 bg-bg/35 px-3 py-2 text-xs leading-5 text-slate-300 ${activeFilterItems.length > 0 ? "" : "hidden lg:block"}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-slate-500">{t('people.currentFilters')}</span>
                 {activeFilterItems.length > 0 ? (
@@ -338,11 +357,11 @@ export function PeoplePage() {
                   <span className="text-slate-400">{t('people.allPeople')}</span>
                 )}
               </div>
-              <p className="mt-2 text-slate-400">
+              <p className="mt-2 hidden text-slate-400 lg:block">
                 {t('people.defaultScope')}
               </p>
             </div>
-            <div className="pixel-corners border border-accent/35 bg-accent/10 px-3 py-2 text-xs leading-5 text-slate-300">
+            <div className="hidden pixel-corners border border-accent/35 bg-accent/10 px-3 py-2 text-xs leading-5 text-slate-300 lg:block">
               <p>
                 {t('people.currentResults')} <span className="font-display text-base text-white">{loading ? '...' : loadError ? '—' : peoplePage.total}</span> {t('people.recordsUnit')}
               </p>
@@ -377,32 +396,64 @@ export function PeoplePage() {
               <div className="divide-y divide-line/60">
                 {people.map((person) => {
                   const theme = partyTheme[toPartyThemeKey(person.party)];
+                  const sprite = pickPersonCandidateSprite(person.person_id);
+                  const position = getPersonDisplayPosition(person);
+                  const mobilePosition = getPersonDisplayPosition(person, person.role_label);
+                  const mobileRegion = person.region_name && !mobilePosition.includes(person.region_name)
+                    ? person.region_name
+                    : null;
+                  const mobileDistrict = person.district && !mobilePosition.includes(person.district) && !mobileRegion?.includes(person.district)
+                    ? person.district
+                    : null;
                   return (
                     <Link
                       key={person.person_id}
                       to={personPath(person.person_id)}
-                      className="grid gap-3 px-3 py-3 transition hover:bg-accent/8 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent/35 lg:grid-cols-[minmax(160px,1fr)_minmax(120px,0.7fr)_minmax(120px,0.75fr)_minmax(130px,0.8fr)_90px]"
+                      className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 transition hover:bg-accent/8 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent/35 lg:grid-cols-[minmax(160px,1fr)_minmax(120px,0.7fr)_minmax(120px,0.75fr)_minmax(130px,0.8fr)_90px] lg:items-start lg:py-3"
                     >
-                      <div className="min-w-0">
-                        <p className="truncate font-display text-lg text-white">{person.name}</p>
-                        <p className="mt-1 truncate text-xs text-slate-500">{getPersonDisplayPosition(person)}</p>
+                      <div aria-hidden="true" className="relative grid size-[3.25rem] place-items-center rounded border border-line/70 bg-panelAlt/55 lg:hidden">
+                        <svg viewBox="0 0 24 24" className="size-6 fill-current text-slate-400" focusable="false">
+                          <path d="M9 4h6v2h2v6h-2v2H9v-2H7V6h2zm-4 15v-3h14v3h2v2H3v-2z" />
+                        </svg>
+                        {sprite ? (
+                          <picture>
+                            <source media="(width < 64rem)" srcSet={sprite} />
+                            <img
+                              alt=""
+                              width={48}
+                              height={48}
+                              loading="lazy"
+                              decoding="async"
+                              className="absolute inset-[1px] size-12 rounded bg-panelAlt object-contain [image-rendering:pixelated]"
+                              onError={(event) => { event.currentTarget.classList.add('hidden'); }}
+                            />
+                          </picture>
+                        ) : null}
                       </div>
-                      <div className="min-w-0">
-                        <span className="mb-1 block text-[10px] text-slate-500 lg:hidden">{t('people.party')}</span>
-                        <span
-                          className="theme-party-chip pixel-corners inline-block max-w-full truncate border px-2 py-1 text-xs"
-                          style={{ borderColor: theme.accent, backgroundColor: `${theme.primary}33`, color: theme.text }}
-                        >
-                          {normalizePartyLabel(person.party)}
-                        </span>
+                      <div className="min-w-0 max-lg:space-y-1 lg:contents">
+                        <div className="min-w-0">
+                          <p className="break-words font-display text-base leading-tight text-white lg:truncate lg:text-lg lg:leading-7">{person.name}</p>
+                          <p className="hidden truncate text-xs text-slate-500 lg:mt-1 lg:block">{position}</p>
+                          <p className="mt-1 break-words text-xs leading-snug text-slate-300 lg:hidden">
+                            {[mobilePosition, mobileRegion, mobileDistrict].filter(Boolean).join('・')}
+                          </p>
+                        </div>
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 lg:block">
+                          <span
+                            className="theme-party-chip pixel-corners inline-block max-w-full truncate border px-2 py-0.5 text-xs lg:py-1"
+                            style={{ borderColor: theme.accent, backgroundColor: `${theme.primary}33`, color: theme.text }}
+                          >
+                            {normalizePartyLabel(person.party)}
+                          </span>
+                          <span className={person.status === 'current' ? 'text-xs text-signal lg:hidden' : 'text-xs text-slate-400 lg:hidden'}>
+                            {person.status_label}
+                          </span>
+                        </div>
                       </div>
-                      <p className="min-w-0 truncate text-sm text-slate-300"><span className="mr-2 text-[10px] text-slate-500 lg:hidden">{t('people.role')}</span>{person.role_label}</p>
-                      <p className="min-w-0 truncate text-sm text-slate-300"><span className="mr-2 text-[10px] text-slate-500 lg:hidden">{t('people.region')}</span>{person.region_name ?? person.district ?? t('people.noRegion')}</p>
-                      <p className={person.status === 'current' ? 'text-sm text-signal' : 'text-sm text-slate-400'}>
-                        <span className="mr-2 text-[10px] text-slate-500 lg:hidden">{t('people.status')}</span>
-                        {person.current_office_label && person.upcoming_candidate_label
-                          ? t('people.status.currentCandidate')
-                          : person.status_label}
+                      <p className="hidden min-w-0 truncate text-sm text-slate-300 lg:block">{person.role_label}</p>
+                      <p className="hidden min-w-0 truncate text-sm text-slate-300 lg:block">{person.region_name ?? person.district ?? t('people.noRegion')}</p>
+                      <p className={person.status === 'current' ? 'hidden text-sm text-signal lg:block' : 'hidden text-sm text-slate-400 lg:block'}>
+                        {person.status_label}
                       </p>
                     </Link>
                   );

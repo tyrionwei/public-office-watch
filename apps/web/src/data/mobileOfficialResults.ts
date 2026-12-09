@@ -1,5 +1,7 @@
 import reviewed from './mobileOfficialResults20261204.json' with { type: 'json' };
 
+import { yunlinMagistrateMappingId, yunlinMagistrateRecountNotice } from './officialRecountNotices.ts';
+
 // Only add records reviewed against a dated official proclamation; never load provisional tallies here.
 export const mobileResultEvent = { key: '2026-2026-11-28-local', year: 2026, votingDate: '2026-11-28' } as const;
 
@@ -34,6 +36,7 @@ function toWinner(value: readonly (string | number)[]): Winner {
 export const mobileOfficialResults: readonly MobileOfficialResult[] = [
   ...Object.entries(reviewed).map(([mappingId, entries]) => ({
     mappingId,
+    ...(mappingId === yunlinMagistrateMappingId ? { recount: yunlinMagistrateRecountNotice } : {}),
     declaration: { notice: declarationNotice, winners: entries.map(toWinner).sort((a, b) => a.ballotNumber - b.ballotNumber) },
   })),
   // Hualien magistrate is on hold for the ongoing recount. Council races are not held.

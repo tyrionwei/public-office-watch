@@ -121,3 +121,29 @@ test('mock sharing covers native payload, LINE, image clipboard, and URL restora
   await expect(invalidChoices.nth(1)).not.toBeChecked();
   await expect(page.getByRole('button', { name: '分享', exact: true })).toHaveCount(0);
 });
+
+test('mobile comparison jump stays above navigation and moves focus only when activated', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(racePath + '?keep=context');
+  const choices = page.getByRole('checkbox', { name: /^比較 /u });
+  const jump = page.getByRole('button', { name: '看 2 人比較', exact: true });
+  await choices.nth(0).click();
+  await expect(jump).toHaveCount(0);
+  await choices.nth(1).click();
+  await expect(choices.nth(1)).toBeFocused();
+  await expect(jump).toBeInViewport({ ratio: 1 });
+  const nav = page.getByRole('button', { name: '探索', exact: true });
+  const buttonBox = await jump.boundingBox();
+  const navBox = await nav.boundingBox();
+  expect(buttonBox!.y + buttonBox!.height).toBeLessThanOrEqual(navBox!.y);
+  const selectedURL = page.url();
+  await jump.click();
+  const region = page.getByRole('region', { name: '候選人比較', exact: true });
+  await expect(region).toBeFocused();
+  await expect(region.getByRole('heading', { name: '候選人比較', exact: true })).toBeInViewport({ ratio: 1 });
+  expect(page.url()).toBe(selectedURL);
+  expect(new URL(page.url()).searchParams.get('keep')).toBe('context');
+  await page.setViewportSize({ width: 1080, height: 800 });
+  await expect(jump).toHaveCount(0);
+  await expect(choices.nth(1)).toBeChecked();
+});

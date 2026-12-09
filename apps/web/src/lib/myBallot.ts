@@ -7,7 +7,8 @@ import { taiwanRegions } from '../data/taiwanRegions.ts';
 import type { BallotCategory, BallotItem, BallotMapping, BallotOffice, BallotSetting, MyBallotResult } from '../types/ballot.ts';
 import type { VotingRegionPreference } from '../votingRegion.tsx';
 
-export const localBallotEventKey = '2026-2026-11-28-local';
+import { localBallotEventKey } from './ballotEventKey.ts';
+export { localBallotEventKey } from './ballotEventKey.ts';
 const categories = ['general', 'lowland', 'highland'] as const;
 export const localBallotMappings = [
   ...ballotMappings2026, ...villageBallotMappings2026,

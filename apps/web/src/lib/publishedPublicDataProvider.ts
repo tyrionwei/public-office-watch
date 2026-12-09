@@ -16,6 +16,7 @@ import type {
   PublicPersonProfile,
   PublicRace,
 } from '../types/publicViews';
+import { isNationalUpcomingRace } from './homeRaceSelection.ts';
 import { buildLocalOfficeSummaryFromItems, filterPersonListItems } from './personData.ts';
 import type {
   HomePageData,
@@ -63,16 +64,6 @@ function mergeByKey<T>(items: T[], incoming: T[], getKey: (item: T) => string) {
   const byKey = new Map(items.map((item) => [getKey(item), item]));
   for (const item of incoming) byKey.set(getKey(item), item);
   return Array.from(byKey.values());
-}
-
-function isNationalRace(race: UpcomingRace) {
-  return (
-    race.raceType === 'president'
-    || race.raceType === 'vice_president'
-    || race.raceType === 'party_list_legislator'
-    || race.raceType === 'referendum'
-    || ['taiwan', 'region-taiwan', '全國', '臺灣', '台灣'].includes(race.regionId)
-  );
 }
 
 const referenceDataStaleTimeMs = 30 * 60 * 1000;
@@ -146,7 +137,7 @@ export function createPublishedPublicDataProvider(
   function getRelatedRaces(regionId: string) {
     const region = getStageRegion(regionId);
     const keys = new Set([regionId, region?.id, region?.publicRegionId].filter(Boolean));
-    return homeData.upcomingRaces.filter((race) => keys.has(race.regionId) || isNationalRace(race));
+    return homeData.upcomingRaces.filter((race) => keys.has(race.regionId) || isNationalUpcomingRace(race));
   }
 
   async function loadRelatedRaces(regionId: string) {

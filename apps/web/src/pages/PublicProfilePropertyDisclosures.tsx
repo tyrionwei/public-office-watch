@@ -8,7 +8,10 @@ import { ProfilePropertyDisclosures, propertyCitiesEn } from './PropertyDisclosu
 
 const directoryPath = propertyDisclosuresPath();
 
-export default function PublicProfilePropertyDisclosures({ personId }: { personId: string }) {
+export default function PublicProfilePropertyDisclosures({ personId, onFiling }: {
+  personId: string;
+  onFiling?: (filing: { personId: string; year: number; id: string }) => void;
+}) {
   const { language } = useI18n();
   const [result, setResult] = useState<{ personId: string; data: PropertyProfileShard | null }>();
   useEffect(() => {
@@ -20,6 +23,12 @@ export default function PublicProfilePropertyDisclosures({ personId }: { personI
     );
     return () => { active = false; };
   }, [personId]);
+
+  useEffect(() => {
+    if (result?.personId !== personId || !result.data) return;
+    const first = result.data.entries.filter((entry) => entry.personId === personId).sort((a, b) => b.year - a.year)[0];
+    if (first) onFiling?.({ personId, year: first.year, id: first.id });
+  }, [personId, result, onFiling]);
 
   if (result?.personId !== personId) return null;
   if (!result.data) {

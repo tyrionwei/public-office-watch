@@ -1,0 +1,221 @@
+{
+  "coverage": "targeted_cases_only",
+  "votes": [
+    {
+      "id": "11-3-27-20250829-appendix-1",
+      "session": 3,
+      "meeting": 27,
+      "date": "2025-08-29",
+      "title": "114 年度中央政府總預算追加預算案｜文化部保留提案第 79 案",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/03/27LCEWC03_110327.pdf",
+      "page": 67,
+      "reported": {
+        "yes": 57,
+        "no": 50,
+        "abstain": 0
+      }
+    },
+    {
+      "id": "11-3-27-20250829-appendix-2",
+      "session": 3,
+      "meeting": 27,
+      "date": "2025-08-29",
+      "title": "114 年度中央政府總預算追加預算案｜文化部保留提案第 86 案（更正）",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/03/27LCEWC03_110327.pdf",
+      "page": 68,
+      "reported": {
+        "yes": 58,
+        "no": 50,
+        "abstain": 0
+      }
+    },
+    {
+      "id": "11-3-27-20250829-appendix-3",
+      "session": 3,
+      "meeting": 27,
+      "date": "2025-08-29",
+      "title": "強化經濟社會及民生國安韌性特別條例第 3 條｜維持現行條文的共同修正動議",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/03/27LCEWC03_110327.pdf",
+      "page": 69,
+      "reported": {
+        "yes": 58,
+        "no": 50,
+        "abstain": 0
+      }
+    },
+    {
+      "id": "11-3-27-20250829-appendix-4",
+      "session": 3,
+      "meeting": 27,
+      "date": "2025-08-29",
+      "title": "強化經濟社會及民生國安韌性特別條例第 6 條｜共同修正動議",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/03/27LCEWC03_110327.pdf",
+      "page": 70,
+      "reported": {
+        "yes": 58,
+        "no": 50,
+        "abstain": 0
+      }
+    },
+    {
+      "id": "11-3-1-20250211-reconsideration",
+      "session": 3,
+      "meeting": 1,
+      "date": "2025-02-11",
+      "title": "公職人員選舉罷免法覆議案｜是否維持院會原決議",
+      "source": "https://ppg.ly.gov.tw/ppg/PublicationBulletinDetail/download/communique1/final/pdf/114/23/LCIDC01_1142301_00002.pdf",
+      "page": 6,
+      "reported": {
+        "yes": 60,
+        "no": 51,
+        "abstain": 0
+      },
+      "reportedInvalid": 0,
+      "decisionAxis": "maintain_resolution"
+    },
+    {
+      "id": "11-3-4-20250312-reconsideration-1",
+      "session": 3,
+      "meeting": 4,
+      "date": "2025-03-12",
+      "title": "114 年度中央政府總預算案覆議｜是否維持院會原決議",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/03/04LCEWC03_110304.pdf",
+      "page": 38,
+      "reported": {
+        "yes": 61,
+        "no": 51,
+        "abstain": 0
+      },
+      "reportedInvalid": 0,
+      "decisionAxis": "maintain_resolution"
+    },
+    {
+      "id": "11-3-4-20250312-reconsideration-2",
+      "session": 3,
+      "meeting": 4,
+      "date": "2025-03-12",
+      "title": "財政收支劃分法部分條文覆議｜是否維持院會原決議",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/03/04LCEWC03_110304.pdf",
+      "page": 39,
+      "reported": {
+        "yes": 61,
+        "no": 51,
+        "abstain": 0
+      },
+      "reportedInvalid": 0,
+      "decisionAxis": "maintain_resolution"
+    },
+    {
+      "id": "11-1-19-20240621-reconsideration-1",
+      "session": 1,
+      "meeting": 19,
+      "date": "2024-06-21",
+      "title": "立法院職權行使法修正部分條文覆議案",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/01/19LCEWC03_110119.pdf",
+      "page": 7,
+      "reported": {
+        "yes": 62,
+        "no": 51,
+        "abstain": 0
+      },
+      "reportedInvalid": 0,
+      "decisionAxis": "maintain_resolution"
+    },
+    {
+      "id": "11-1-19-20240621-reconsideration-2",
+      "session": 1,
+      "meeting": 19,
+      "date": "2024-06-21",
+      "title": "中華民國刑法增訂第141條之1等覆議案",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/01/19LCEWC03_110119.pdf",
+      "page": 9,
+      "reported": {
+        "yes": 62,
+        "no": 51,
+        "abstain": 0
+      },
+      "reportedInvalid": 0,
+      "decisionAxis": "maintain_resolution"
+    },
+    {
+      "id": "11-2-17-20250110-reconsideration",
+      "session": 2,
+      "meeting": 17,
+      "date": "2025-01-10",
+      "title": "憲法訴訟法第4、30、95條修正覆議案",
+      "source": "https://ppg.ly.gov.tw/ppg/PublicationBulletinDetail/download/communique1/final/pdf/114/15/LCIDC01_1141501_00002.pdf",
+      "page": 6,
+      "reported": {
+        "yes": 62,
+        "no": 51,
+        "abstain": 0
+      },
+      "reportedInvalid": 0,
+      "decisionAxis": "maintain_resolution",
+      "distinctElectronicVotes": {
+        "source": "https://ppg.ly.gov.tw/ppg/sittings/2025010807/details?meetingDate=114%2F01%2F10",
+        "times": [
+          "10:12",
+          "10:23",
+          "10:28"
+        ]
+      }
+    },
+    {
+      "id": "11-3-7-20250411-reconsideration",
+      "session": 3,
+      "meeting": 7,
+      "date": "2025-04-11",
+      "title": "警察人員人事條例第35條修正覆議案",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/03/07LCEWC03_110307.pdf",
+      "page": 5,
+      "reported": {
+        "yes": 62,
+        "no": 50,
+        "abstain": 0
+      },
+      "reportedInvalid": 0,
+      "decisionAxis": "maintain_resolution",
+      "distinctElectronicVotes": {
+        "source": "https://ppg.ly.gov.tw/ppg/sittings/2025040946/details?meetingDate=114%2F04%2F11",
+        "times": [
+          "10:12",
+          "10:14",
+          "10:16",
+          "10:17",
+          "10:20",
+          "10:21",
+          "10:28",
+          "10:31"
+        ]
+      }
+    },
+    {
+      "id": "11-4-12-20251205-reconsideration",
+      "session": 4,
+      "meeting": 12,
+      "date": "2025-12-05",
+      "title": "財政收支劃分法修正部分條文覆議案",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/04/12LCEWC03_110412.pdf",
+      "page": 16,
+      "reported": {
+        "yes": 59,
+        "no": 50,
+        "abstain": 0
+      },
+      "reportedInvalid": 0,
+      "decisionAxis": "maintain_resolution"
+    }
+  ],
+  "written": [
+    {
+      "id": "11-1-21-written-00260",
+      "session": 1,
+      "meeting": 21,
+      "name": "羅智強",
+      "title": "書面質詢｜國軍軍購裝備延期交付",
+      "source": "https://ppg.ly.gov.tw/ppg/SittingRelatedDocumentQuestionsEyReply/download/agenda1/02/pdf/11/01/21/LCEWA01_110121_00260.pdf#page=1",
+      "minutes": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/01/21LCEWC03_110121.pdf#page=36"
+    }
+  ]
+}

@@ -185,10 +185,10 @@ function PropertyComparisonRow({ entry, row, en }: { entry: PropertyRecord; row?
         <span className="min-w-0">
           <span className="block break-words font-semibold leading-tight text-fg">{row?.name ?? entry.name}</span>
           <span className="block text-[11px] leading-tight text-slate-400">{labelFor(entry, en)}</span>
-          {row && (row.amountUnderReview || row.excludedAnomalousAmounts) && <span className="block text-[10px] text-amber-300">{en ? 'Source warning' : '有金額警示'}</span>}
+
         </span>
         {row ? <>
-          <span aria-label={(en ? 'Estimated assets: ' : '推估資產：') + money(row.estimate)} className="break-all text-right text-[11px] font-semibold tabular-nums text-fg sm:text-sm">{numeric(row.estimate)}</span>
+          <span aria-label={(en ? 'Estimated assets: ' : '推估資產：') + money(row.estimate)} className="break-all text-right text-[11px] font-semibold tabular-nums text-fg sm:text-sm">{numeric(row.estimate)}{(row.amountUnderReview || row.excludedAnomalousAmounts) && <span className="block break-normal text-[10px] font-normal leading-tight text-amber-300">{row.amountUnderReview ? (en ? 'Under review' : '金額待核') : (en ? 'Exclusions' : '有金額排除')}</span>}</span>
           <span aria-label={[debt?.label, money(row.debt), debt?.badge].filter(Boolean).join(' ')} className="break-all text-right text-[11px] tabular-nums text-fg sm:text-sm">{numeric(row.debt)}{debt?.badge && <span className="block text-[10px] leading-none text-slate-400">{debt.badge}</span>}</span>
         </> : <span className="col-span-2 text-right text-xs text-slate-400">
           {entry.officials.length > 1 ? (en ? 'Version unconfirmed' : '版本待核') : (en ? 'PDF only' : '僅原件')}

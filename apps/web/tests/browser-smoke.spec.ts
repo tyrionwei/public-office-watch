@@ -913,11 +913,15 @@ test('detail routes use bounded page payloads with only reviewed supplemental re
 
 test('race heading omits duplicate translated status badges', { tag: '@mobile-ci' }, async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
+  await page.clock.setFixedTime(new Date('2026-11-28T07:59:00Z'));
   await page.goto('/elections/races/race-example-council');
 
   await expect(page.getByRole('heading', { name: '範例議員選舉' })).toBeVisible();
-  const badgeLabels = await page.locator('[data-race-badges] > span').allTextContents();
-  expect(badgeLabels).toEqual(['市議員', '已公告']);
+  await expect(page.locator('[data-race-badges] > span')).toHaveText(['市議員', '已公告']);
+
+  await page.clock.setFixedTime(new Date('2026-11-28T08:00:00Z'));
+  await page.reload();
+  await expect(page.locator('[data-race-badges] > span')).toHaveText(['市議員', '投票已結束']);
 });
 
 test('race load failures remain errors instead of becoming not-found pages', async ({ page }) => {

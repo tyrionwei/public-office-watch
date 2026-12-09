@@ -1,6 +1,7 @@
 import { hasCandidatePerson } from '../lib/candidateIdentity';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { isOpenVotingDate, isPollingClosedPendingResults } from '../lib/electionTiming';
 import { AppShell } from '../components/AppShell';
 import { CandidateComparisonPanel } from '../components/CandidateComparisonPanel';
 import { ElectionBreadcrumbs } from '../components/ElectionBreadcrumbs';
@@ -18,6 +19,7 @@ import { refreshConfiguredPublicDataProvider } from '../lib/publicDataProviderFa
 import type { PublicRaceDetailData } from '../lib/publicDataProvider';
 import { observeComparisonSources, type ComparisonGazetteState } from '../lib/releaseGazetteComparison';
 import { getPreviousPartyName, normalizePartyLabel, toPartyThemeKey } from '../lib/personData';
+import { comparisonAnchorId } from '../lib/socialSharing';
 import { groupRaceCandidates, isPresidentialTicketRace, type CandidateIncumbencyBadge } from '../lib/raceCandidateGroups';
 import { electionEventPath, electionsPath, personPath } from '../routes/routePaths';
 import { partyTheme } from '../styles/partyThemes';
@@ -61,6 +63,7 @@ export function RacePage() {
   const { raceId } = useParams();
   const safeRaceId = raceId ?? '';
   const [searchParams, setSearchParams] = useSearchParams();
+  const comparisonRegion = useRef<HTMLDivElement>(null);
   const [detail, setDetail] = useState<PublicRaceDetailData>({
     race: null,
     election: null,
@@ -291,8 +294,11 @@ export function RacePage() {
     : referendumQuestion?.result_status === 'not_passed'
       ? t('race.referendumNotPassed')
       : t('race.referendumPending');
-  const raceStatusLabel = translateRaceStatus(race.status, t);
-  const electionStatusLabel = election ? translateElectionStatus(election.status, t) : null;
+  const voteDate = race.voting_date ?? election?.voting_date ?? null;
+  const now = new Date();
+  const referendumAwaitingResult = isReferendumPending && !!voteDate && !isOpenVotingDate(voteDate, now);
+  const raceStatusLabel = isPollingClosedPendingResults(race.status, voteDate, now) ? t('elections.pollingClosed') : translateRaceStatus(race.status, t);
+  const electionStatusLabel = election ? (isPollingClosedPendingResults(election.status, election.voting_date, now) ? t('elections.pollingClosed') : translateElectionStatus(election.status, t)) : null;
 
   return (
     <AppShell>
@@ -361,9 +367,9 @@ export function RacePage() {
                 </div>
                 {isReferendumPending ? (
                   <div className="pixel-corners border border-signal/45 bg-signal/8 p-4" data-referendum-pending role="status">
-                    <p className="font-display text-xl text-signal">{t('race.referendumVotingPending')}</p>
+                    <p className="font-display text-xl text-signal">{t(referendumAwaitingResult ? 'race.referendumResultMissing' : 'race.referendumVotingPending')}</p>
                     <p className="mt-2 text-sm leading-6 text-slate-300">
-                      {t('race.referendumVotingPendingBody', { date: race.voting_date ?? t('race.voteDatePending') })}
+                      {t(referendumAwaitingResult ? 'race.referendumResultMissingBody' : 'race.referendumVotingPendingBody', { date: voteDate ?? t('race.voteDatePending') })}
                     </p>
                   </div>
                 ) : (
@@ -604,25 +610,42 @@ export function RacePage() {
               </p>
             </div>
           ) : null}
+          {isMobileViewport && selectedCandidates.length >= 2 ? (
+            <div className="pointer-events-none sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 mt-2 flex justify-end md:hidden">
+              <button
+                type="button"
+                aria-controls={comparisonAnchorId}
+                className="pointer-events-auto min-h-11 rounded border border-accent bg-panel px-4 text-sm font-semibold text-white shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                onClick={() => {
+                  comparisonRegion.current?.focus({ preventScroll: true });
+                  comparisonRegion.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+                }}
+              >
+                {language === 'en' ? `Compare ${selectedCandidates.length} candidates` : `看 ${selectedCandidates.length} 人比較`} <span aria-hidden="true">↓</span>
+              </button>
+            </div>
+          ) : null}
         </SectionPanel> : null}
 
         {!isReferendum && !isPartyList && selectedCandidates.length > 0 ? (
-          <CandidateComparisonPanel
-            candidates={selectedCandidates}
-            raceRoster={detail.candidates}
-            profiles={comparisonProfiles}
-            gazetteRace={comparisonMatches ? comparisonResult.gazette.race : null}
-            gazetteStatus={comparisonMatches ? comparisonResult.gazette.status : 'ready'}
-            loading={comparisonLoading}
-            error={comparisonError}
-            onRetry={() => setComparisonAttempt(value => value + 1)}
-            currentRaceId={race.race_id}
-            raceTitle={race.title}
-            raceOffice={translateRaceType(race.race_type, t)}
-            raceRegion={race.region_name ?? ''}
-            electionYear={election?.year ?? selectedCandidates[0]?.election_year ?? null}
-            onRemove={(personId) => updateComparison(personId, false)}
-          />
+          <div ref={comparisonRegion} role="region" aria-label={t('race.compareTitle')} tabIndex={-1} className="scroll-mt-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+            <CandidateComparisonPanel
+              candidates={selectedCandidates}
+              raceRoster={detail.candidates}
+              profiles={comparisonProfiles}
+              gazetteRace={comparisonMatches ? comparisonResult.gazette.race : null}
+              gazetteStatus={comparisonMatches ? comparisonResult.gazette.status : 'ready'}
+              loading={comparisonLoading}
+              error={comparisonError}
+              onRetry={() => setComparisonAttempt(value => value + 1)}
+              currentRaceId={race.race_id}
+              raceTitle={race.title}
+              raceOffice={translateRaceType(race.race_type, t)}
+              raceRegion={race.region_name ?? ''}
+              electionYear={election?.year ?? selectedCandidates[0]?.election_year ?? null}
+              onRemove={(personId) => updateComparison(personId, false)}
+            />
+          </div>
         ) : null}
 
         <SectionPanel title={t('race.sources')} eyebrow={t('race.publicData')}>

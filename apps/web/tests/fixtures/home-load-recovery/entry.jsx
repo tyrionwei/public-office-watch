@@ -15,7 +15,7 @@ function home(regionId = null) {
     regions: [],
     stageRegions: region ? [region] : [{ id: 'taipei', publicRegionId: 'taipei', label: '臺北市', level: 'county_city', parentId: null }, { id: 'new-taipei-city', publicRegionId: 'new-taipei-city', label: '新北市', level: 'county_city', parentId: null }],
     stageRegionSummaries: [],
-    upcomingRaces: [{ id: 'race-' + raceId, title: 'Race ' + raceId, region: regionId ?? '全國', regionId: regionId ?? '', date: '2026-11-28', status: 'upcoming', raceType: regionId ? 'local_chief' : 'legislator' }],
+    upcomingRaces: [{ id: 'race-' + raceId, title: 'Race ' + raceId, region: regionId ?? '全國', regionId: regionId ?? '', date: '2026-11-28', status: 'upcoming', raceType: regionId ? 'local_chief' : 'president' }],
     candidateSummaries: [], seatDistribution: seats, dataPrinciples: [],
   };
 }

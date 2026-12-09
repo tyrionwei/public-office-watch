@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { canonicalRaceId } from './data/raceAliases.mjs';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import { GlobalChatWidget } from './components/GlobalChatWidget';
 import { LanguageProvider, useI18n } from './i18n';
 import { RouteMetadata } from './components/RouteMetadata';
@@ -147,7 +148,7 @@ function AppRoutes({
           <Route path={electionsPath()} element={<ElectionsPage />} />
           <Route path="/elections/events/:eventKey" element={<ElectionEventPage />} />
           {PublicPropertyDisclosuresPage ? <Route path={propertyDisclosuresPath()} element={<PublicPropertyDisclosuresPage />} /> : null}
-          <Route path="/elections/races/:raceId" element={<RacePage />} />
+          <Route path="/elections/races/:raceId" element={<CanonicalRaceRoute />} />
           <Route path={partiesPath()} element={<PartiesPage />} />
           <Route path="/parties/:partySlug" element={<PartyPage />} />
           <Route path={dataGuidancePath()} element={<DataGuidancePage />} />
@@ -221,3 +222,12 @@ function App() {
 }
 
 export default App;
+
+function CanonicalRaceRoute() {
+  const { raceId } = useParams();
+  const { search, hash } = useLocation();
+  const canonical = raceId ? canonicalRaceId(raceId) : null;
+  return canonical && canonical !== raceId
+    ? <Navigate to={{ pathname: '/elections/races/' + canonical, search, hash }} replace />
+    : <RacePage />;
+}

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export async function startHomeLoadFixture() {
+export async function startHomeLoadFixture({ electionScope = false } = {}) {
   const fixture = dirname(fileURLToPath(import.meta.url));
   const web = resolve(fixture, '../../..');
   const out = await mkdtemp(resolve(tmpdir(), 'pow-home-load-'));
@@ -31,7 +31,16 @@ export async function startHomeLoadFixture() {
     'components/TaiwanStageSelect': `import React from 'react';export const TaiwanStageSelect=({onSelectRegion})=>React.createElement('div',null,React.createElement('button',{onClick:()=>onSelectRegion('taipei')},'Alpha'),React.createElement('button',{onClick:()=>onSelectRegion('new-taipei-city')},'Beta'));`,
     'lib/personData': `export const normalizePartyLabel=value=>value;export const toPartyThemeKey=()=> 'other';`,
   };
-  await writeFile(resolve(out, 'index.html'), `<!doctype html><html><body><div id="root"></div><script type="module" src="/@fs/${fixture}/entry.jsx"></script></body></html>`);
+  const entry = electionScope ? 'election-scope-entry.jsx' : 'entry.jsx';
+  if (electionScope) {
+    delete modules['components/HomeElectionSpotlight'];
+    delete modules['components/MobileMyElection'];
+    modules.votingRegion = 'export const useVotingRegion=()=>({preference:location.search.includes("myElection=yes") ? {county:{id:"taipei-city",label:"Taipei"}} : null});';
+    for (const name of ['MobilePostElection', 'MyBallots', 'MyPollingPlace']) modules['components/' + name] = 'export const ' + name + '=()=>null;';
+    modules['lib/publicDataProviderFactory'] = 'export const refreshConfiguredPublicDataProvider=async()=>undefined;';
+    modules['lib/publicData'] = 'export const publicDataProvider=new Proxy({}, {get: (_, key) => window.__electionScopeProvider[key]});';
+  }
+  await writeFile(resolve(out, 'index.html'), `<!doctype html><html><body><div id="root"></div><script type="module" src="/@fs/${fixture}/${entry}"></script></body></html>`);
   const server = await createServer({
     configFile: false, envDir: out, root: out, cacheDir: resolve(out, 'cache'), publicDir: false,
     plugins: [{ name: 'home-load-isolated-modules', enforce: 'pre',

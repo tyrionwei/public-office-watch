@@ -1,3 +1,4 @@
+import type { GeneralElectionAnnouncement } from './generalElection';
 import type { PollingPlace } from '../types/pollingPlace';
 import type { CandidateLifecycleEvent } from '../types/candidateLifecycle';
 import type { RegionCard, UpcomingRace } from '../data/mockHomeData';
@@ -56,6 +57,7 @@ export type HomeSeatCount = {
 export type HomePageData = {
   candidateLoadError?: boolean;
   ticker: HomeTicker;
+  generalElection?: GeneralElectionAnnouncement | null;
   regions: RegionCard[];
   stageRegions: StageRegionNode[];
   stageRegionSummaries: StageRegionSummary[];

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, useTransition } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { HomeElectionSpotlight } from '../components/HomeElectionSpotlight';
@@ -10,15 +10,25 @@ import { TaiwanStageSelect } from '../components/TaiwanStageSelect';
 import { taiwanRegions } from '../data/taiwanRegions';
 import { useI18n } from '../i18n';
 import { selectHomeRegionId, selectHomeRelatedRaces } from '../lib/homeRaceSelection';
+import { isOpenVotingDate } from '../lib/electionTiming';
 import { publicDataProvider } from '../lib/publicData';
 import { normalizeTaiwanText } from '../lib/taiwanText';
 import { useSelectedRegion } from '../selectedRegion';
 import { useVotingRegion } from '../votingRegion';
 
 const NATIONAL_REGION_QUERY = 'national';
+const desktopMapQuery = '(min-width: 768px)';
+function subscribeDesktopMap(callback: () => void) {
+  const media = window.matchMedia(desktopMapQuery);
+  media.addEventListener('change', callback);
+  return () => media.removeEventListener('change', callback);
+}
+const readDesktopMap = () => window.matchMedia(desktopMapQuery).matches;
+const noServerMap = () => false;
 
 export function HomePage() {
   const { t } = useI18n();
+  const showDesktopMap = useSyncExternalStore(subscribeDesktopMap, readDesktopMap, noServerMap);
   const { selectedRegionId: storedRegionId, setSelectedRegionId } = useSelectedRegion();
   const { preference: votingRegionPreference } = useVotingRegion();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -84,10 +94,11 @@ export function HomePage() {
   const selectedRegionId = selectHomeRegionId(homeData.stageRegions, requestedHomeRegionId)
     ?? (taiwanRegions.some((region) => region.slug === requestedHomeRegionId) ? requestedHomeRegionId : null);
   const isNationalView = selectedRegionId === null;
-  const relatedRaces = selectHomeRelatedRaces(homeData, selectedRegionId);
+  const now = new Date();
+  const relatedRaces = selectHomeRelatedRaces(homeData, selectedRegionId, now);
   const myElectionRegionId = selectHomeRegionId(myElectionData.stageRegions, votingCountyId)
     ?? (taiwanRegions.some((region) => region.slug === votingCountyId) ? votingCountyId : null);
-  const myElectionRaces = selectHomeRelatedRaces(myElectionData, myElectionRegionId);
+  const myElectionRaces = selectHomeRelatedRaces(myElectionData, myElectionRegionId, now);
   const [, startTransition] = useTransition();
 
   const selectedRegionNode = selectedRegionId
@@ -144,7 +155,7 @@ export function HomePage() {
   }, [searchParams, setSearchParams, setSelectedRegionId, startTransition, votingCountyId]);
 
   return (
-    <AppShell ticker={!homeLoading && !homeLoadError ? homeData.ticker : undefined} tickerMobileHidden>
+    <AppShell ticker={!homeLoading && !homeLoadError && isOpenVotingDate(homeData.ticker.date, now) ? homeData.ticker : undefined} tickerMobileHidden showDesktopVotingRegion>
       {homeLoading ? <p role="status" className="mb-3 text-sm text-slate-400">{t('office.loading')}</p> : null}
       {homeLoadError || myElectionLoadError || homeData.candidateLoadError || (votingCountyId && myElectionData.candidateLoadError) ? (
         <div role="alert" className="mb-3 border border-rose-300/55 bg-rose-400/10 p-3 text-sm text-rose-100">
@@ -157,6 +168,7 @@ export function HomePage() {
           <MobileMyElection
             preference={votingRegionPreference}
             ticker={myElectionData.ticker}
+            generalElection={myElectionData.generalElection}
             races={myElectionRaces}
             candidateSummaries={myElectionData.candidateSummaries ?? []}
             loading={myElectionLoading}
@@ -178,17 +190,18 @@ export function HomePage() {
         data-home-research-grid
         className={`${showMobileBrowse ? 'grid' : 'hidden md:grid'} gap-3 xl:min-h-[880px] xl:grid-cols-[minmax(420px,0.95fr)_minmax(480px,1.08fr)_minmax(300px,0.75fr)] xl:items-stretch`}
       >
-        <section className="hidden min-w-0 md:block xl:h-full">
+        {showDesktopMap ? <section className="hidden min-w-0 md:block xl:h-full">
           <TaiwanStageSelect
             regions={homeData.stageRegions}
             selectedRegionId={selectedRegionId}
             onSelectRegion={handleSelectRegion}
           />
-        </section>
+        </section> : null}
 
         <section data-mobile-browse-results={showMobileBrowse ? '' : undefined} className="min-w-0 xl:h-full">
           <HomeElectionSpotlight
             races={relatedRaces}
+            generalElection={homeData.generalElection}
             regionNode={selectedRegionNode}
             regionSummary={selectedRegionSummary}
             national={isNationalView}

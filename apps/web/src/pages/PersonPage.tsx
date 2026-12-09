@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CandidateSpriteCreditLink } from '../components/CandidateSpriteCreditLink';
@@ -11,6 +11,8 @@ import { PlatformFulfillmentList } from '../components/PlatformFulfillmentList';
 import { LegalStatusHelp } from '../components/LegalStatusHelp';
 import { LegalRecordSummary } from '../components/LegalRecordSummary';
 import { SectionPanel } from '../components/SectionPanel';
+import { readLegislativeProfileIds } from '../lib/legislativeProfiles';
+import { LegislativeWorkPanel } from '../components/LegislativeWorkPanel';
 import {
   pickDefaultCandidateSprite,
   pickPersonCandidateSprite,
@@ -30,7 +32,7 @@ import { platformClaimsForCandidate } from '../lib/candidatePlatform';
 import type { FeedbackSectionKey } from '../lib/personFeedback';
 import { getCandidateElectionLabel, getPartyChangeAffiliations, getPersonDisplayPosition, normalizePartyLabel, toPartyThemeKey } from '../lib/personData';
 import { educationProfileItems, experienceProfileItems } from '../lib/profileResume';
-import { dataGuidancePath, peoplePath, personPath } from '../routes/routePaths';
+import { dataGuidancePath, peoplePath, personPath, propertyDisclosuresPath } from '../routes/routePaths';
 import { partyTheme } from '../styles/partyThemes';
 import type { PublicCandidate, PublicPersonClaim, PublicPersonFamilyLink, PublicPersonPartyAffiliation } from '../types/publicViews';
 
@@ -505,6 +507,15 @@ function PlatformClaimCard({
   );
 }
 
+const mobileProfileQuery = '(max-width: 767px)';
+function subscribeProfileViewport(onChange: () => void) {
+  const query = window.matchMedia(mobileProfileQuery);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+function mobileProfileViewport() { return window.matchMedia(mobileProfileQuery).matches; }
+const profileJumpClass = 'inline-flex min-h-11 items-center rounded border border-line px-3 text-sm font-semibold text-accent hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
+
 export function PersonPage() {
   const { language, t } = useI18n();
   const birthDateYearOnly = useBirthDateDisplay();
@@ -515,6 +526,18 @@ export function PersonPage() {
   const [retryVersion, setRetryVersion] = useState(0);
   const [feedbackRequest, setFeedbackRequest] = useState<{ section: FeedbackSectionKey; version: number } | null>(null);
   const loading = loadedPersonId !== safePersonId;
+  const compact = useSyncExternalStore(subscribeProfileViewport, mobileProfileViewport, () => false);
+  const [legislatorId, setLegislatorId] = useState('');
+  const [filing, setFiling] = useState<{ personId: string; year: number; id: string } | null>(null);
+  const [portraitFailure, setPortraitFailure] = useState<{ id: string; src: string } | null>(null);
+  useEffect(() => {
+    if (!safePersonId || loading) return;
+    let active = true;
+    readLegislativeProfileIds().then((ids) => {
+      if (active) setLegislatorId(ids.has(safePersonId) ? safePersonId : '');
+    }).catch(() => { if (active) setLegislatorId(''); });
+    return () => { active = false; };
+  }, [safePersonId, loading]);
   const [familyLinkResult, setFamilyLinkResult] = useState<{
     personId: string; links: PublicPersonFamilyLink[]; failed: boolean;
   } | null>(null);
@@ -578,6 +601,10 @@ export function PersonPage() {
   const portraitSrc = person
     ? personSprite ?? primaryPhotoUrl ?? pickDefaultCandidateSprite(person.name, person.gender, officialBirthDate)
     : xiezhiMascotSprite;
+  const portraitFailed = portraitFailure?.id === safePersonId && portraitFailure?.src === portraitSrc;
+  const filingPath = filing?.personId === safePersonId
+    ? propertyDisclosuresPath() + '?' + new URLSearchParams({ year: String(filing.year), filing: filing.id })
+    : null;
   const usesMascotFallback = Boolean(person && !primaryPhotoUrl && portraitSrc === xiezhiMascotSprite);
   const usesDemographicFallback = Boolean(person && !personSprite && !primaryPhotoUrl && portraitSrc !== xiezhiMascotSprite);
   const portraitFallbackLabel = usesMascotFallback
@@ -656,39 +683,40 @@ export function PersonPage() {
       >
         {person && profile ? (
           <div className="flex flex-col gap-4">
-            <section data-person-profile-hero className="grid grid-cols-[96px_minmax(0,1fr)] gap-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
-              <figure className="space-y-2">
-                <div className="pixel-corners relative flex min-h-[112px] items-end justify-center border border-line/70 bg-bg/40 p-2 sm:min-h-[156px] sm:p-3 lg:min-h-[220px] lg:p-4">
-                  <img
+            <section data-person-profile-hero className="grid grid-cols-[80px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+              <figure className="space-y-1 md:row-span-2">
+                <div className="pixel-corners relative flex min-h-[82px] items-end justify-center border border-line/70 bg-bg/40 p-2 sm:min-h-[156px] sm:p-3 lg:min-h-[220px] lg:p-4">
+                  {portraitFailed ? (
+                    <svg data-person-portrait-fallback aria-hidden="true" focusable="false" viewBox="0 0 24 24" className="m-auto size-12 fill-current text-slate-400">
+                      <path d="M9 4h6v2h2v6h-2v2H9v-2H7V6h2zm-4 15v-3h14v3h2v2H3v-2z" />
+                    </svg>
+                  ) : <img
+                    key={safePersonId + portraitSrc}
                     src={portraitSrc}
+                    onError={() => setPortraitFailure({ id: safePersonId, src: portraitSrc })}
                     alt={personSprite || primaryPhotoUrl ? person.name : portraitFallbackLabel ?? ''}
-                    className="max-h-[96px] w-auto object-contain object-bottom [image-rendering:pixelated] sm:max-h-[134px] lg:max-h-[190px]"
-                  />
-                  {portraitFallbackLabel ? (
+                    className="max-h-[78px] w-auto object-contain object-bottom [image-rendering:pixelated] sm:max-h-[134px] lg:max-h-[190px]"
+                  />}
+                  {!portraitFailed && portraitFallbackLabel ? (
                     <span className="absolute left-2 top-2 border border-accent/50 bg-panel/90 px-2 py-1 text-[10px] text-accent">
                       {portraitFallbackLabel}
                     </span>
                   ) : null}
                 </div>
                 {personSprite ? <figcaption><CandidateSpriteCreditLink personId={person.person_id} /></figcaption> : null}
-                {portraitFallbackDescription ? (
+                {!portraitFailed && portraitFallbackDescription ? (
                   <figcaption className="text-xs leading-5 text-slate-400">
                     {portraitFallbackDescription}
                   </figcaption>
                 ) : null}
               </figure>
 
-              <div>
+              <div className="min-w-0 self-center">
                 {person.role_label.trim() !== displayPosition.trim() ? <p className="text-xs uppercase tracking-[0.22em] text-slate-500">{person.role_label}</p> : null}
                 <h2 className="mt-2 break-words font-display text-3xl text-white sm:text-4xl">{person.name}</h2>
                 <p className="mt-3 text-sm leading-6 text-slate-300">{displayPosition}</p>
-                <p className="mt-2 max-w-3xl text-[11px] leading-5 text-slate-500">
-                  {t('person.dataQualityNote')}{' '}
-                  <Link className="text-accent hover:text-white" to={dataGuidancePath()}>
-                    {t('person.qualityDetails')} →
-                  </Link>
-                </p>
-                <div className="col-span-2 mt-4 grid grid-cols-2 gap-2 sm:col-span-1 sm:gap-3 xl:grid-cols-4">
+              </div>
+              <dl data-person-meta className="col-span-2 grid min-w-0 grid-cols-2 gap-2 max-md:[&>div]:p-2.5 md:col-start-2 md:col-span-1 md:gap-3 xl:grid-cols-4">
                   <HudStatCard
                     label={t('person.party')}
                     value={
@@ -703,11 +731,24 @@ export function PersonPage() {
                   <HudStatCard label={t('person.region')} value={person.region_name ?? person.district ?? t('person.unspecified')} />
                   <HudStatCard label={t('person.status')} value={<span className={person.status === 'current' ? 'text-signal' : 'text-white'}>{t(person.status === 'current' ? 'people.status.current' : person.status === 'candidate' ? 'people.status.candidate' : person.status === 'former' ? 'people.status.former' : 'people.status.other')}</span>} />
                   <HudStatCard label={t('person.updated')} value={formatUpdatedAt(latestProfileUpdate, language, t('person.awaitingSync'))} />
-                </div>
-              </div>
+              </dl>
             </section>
 
-            <SectionPanel title={t('person.basicTitle')} eyebrow={t('person.basicEyebrow')}>
+            {(legislatorId === safePersonId || profile.candidate_records.length > 0 || filingPath) && (
+              <nav aria-label={language === 'en' ? 'On this profile' : '人物資料捷徑'} className="flex flex-wrap gap-2">
+                {legislatorId === safePersonId && <a className={profileJumpClass} href="#legislative-work">{language === 'en' ? 'Legislative work' : '立院工作'}</a>}
+                {profile.candidate_records.length > 0 && <a className={profileJumpClass} href="#candidacies">{language === 'en' ? 'Elections & platforms' : '參選與政見'}</a>}
+                {filingPath && <Link className={profileJumpClass} to={filingPath}>{language === 'en' ? 'Asset disclosures' : '財產申報'}</Link>}
+              </nav>
+            )}
+
+            <section className="pixel-corners border border-line/70 bg-panel/55">
+              <details key={safePersonId} open={!compact} data-person-basics>
+                <summary className="min-h-11 cursor-pointer px-4 py-3 text-accent marker:text-accent sm:px-5">
+                  <h3 className="inline font-display text-base text-white sm:text-xl">{t('person.basicTitle')}</h3>
+                  <span className="ms-2 text-xs text-slate-400">{t('person.affiliationsTitle')}</span>
+                </summary>
+                <div className="px-4 pb-4 sm:px-5">
               <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
                 <dl className="grid content-start gap-3 sm:grid-cols-2">
                   {basicFacts.map(([label, value]) => (
@@ -723,7 +764,9 @@ export function PersonPage() {
                   <PartyAffiliationList affiliations={partyAffiliations} currentParty={person.party} />
                 </div>
               </div>
-            </SectionPanel>
+                </div>
+              </details>
+            </section>
 
             {identityRecords.length > 1 ? (
               <SectionPanel title={t('person.identitiesTitle')} eyebrow={t('person.identitiesEyebrow')}>
@@ -741,6 +784,9 @@ export function PersonPage() {
               </SectionPanel>
             ) : null}
 
+            <div id="legislative-work" tabIndex={-1} className="scroll-mt-4 empty:hidden"><LegislativeWorkPanel key={safePersonId} personId={safePersonId} /></div>
+
+            <div id="candidacies" tabIndex={-1} className="scroll-mt-4">
             <SectionPanel title={t('person.candidaciesTitle')} eyebrow={t('person.candidaciesEyebrow')}>
               {profile.candidate_records.length > 0 ? (
                 <div className="grid gap-3 md:grid-cols-2">
@@ -804,6 +850,7 @@ export function PersonPage() {
                 <DataStateNotice kind="uncollected">{t('person.noCandidacies')}</DataStateNotice>
               )}
             </SectionPanel>
+            </div>
 
             {partyOffices.length > 0 ? (
               <SectionPanel title={t('person.partyOfficesTitle')} eyebrow={t('person.partyOfficesEyebrow')}>
@@ -846,7 +893,7 @@ export function PersonPage() {
               </SectionPanel>
             </div>
 
-            {ProfilePublicPropertyDisclosures && <Suspense fallback={null}><ProfilePublicPropertyDisclosures personId={safePersonId} /></Suspense>}
+            {ProfilePublicPropertyDisclosures && <Suspense fallback={null}><ProfilePublicPropertyDisclosures personId={safePersonId} onFiling={setFiling} /></Suspense>}
             <div className="grid gap-4 xl:grid-cols-3">
               <div data-person-mobile-finance className="order-2 md:order-none">
                 <SectionPanel title={t('person.financeTitle')} eyebrow={t('person.financeEyebrow')}>
@@ -905,6 +952,15 @@ export function PersonPage() {
 
             <div data-person-mobile-sources className="order-5 md:order-none">
               <SectionPanel title={t('person.sourcesTitle')} eyebrow={t('person.sourcesEyebrow')}>
+                <details key={safePersonId} open={!compact} className="mb-3">
+                  <summary className="min-h-11 cursor-pointer py-3 text-sm text-accent">{language === 'en' ? 'How to read these sources' : '如何解讀本站資料'}</summary>
+                <p className="mb-2 max-w-3xl text-sm leading-6 text-slate-300">
+                  {t('person.dataQualityNote')}{' '}
+                  <Link className="text-accent hover:text-white" to={dataGuidancePath()}>
+                    {t('person.qualityDetails')} →
+                  </Link>
+                </p>
+                </details>
                 {profileSources.length > 0 ? (
                   <>
                     {profileSources.length > visibleProfileSources.length ? (

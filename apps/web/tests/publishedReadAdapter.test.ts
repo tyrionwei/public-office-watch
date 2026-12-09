@@ -290,6 +290,7 @@ test('adapter surfaces database errors', async () => {
 
 test('home page adds plain registration names only for its 2026 races', async () => {
   const ticker = { election_id: 'election-1', election_name: '測試選舉' };
+  const generalElection = { election_id: 'general-2028', election_name: '總統副總統選舉', voting_date: '2028-01-15', election_type: 'presidential', status: 'announced' };
   const regionSummary = { region_id: 'region-taipei', region_name: '臺北市' };
   const region = { region_id: 'region-taipei', name: '臺北市', slug: 'taipei' };
   const race = { race_id: 'race-1', title: '臺北市長', voting_date: '2026-11-28' };
@@ -303,6 +304,7 @@ test('home page adds plain registration names only for its 2026 races', async ()
     release_id: 'release-1',
     published_at: '2026-08-27T00:00:00Z',
     ticker_rows: [ticker],
+    general_election_row: generalElection,
     region_summary_rows: [regionSummary],
     region_rows: [region],
     race_rows: [race],
@@ -321,6 +323,7 @@ test('home page adds plain registration names only for its 2026 races', async ()
     releaseId: 'release-1',
     publishedAt: '2026-08-27T00:00:00Z',
     tickerRows: [ticker],
+    generalElectionRow: generalElection,
     regionSummaryRows: [regionSummary],
     regionRows: [region],
     raceRows: [race],

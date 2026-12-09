@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NextGeneralElectionPreview } from '../components/NextGeneralElectionPreview';
+import { generalElectionPreviewYear, hasAnnouncedGeneralElectionDate } from '../lib/generalElection';
+import { isDatedVoting, isPollingClosedPendingResults } from '../lib/electionTiming';
 import { AppShell } from '../components/AppShell';
 import { HudStatCard } from '../components/HudStatCard';
 import { PixelFrame } from '../components/PixelFrame';
@@ -63,7 +66,13 @@ export function ElectionsPage() {
 
   const events = buildElectionEvents(indexData.elections, [], indexData.raceSummaries);
   const eventGroups = groupEventsByYear(events, t('elections.unknownYear'), language);
-  const upcomingEvents = events.filter((event) => ['active', 'upcoming', 'announced'].includes(event.status));
+  const now = new Date();
+  const isUpcoming = (event: (typeof events)[number]) => isDatedVoting(event.status, event.votingDate, now);
+  const upcomingEvents = events.filter(isUpcoming);
+  const generalDatePublished = indexData.elections.some(election => (
+    hasAnnouncedGeneralElectionDate(election)
+    && election.voting_date.startsWith(`${generalElectionPreviewYear}-`)
+  ));
   const totalRaces = events.reduce((total, event) => total + event.raceCount, 0);
   const listSeparator = language === 'en' ? ', ' : '、';
   const summarizeSources = (event: (typeof events)[number]) => {
@@ -96,6 +105,7 @@ export function ElectionsPage() {
           </div>
         </PixelFrame>
 
+        {!loading && !loadError && !generalDatePublished ? <NextGeneralElectionPreview /> : null}
         {loadError ? (
           <PixelFrame title={t('elections.loadErrorTitle')}>
             <p role="alert" className="text-sm text-slate-300">{t('app.loadError')}</p>
@@ -117,8 +127,8 @@ export function ElectionsPage() {
                         <h2 className="mt-2 font-display text-2xl text-white">{translateElectionEventTitle(event, t)}</h2>
                         <p className="mt-2 text-sm leading-6 text-slate-400">{t('elections.sourceData', { source: summarizeSources(event) })}</p>
                       </div>
-                      <span className={['active', 'upcoming', 'announced'].includes(event.status) ? 'pixel-corners border border-signal/55 bg-signal/10 px-2 py-1 text-xs text-signal' : 'pixel-corners border border-line/70 bg-panelAlt/45 px-2 py-1 text-xs text-slate-300'}>
-                        {translateElectionStatus(event.status, t)}
+                      <span className={isUpcoming(event) ? 'pixel-corners border border-signal/55 bg-signal/10 px-2 py-1 text-xs text-signal' : 'pixel-corners border border-line/70 bg-panelAlt/45 px-2 py-1 text-xs text-slate-300'}>
+                        {isPollingClosedPendingResults(event.status, event.votingDate, now) ? t('elections.pollingClosed') : translateElectionStatus(event.status, t)}
                       </span>
                     </div>
                     <div className="mt-4 grid grid-cols-1 gap-3 text-sm text-slate-300 md:grid-cols-3">

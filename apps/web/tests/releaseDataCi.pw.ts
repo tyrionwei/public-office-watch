@@ -2,14 +2,55 @@ import { expect, test } from '@playwright/test';
 
 test('official election results open the reviewed policy and link to its source', async ({ page }) => {
   await page.goto('/elections');
-  await page.locator('main a[href="/elections/2026-results"]').click();
+  const main = page.getByRole('main');
+  const results = main.getByRole('link', { name: '2026 正式當選與公報政見', exact: true });
+  await expect(main.getByRole('link', { name: '查看 2026 地方選舉結果', exact: true })).toHaveAttribute('href', '/elections/2026-results');
+  await results.click();
   await expect(page.getByRole('heading', { name: '2026 正式當選與公報政見' })).toBeVisible();
   await page.getByLabel('查姓名或選區').fill('李玫');
   await expect(page.getByRole('status').filter({ hasText: '符合筆數' })).toHaveText('符合筆數：1');
-  const result = page.getByRole('listitem').filter({ hasText: '3 李玫' });
-  await expect(result.getByRole('link', { name: '官方公報原頁' })).toHaveAttribute('href', /^https:\/\/eebulletin\.cec\.gov\.tw\/.+#page=1$/u);
+  const result = page.getByRole('listitem').filter({
+    has: page.getByRole('heading', { name: '李玫', exact: true }),
+  });
+  await expect(result).toContainText(/\b3 號/u);
+  const gazetteLink = result.getByRole('link', { name: '官方公報原頁', exact: true });
+  await expect(gazetteLink).toBeHidden();
+  await result.getByText('官方來源', { exact: true }).click();
+  await expect(gazetteLink).toBeVisible();
+  await expect(gazetteLink).toHaveAttribute('href', /^https:\/\/eebulletin\.cec\.gov\.tw\/.+#page=1$/u);
   await result.getByText('展開公報政見', { exact: true }).click();
   await expect(result.getByText('教育願景三支箭', { exact: false }).first()).toBeVisible();
+});
+
+test('Yunlin official result keeps the proclamation vote count and links the separate recount', async ({ page }) => {
+  await page.goto('/elections/2026-results');
+  await page.getByLabel('查姓名或選區').fill('劉建國');
+  const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: '劉建國', exact: true }) });
+  await expect(card).toContainText('178,357');
+  await expect(card.getByRole('link', { name: '法院說明', exact: true })).toHaveAttribute(
+    'href', 'https://www.judicial.gov.tw/tw/cp-1888-1658716-5fe41-1.html',
+  );
+});
+
+test('Yunlin mobile constituency keeps the winner and the separate court notice together', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2026-12-09T01:00:00Z'));
+  await page.addInitScript(() => {
+    localStorage.setItem('public-office-watch.voting-region-preference.v1', JSON.stringify({
+      county: { id: '10009', name: '雲林縣' },
+      source: 'manual',
+      confirmedAt: '2026-11-20T00:00:00Z',
+    }));
+  });
+  await page.goto('/');
+  const mayor = page.locator('[data-mobile-official-results]').locator('section').filter({
+    has: page.getByRole('heading', { name: /^縣市長/u }),
+  });
+  await expect(mayor.getByText('劉建國', { exact: false })).toBeVisible();
+  await expect(mayor.getByRole('link', { name: /正式當選公告/u })).toHaveAttribute('href', 'https://web.cec.gov.tw/central/article/66572');
+  await expect(mayor.getByRole('link', { name: '另有重新計票程序 · 法院說明', exact: true })).toHaveAttribute(
+    'href', 'https://www.judicial.gov.tw/tw/cp-1888-1658716-5fe41-1.html',
+  );
 });
 
 test('mobile asset disclosures filter by office and district and restore a sorted share link', async ({ page }) => {

@@ -378,6 +378,10 @@ export function createPublishedPublicDataBridge(
       if (stageRegions.length > 0) rememberRegions(stageRegions);
       return {
         ticker: mapTicker(rows.tickerRows[0]),
+        generalElection: rows.generalElectionRow ? {
+          ...rows.generalElectionRow,
+          name: rows.generalElectionRow.election_name,
+        } : null,
         regions: rows.regionSummaryRows.map(mapRegionCard),
         stageRegions,
         stageRegionSummaries: rows.regionSummaryRows.map(mapRegionSummary),

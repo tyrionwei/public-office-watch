@@ -34,6 +34,9 @@ export async function startHomeLoadFixture({ electionScope = false } = {}) {
   const entry = electionScope ? 'election-scope-entry.jsx' : 'entry.jsx';
   if (electionScope) {
     delete modules['components/HomeElectionSpotlight'];
+    delete modules['components/MobileMyElection'];
+    modules.votingRegion = 'export const useVotingRegion=()=>({preference:location.search.includes("myElection=yes") ? {county:{id:"taipei-city",label:"Taipei"}} : null});';
+    for (const name of ['MobilePostElection', 'MyBallots', 'MyPollingPlace']) modules['components/' + name] = 'export const ' + name + '=()=>null;';
     modules['lib/publicDataProviderFactory'] = 'export const refreshConfiguredPublicDataProvider=async()=>undefined;';
     modules['lib/publicData'] = 'export const publicDataProvider=new Proxy({}, {get: (_, key) => window.__electionScopeProvider[key]});';
   }

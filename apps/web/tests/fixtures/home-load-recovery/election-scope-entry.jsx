@@ -17,22 +17,28 @@ const local = {
 const presidential = {
   ...national, id: 'presidential-race', title: '2028 總統副總統選舉', raceType: 'president', date: '2028-01-15',
 };
-function snapshot(race) {
+const mayor = { ...local, id: 'taipei-mayor', electionId: 'local-office', title: '臺北市長選舉', raceType: 'municipality_mayor', date: '2027-12-01' };
+const params = new URLSearchParams(window.location.search);
+const presidentialStatus = params.get('presidential');
+const presidentialElection = {
+  election_id: 'general-2028', name: '2028 總統副總統選舉', year: 2028, election_type: 'presidential',
+  voting_date: '2028-01-15', status: presidentialStatus,
+};
+function snapshot(race, generalElection = null) {
   return {
     ticker: race ? { title: race.title, date: race.date, electionId: race.electionId } : { title: '', date: '', electionId: null },
+    generalElection,
     regions: [], stageRegions: [taipei], stageRegionSummaries: [],
-    upcomingRaces: race === national ? [presidential, national] : race ? [race] : [], candidateSummaries: [], seatDistribution: [], dataPrinciples: [],
+    upcomingRaces: race === national ? [presidential, national] : race === local && params.has('mixed') ? [mayor, local] : race ? [race] : [], candidateSummaries: [], seatDistribution: [], dataPrinciples: [],
   };
 }
 window.__electionScopeProvider = {
   getHomePageData: () => snapshot(),
-  loadHomePageData: async (region) => snapshot(region === 'taipei-city' ? local : national),
+  loadHomePageData: async (region) => presidentialStatus ? snapshot(null, presidentialElection)
+    : snapshot(region === 'taipei-city' ? local : national),
   loadRaceDetail: async () => ({ referendumQuestion: null }),
   loadElectionIndex: async () => ({
-    elections: [{
-      election_id: 'general-2028', name: '2028 總統副總統選舉', year: 2028, election_type: 'presidential',
-      voting_date: '2028-01-15', status: new URLSearchParams(window.location.search).get('presidential'),
-    }],
+    elections: [presidentialElection],
     raceSummaries: [],
   }),
 };

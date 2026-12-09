@@ -84,10 +84,13 @@ async function openElectionScope(page: Page, path: string) {
 
 test('county homepage promotes the exact local referendum, not invented local offices', async ({ page }) => {
   await openElectionScope(page, '/?region=taipei-city');
-  await expect(page.getByRole('heading', { name: '臺北市地方公民投票第1案', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '臺北市地方公民投票第1案', exact: true, level: 2 })).toBeVisible();
   await expect(page.getByRole('link', { name: '查看公投：臺北市地方公民投票第1案', exact: true }))
     .toHaveAttribute('href', '/elections/races/taipei-referendum-1');
-  await expect(page.locator('[data-home-election-category]')).toHaveCount(0);
+  await expect(page.locator('[data-home-election-category], [data-village-candidate-directory]')).toHaveCount(0);
+  await expect(page.locator('main a[href^="/elections/events/"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /查看目前已收錄|查看村里長選區/ })).toHaveCount(0);
+  await expect(page.locator('[data-local-referendum-items] a')).toHaveAttribute('href', '/elections/races/taipei-referendum-1');
   await expect(page.locator('[data-home-election-timing]')).toContainText('2027-03-20');
 });
 
@@ -105,4 +108,33 @@ test('published presidential date suppresses the unknown-date card before races 
   await expect(page.locator('[data-general-election-preview]')).toHaveCount(0);
   await openElectionScope(page, '/elections?presidential=cancelled');
   await expect(page.locator('[data-general-election-preview]')).toContainText('投票日待中選會公告');
+});
+
+test('earlier local referendum stays the county spotlight when a later mayoral race exists', async ({ page }) => {
+  await openElectionScope(page, '/?region=taipei-city&mixed=yes');
+  await expect(page.locator('[data-home-election-timing]')).toContainText('2027-03-20');
+  await expect(page.getByRole('heading', { name: '臺北市地方公民投票第1案', exact: true, level: 2 })).toBeVisible();
+  await expect(page.locator('[data-candidate-category-tabs] button')).toHaveCount(1);
+  await expect(page.locator('main a[href*="2027-03-20"]')).toHaveCount(0);
+  await expect(page.locator('[data-village-candidate-directory] a')).toHaveAttribute('href', /2027-12-01/);
+});
+
+test('national homepage shows the confirmed presidential date even without race details', async ({ page }) => {
+  await openElectionScope(page, '/?region=national&presidential=announced');
+  await expect(page.locator('[data-home-election-timing]')).toContainText('2028-01-15');
+  await expect(page.getByRole('heading', { name: '2028 總統副總統選舉', exact: true })).toBeVisible();
+  await expect(page.locator('[data-general-election-preview]')).toHaveCount(0);
+  await openElectionScope(page, '/?region=national&presidential=cancelled');
+  await expect(page.locator('[data-home-election-timing]')).toHaveCount(0);
+  await expect(page.locator('[data-general-election-preview]')).toContainText('投票日待中選會公告');
+});
+
+test('mobile registered-area homepage does not show an unknown date beside an announced election', async ({ page }) => {
+  fixtureOrigin = scopeFixture.origin;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2027-01-03T04:00:00Z'));
+  await page.goto(scopeFixture.origin + '/?myElection=yes&presidential=announced');
+  const card = page.locator('[data-mobile-my-election]');
+  await expect(card.locator('[data-mobile-general-election]')).toContainText('2028-01-15');
+  await expect(card.locator('[data-general-election-preview]')).toHaveCount(0);
 });

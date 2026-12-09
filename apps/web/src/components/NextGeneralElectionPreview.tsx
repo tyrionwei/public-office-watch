@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import { taipeiElectionDate } from '../lib/electionTiming';
 import { useI18n } from '../i18n';
-
-export const generalElectionPreviewYear = 2028;
+import { generalElectionPreviewYear } from '../lib/generalElection';
 
 export function NextGeneralElectionPreview({ variant = 'card' }: { variant?: 'card' | 'spotlight' }) {
   const { language } = useI18n();

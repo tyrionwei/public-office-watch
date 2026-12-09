@@ -347,6 +347,22 @@ SELECT pg_catalog.jsonb_build_object(
     'api_version', 1,
     'release_id', (SELECT release.release_id FROM release),
     'published_at', (SELECT release.published_at FROM release),
+    'general_election_row', (
+        SELECT pg_catalog.jsonb_build_object(
+            'election_id', election.election_id,
+            'election_name', election.name,
+            'election_type', election.election_type,
+            'status', election.status,
+            'voting_date', election.voting_date
+        )
+        FROM published.elections election
+        WHERE election.election_type IN ('presidential','president')
+          AND election.status IN ('announced','upcoming','active','registration_open','candidates_announced','voting')
+          AND pg_catalog.isfinite(election.voting_date)
+          AND election.voting_date >= (SELECT earliest_voting_date FROM params)
+        ORDER BY election.voting_date, election.election_id
+        LIMIT 1
+    ),
     'ticker_rows', COALESCE((
         SELECT pg_catalog.jsonb_agg(
             pg_catalog.jsonb_build_object(
@@ -526,7 +542,16 @@ race_rows AS MATERIALIZED (
         race.race_type,
         race.title,
         race.voting_date,
-        race.status
+        race.status,
+        CASE race.race_type
+            WHEN 'municipality_mayor' THEN 10
+            WHEN 'county_mayor' THEN 10
+            WHEN 'local_chief' THEN 10
+            WHEN 'city_councilor' THEN 20
+            WHEN 'county_councilor' THEN 20
+            WHEN 'councilor_district' THEN 20
+            ELSE 30
+        END AS office_priority
     FROM public.regions region
     JOIN public.races race ON race.region_id = region.id
     JOIN public.race_canonical_map rm ON rm.race_id = race.id
@@ -557,19 +582,7 @@ race_rows AS MATERIALIZED (
         'candidates_announced',
         'voting'
     )
-    ORDER BY
-        CASE race.race_type
-            WHEN 'municipality_mayor' THEN 10
-            WHEN 'county_mayor' THEN 10
-            WHEN 'local_chief' THEN 10
-            WHEN 'city_councilor' THEN 20
-            WHEN 'county_councilor' THEN 20
-            WHEN 'councilor_district' THEN 20
-            ELSE 30
-        END,
-        race.voting_date,
-        race.title,
-        race.id
+    ORDER BY race.voting_date, office_priority, race.title, race.id
     LIMIT 25
 )
 SELECT pg_catalog.jsonb_build_object(
@@ -583,7 +596,7 @@ SELECT pg_catalog.jsonb_build_object(
         FROM child_region_rows child
     ), '[]'::JSONB),
     'race_rows', COALESCE((
-        SELECT pg_catalog.jsonb_agg(pg_catalog.to_jsonb(race) ORDER BY race.voting_date, race.title, race.race_id)
+        SELECT pg_catalog.jsonb_agg(pg_catalog.to_jsonb(race) - 'office_priority' ORDER BY race.voting_date, race.office_priority, race.title, race.race_id)
         FROM race_rows race
     ), '[]'::JSONB)
 ) AS payload;

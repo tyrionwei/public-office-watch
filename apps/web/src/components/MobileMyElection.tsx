@@ -1,7 +1,8 @@
 import { MobilePostElection } from './MobilePostElection';
-import { daysUntilElection, taipeiElectionDate } from '../lib/electionTiming';
+import { daysUntilElection, isOpenVotingDate, taipeiElectionDate } from '../lib/electionTiming';
 import { localBallotEventKey } from '../lib/ballotEventKey';
-import { generalElectionPreviewYear, NextGeneralElectionPreview } from './NextGeneralElectionPreview';
+import { generalElectionPreviewYear, hasAnnouncedGeneralElectionDate, type GeneralElectionAnnouncement } from '../lib/generalElection';
+import { NextGeneralElectionPreview } from './NextGeneralElectionPreview';
 import { MyPollingPlace } from './MyPollingPlace';
 import { MyBallots } from './MyBallots';
 import { Link } from 'react-router-dom';
@@ -18,6 +19,7 @@ import { PixelCandidateSprite } from './PixelCandidateSprite';
 type MobileMyElectionProps = {
   preference: VotingRegionPreference;
   ticker: HomeTicker;
+  generalElection?: GeneralElectionAnnouncement | null;
   races: UpcomingRace[];
   candidateSummaries: HomeCandidateSummary[];
   loading: boolean;
@@ -52,6 +54,7 @@ function uniqueCandidates(candidateSummaries: HomeCandidateSummary[], raceIds: S
 export function MobileMyElection({
   preference,
   ticker,
+  generalElection,
   races,
   candidateSummaries,
   loading,
@@ -65,6 +68,8 @@ export function MobileMyElection({
   const now = new Date();
   const today = taipeiElectionDate(now);
   const votingCycle = selectNextElectionVotingCycle(preference, now);
+  const hasOfficialDate = hasAnnouncedGeneralElectionDate(generalElection);
+  const datedGeneral = hasOfficialDate && isOpenVotingDate(generalElection.voting_date, now) && generalElection.voting_date !== votingCycle?.votingDate ? generalElection : null;
   const isRegisteredAreaCycle = votingCycle?.scope.kind === 'registered-areas';
   const tickerIsRelated = Boolean(votingCycle && ticker.date === votingCycle.votingDate) && races.some((race) => race.electionId === ticker.electionId);
   const nextVoteTitle = votingCycle?.title[language] ?? (tickerIsRelated ? ticker.title : (isEnglish ? 'No confirmed vote for your registered area' : '目前沒有已確認與戶籍地區相關的投票'));
@@ -106,7 +111,13 @@ export function MobileMyElection({
           {votingCycle.officialAnnouncementUrl ? <a href={votingCycle.officialAnnouncementUrl} className="mt-2 inline-flex min-h-10 items-center text-sm text-accent underline">{isEnglish ? 'Official voting notice' : '查看官方選舉公告'}</a> : null}
         </div>
       </article> : null}
-      {!hasOfficialGeneralElectionCycle(generalElectionPreviewYear) ? <NextGeneralElectionPreview /> : null}
+      {datedGeneral ? (
+        <section className="pixel-corners border border-accent/40 bg-panel p-4" data-mobile-general-election>
+          <h2 className="font-display text-xl text-white">{normalizeTaiwanText(datedGeneral.name)}</h2>
+          <p className="mt-2 text-sm text-slate-200">{isEnglish ? 'Vote date: ' : '投票日期：'}{datedGeneral.voting_date}</p>
+          <Link to="/elections" className="mt-2 inline-flex min-h-10 items-center text-sm text-cyan-200 underline">{isEnglish ? 'View election overview' : '查看選舉總覽'}</Link>
+        </section>
+      ) : !hasOfficialDate && !loading && !hasOfficialGeneralElectionCycle(generalElectionPreviewYear) ? <NextGeneralElectionPreview /> : null}
       <MobilePostElection preference={preference} today={today} primary={!votingCycle} />
 
       {votingCycle?.electionEventKey === localBallotEventKey ? <MyBallots eventKey={votingCycle.electionEventKey} preference={preference} /> : null}

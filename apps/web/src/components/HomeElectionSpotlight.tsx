@@ -6,7 +6,9 @@ import { getRaceCategoryByType, getRaceStatusLabel } from '../data/electionLabel
 import { getRegionHighlightBackground, getRegionHighlightImageSources } from '../data/regionHighlights';
 import { useI18n } from '../i18n';
 import { daysUntilElection, isOpenVotingDate, taipeiElectionDate } from '../lib/electionTiming';
-import { generalElectionPreviewYear, NextGeneralElectionPreview } from './NextGeneralElectionPreview';
+import { generalElectionPreviewYear, hasAnnouncedGeneralElectionDate, type GeneralElectionAnnouncement } from '../lib/generalElection';
+import { isNationalUpcomingRace } from '../lib/homeRaceSelection';
+import { NextGeneralElectionPreview } from './NextGeneralElectionPreview';
 import { getHomeCandidateOfficeTitle } from '../lib/homeCandidateOfficeTitle';
 import { getHomeCandidateParty } from '../lib/homeCandidateParty';
 import { publicDataProvider } from '../lib/publicData';
@@ -22,6 +24,7 @@ import { PixelFrame } from './PixelFrame';
 
 type HomeElectionSpotlightProps = {
   races: UpcomingRace[];
+  generalElection?: GeneralElectionAnnouncement | null;
   regionNode: StageRegionNode | null;
   regionSummary: StageRegionSummary | null;
   national: boolean;
@@ -173,6 +176,7 @@ type CandidateDemographics = Pick<HomeCandidateSummary, 'gender' | 'birthDate' |
 
 export function HomeElectionSpotlight({
   races,
+  generalElection,
   regionNode,
   regionSummary,
   national,
@@ -215,7 +219,7 @@ export function HomeElectionSpotlight({
     }
   }, [activeRaceId, races]);
 
-  const activeRace = races.find((race) => race.id === activeRaceId) ?? races[0] ?? null;
+  const selectedRace = races.find((race) => race.id === activeRaceId) ?? races[0] ?? null;
   const categoryGroups = useMemo(() => {
     const groups = new Map<string, ElectionCategoryGroup>();
 
@@ -243,7 +247,7 @@ export function HomeElectionSpotlight({
 
   useEffect(() => {
     let active = true;
-    if (!national || referendumRaces.length === 0) {
+    if (referendumRaces.length === 0) {
       setReferendumQuestions({});
       return () => { active = false; };
     }
@@ -266,7 +270,7 @@ export function HomeElectionSpotlight({
     });
 
     return () => { active = false; };
-  }, [national, referendumRaces]);
+  }, [referendumRaces]);
 
   const requestedCandidateCategory = searchParams.get('candidateCategory');
 
@@ -278,6 +282,9 @@ export function HomeElectionSpotlight({
     }
   }, [activeRaceId, candidateCategoryGroups, requestedCandidateCategory]);
 
+  const activeRace = !national && selectedRace?.raceType === 'referendum'
+    ? races.find((race) => candidateCategoryGroups.some((group) => group.key === getRaceCategoryByType(race.raceType).key)) ?? null
+    : selectedRace;
   const activeCategory = activeRace ? getRaceCategoryByType(activeRace.raceType).key : null;
   const activeCategoryRaces = useMemo(
     () => categoryGroups.find((group) => group.key === activeCategory)?.races ?? [],
@@ -344,7 +351,7 @@ export function HomeElectionSpotlight({
       : hasCandidateContent
         ? 'candidates'
         : 'referendums';
-  const showReferendumContent = national && nationalContentMode === 'referendums';
+  const showReferendumContent = national ? nationalContentMode === 'referendums' : hasReferendumContent && !activeRace;
 
 
   useEffect(() => {
@@ -391,11 +398,17 @@ export function HomeElectionSpotlight({
     : null;
   const spotlightRace = nextNationalRace
     ? [generalRace, activeRace, nextNationalRace].find((race) => race?.date === nextNationalRace.date) ?? nextNationalRace
-    : activeRace;
+    : races[0] ?? null;
   const spotlightIsReferendum = spotlightRace?.raceType === 'referendum';
-  const showGeneralPreview = national && !spotlightRace && !isOpenVotingDate('2026-11-28')
+  const hasOfficialDate = hasAnnouncedGeneralElectionDate(generalElection);
+  const scheduledGeneral = national && hasOfficialDate && isOpenVotingDate(generalElection.voting_date)
+    && (!spotlightRace || generalElection.voting_date < spotlightRace.date) ? generalElection : null;
+  const spotlightDate = scheduledGeneral?.voting_date ?? spotlightRace?.date;
+  const spotlightTitle = scheduledGeneral?.name ?? spotlightRace?.title ?? regionLabel;
+  const spotlightIsLocalElection = !national && spotlightRace && !spotlightIsReferendum && !isNationalUpcomingRace(spotlightRace);
+  const showGeneralPreview = national && !spotlightDate && !hasOfficialDate && !candidatesLoading && !isOpenVotingDate('2026-11-28')
     && Number(taipeiElectionDate().slice(0, 4)) <= generalElectionPreviewYear;
-  const daysUntil = spotlightRace ? daysUntilElection(spotlightRace.date) : null;
+  const daysUntil = spotlightDate ? daysUntilElection(spotlightDate) : null;
   const useCandidateGrid = candidates.length <= 2;
 
   const moveCarousel = (direction: -1 | 1) => {
@@ -433,14 +446,14 @@ export function HomeElectionSpotlight({
     }
   };
 
-  const candidateCollectionPath = activeRace && activeCategory
+  const candidateCollectionPath = activeRace && activeCategory && candidateCategoryGroups.some((group) => group.key === activeCategory)
     ? selectedCouncilorRaceId
       ? racePath(selectedCouncilorRaceId)
       : national
         ? getNationalCategoryEventPath(activeCategory, activeRace)
         : getCategoryEventPath(activeCategory, activeRace, regionLabel)
     : null;
-  const villageCandidateDirectoryPath = !national && activeRace
+  const villageCandidateDirectoryPath = !national && activeRace && activeRace.raceType !== 'referendum' && !isNationalUpcomingRace(activeRace)
     ? getCategoryEventPath('village_chief', activeRace, regionLabel)
     : null;
   const displayedCandidateCount = selectedCouncilorRaceId
@@ -449,12 +462,12 @@ export function HomeElectionSpotlight({
       ? candidateCounts[activeCategory] ?? candidates.length
       : candidates.length;
   const lowerPanelTitle = showReferendumContent
-    ? (language === 'en' ? 'Nationwide referendum items' : '全國公投項目')
+    ? (national ? (language === 'en' ? 'Nationwide referendum items' : '全國公投項目') : (language === 'en' ? 'Local referendum items' : '地方公投項目'))
     : getCandidateSectionTitle(regionLabel, language);
 
   return (
     <div className="min-w-0 space-y-3 xl:grid xl:h-full xl:grid-rows-[400px_minmax(0,1fr)] xl:gap-3 xl:space-y-0">
-      <PixelFrame title={spotlightRace && !showGeneralPreview ? t('homeSpotlight.title') : language === 'en' ? 'Election overview' : '選舉概覽'}>
+      <PixelFrame title={spotlightDate && !showGeneralPreview ? t('homeSpotlight.title') : language === 'en' ? 'Election overview' : '選舉概覽'}>
         <div
           className="theme-dark-surface relative min-h-[312px] overflow-hidden rounded-sm border border-accent/25 bg-[#071b37]"
           data-region-highlight={highlightBackground?.regionId ?? undefined}
@@ -477,14 +490,14 @@ export function HomeElectionSpotlight({
           ) : null}
 
           <div className="relative flex min-h-[312px] flex-col p-4 [text-shadow:0_1px_2px_rgba(0,0,0,0.98),0_0_6px_rgba(0,0,0,0.82)] sm:p-5">
-            {showGeneralPreview ? <NextGeneralElectionPreview variant="spotlight" /> : spotlightRace ? (
+            {showGeneralPreview ? <NextGeneralElectionPreview variant="spotlight" /> : spotlightDate ? (
               <>
-                <h2 className="max-w-[620px] font-display text-2xl leading-tight text-white sm:text-3xl">{national || spotlightIsReferendum ? normalizeTaiwanText(spotlightRace.title) : getLocalElectionTitle(regionLabel, language)}</h2>
+                <h2 className="max-w-[620px] font-display text-2xl leading-tight text-white sm:text-3xl">{spotlightIsLocalElection ? getLocalElectionTitle(regionLabel, language) : normalizeTaiwanText(spotlightTitle)}</h2>
 
                 <dl className="mt-5 grid max-w-[440px] grid-cols-2 gap-4 text-sm" data-home-election-timing>
                   <div className="py-1">
                     <dt className="text-xs uppercase tracking-[0.16em] text-cyan-100">{t('homeSpotlight.voteDate')}</dt>
-                    <dd className="mt-1 font-display text-lg text-white">{spotlightRace.date}</dd>
+                    <dd className="mt-1 font-display text-lg text-white">{spotlightDate}</dd>
                   </div>
                   <div className="py-1">
                     <dt className="text-xs uppercase tracking-[0.16em] text-cyan-100">{t('homeSpotlight.countdown')}</dt>
@@ -495,7 +508,7 @@ export function HomeElectionSpotlight({
                 </dl>
 
                 <div className="mt-auto flex flex-wrap items-end gap-3 pt-5">
-                  {!national && !spotlightIsReferendum ? (
+                  {spotlightIsLocalElection ? (
                     <div className="flex flex-wrap gap-2">
                       {homeElectionCategoryKeys.map((categoryKey) => (
                         <Link
@@ -509,7 +522,8 @@ export function HomeElectionSpotlight({
                       ))}
                     </div>
                   ) : null}
-                  {!national || spotlightIsReferendum ? referendumRaces.map((race) => (
+                  {scheduledGeneral ? <Link to="/elections" className="inline-flex min-h-11 items-center text-sm text-cyan-200 underline">{language === 'en' ? 'View election overview' : '查看選舉總覽'}</Link> : null}
+                  {!national || (!scheduledGeneral && spotlightIsReferendum) ? referendumRaces.map((race) => (
                     <Link key={race.id} to={racePath(race.id)} className="inline-flex min-h-11 items-center text-sm text-cyan-200 underline">
                       {language === 'en' ? 'View referendum: ' : '查看公投：'}{normalizeTaiwanText(race.title)}
                     </Link>
@@ -635,7 +649,8 @@ export function HomeElectionSpotlight({
           referendumRaces.length > 0 ? (
             <div
               className={referendumRaces.length <= 2 ? 'grid gap-3 sm:grid-cols-2' : 'flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:thin]'}
-              data-national-referendum-items
+              data-national-referendum-items={national ? '' : undefined}
+              data-local-referendum-items={!national ? '' : undefined}
             >
               {referendumRaces.map((race) => {
                 const question = referendumQuestions[race.id];
@@ -656,7 +671,7 @@ export function HomeElectionSpotlight({
                     ].join(' ')}
                   >
                     <p className="text-[10px] uppercase tracking-[0.18em] text-signal" data-referendum-status>{statusLabel}</p>
-                    <h3 className="mt-3 line-clamp-4 font-display text-base leading-6 text-white">{normalizeTaiwanText(question?.proposal_text ?? `${t('race.referendumProposal')}…`)}</h3>
+                    <h3 className="mt-3 line-clamp-4 font-display text-base leading-6 text-white">{normalizeTaiwanText(question?.proposal_text ?? (national ? `${t('race.referendumProposal')}…` : race.title))}</h3>
                     <p className="mt-3 text-xs text-slate-400">{language === 'en' ? `Vote date: ${race.date}` : `投票日：${race.date}`}</p>
                     <p className="mt-5 border-t border-line/60 pt-3 text-xs text-accent">
                       {language === 'en' ? 'View referendum details ›' : '查看完整公投內容 ›'}

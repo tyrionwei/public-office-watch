@@ -574,12 +574,17 @@ export type PublishedPartyCandidatePage = {
   total: number;
 };
 
+type PublishedHomeGeneralElectionRow = Pick<PublicElection, 'election_id' | 'election_type' | 'status' | 'voting_date'> & {
+  election_name: string;
+};
+
 export type PublishedHomePageRows = {
   candidateLoadError?: boolean;
   apiVersion: number;
   releaseId: string | null;
   publishedAt: string | null;
   tickerRows: PublishedHomeTickerRow[];
+  generalElectionRow?: PublishedHomeGeneralElectionRow | null;
   regionSummaryRows: PublishedRegionSummaryRow[];
   regionRows: PublishedRegionRow[];
   raceRows: PublishedRaceRow[];
@@ -598,6 +603,7 @@ type PublishedHomePagePayloadRow = {
     release_id: string | null;
     published_at: string | null;
     ticker_rows: PublishedHomeTickerRow[];
+    general_election_row?: PublishedHomeGeneralElectionRow | null;
     region_summary_rows: PublishedRegionSummaryRow[];
     region_rows: PublishedRegionRow[];
     race_rows: PublishedRaceRow[];
@@ -887,6 +893,7 @@ export function createPublishedReadAdapter(client: PublishedSchemaClient): Publi
         apiVersion: payload.api_version,
         releaseId: payload.release_id ?? null,
         publishedAt: payload.published_at ?? null,
+        generalElectionRow: payload.general_election_row ?? null,
         tickerRows: getBoundedPayloadRows<PublishedHomeTickerRow>(
           payload.ticker_rows,
           'Published home ticker',

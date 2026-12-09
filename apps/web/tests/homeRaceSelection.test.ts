@@ -92,3 +92,11 @@ test('promotes only nationwide referendums outside their registered local scope'
   assert.deepEqual(selectHomeRelatedRaces(data, 'other-county', beforeLocalElection), [national]);
   assert.deepEqual(selectHomeRelatedRaces(data, 'taipei-city', beforeLocalElection), [local, national]);
 });
+
+test('sorts a county date before prioritizing an office on the same date', () => {
+  const referendum: UpcomingRace = { ...taipeiMayorRace, id: 'referendum', raceType: 'referendum', date: '2027-03-20' };
+  const onSameDay = { ...taipeiCouncilorRace, date: referendum.date };
+  const laterMayor = { ...taipeiMayorRace, date: '2027-12-01' };
+  assert.deepEqual(selectHomeRelatedRaces(homeData([laterMayor, referendum, onSameDay]), 'taipei-city', beforeLocalElection),
+    [onSameDay, referendum, laterMayor]);
+});

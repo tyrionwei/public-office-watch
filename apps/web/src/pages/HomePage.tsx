@@ -168,6 +168,7 @@ export function HomePage() {
           <MobileMyElection
             preference={votingRegionPreference}
             ticker={myElectionData.ticker}
+            generalElection={myElectionData.generalElection}
             races={myElectionRaces}
             candidateSummaries={myElectionData.candidateSummaries ?? []}
             loading={myElectionLoading}
@@ -200,6 +201,7 @@ export function HomePage() {
         <section data-mobile-browse-results={showMobileBrowse ? '' : undefined} className="min-w-0 xl:h-full">
           <HomeElectionSpotlight
             races={relatedRaces}
+            generalElection={homeData.generalElection}
             regionNode={selectedRegionNode}
             regionSummary={selectedRegionSummary}
             national={isNationalView}

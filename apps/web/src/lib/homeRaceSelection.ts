@@ -12,10 +12,10 @@ export function isNationalUpcomingRace(race: UpcomingRace) {
     || hasNationalRegion;
 }
 
-function isLocalChiefRace(race: UpcomingRace) {
-  return race.raceType === 'municipality_mayor'
-    || race.raceType === 'county_mayor'
-    || race.raceType === 'local_chief';
+function localRacePriority(race: UpcomingRace) {
+  if (['municipality_mayor', 'county_mayor', 'local_chief'].includes(race.raceType)) return 0;
+  if (['city_councilor', 'county_councilor', 'councilor_district'].includes(race.raceType)) return 1;
+  return 2;
 }
 
 export function selectHomeRegionId(regions: Pick<StageRegionNode, 'id' | 'label' | 'level'>[], requestedRegionId: string | null) {
@@ -46,5 +46,5 @@ export function selectHomeRelatedRaces(
 
   return upcomingRaces
     .filter((race) => regionKeys.has(race.regionId) || isNationalUpcomingRace(race))
-    .sort((left, right) => Number(isLocalChiefRace(right)) - Number(isLocalChiefRace(left)));
+    .sort((left, right) => left.date.localeCompare(right.date) || localRacePriority(left) - localRacePriority(right));
 }

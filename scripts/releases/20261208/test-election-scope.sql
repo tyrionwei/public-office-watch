@@ -22,6 +22,8 @@ CREATE TABLE published.people_directory(person_id text,current_office_label text
 CREATE TABLE published.person_demographics(person_id text,birth_date date);
 CREATE TABLE published.current_legislator_party_summary(party_name text,legislator_count int);
 CREATE TABLE published.release_state(state_key text,release_id text,published_at timestamptz);
+CREATE VIEW published.elections AS
+  SELECT id AS election_id,name,election_type,voting_date,status FROM public.elections WHERE is_public;
 CREATE VIEW published.home_ticker AS
   SELECT id AS election_id,name AS election_name,voting_date,election_type,status
   FROM public.elections WHERE is_public AND status IN ('announced','upcoming','active');
@@ -68,6 +70,9 @@ DO $$
 DECLARE actual jsonb;
 BEGIN
   SELECT payload INTO actual FROM published.home_page_for();
+  IF actual->'general_election_row' IS DISTINCT FROM 'null'::jsonb THEN
+    RAISE EXCEPTION 'Absent dated presidential election must yield JSON null: %', actual;
+  END IF;
   IF actual->'ticker_rows'->0->>'election_id' IS DISTINCT FROM 'national-ref-event'
      OR jsonb_array_length(actual->'race_rows') IS DISTINCT FROM 1
      OR actual->'race_rows'->0->>'race_id' IS DISTINCT FROM 'national-ref'
@@ -92,4 +97,72 @@ BEGIN
     RAISE EXCEPTION 'Out-of-county or cancelled local referendum leaked: %', actual;
   END IF;
   RAISE NOTICE 'National ticker and race scope, cancellation, regional pre-limit date and city isolation verified';
+END $$;
+
+-- Office category breaks ties only within the same polling day. Reverse title
+-- order to ensure a date/title-only JSON aggregation also fails this check.
+INSERT INTO public.elections
+SELECT 'future-local','Future local election','local',true,'announced',voting_date + 1
+FROM public.races WHERE id='local-ref';
+INSERT INTO public.races
+SELECT 'later-council-'||n,'future-local','TPE','city_councilor','Later council '||n,voting_date,'announced',true,NULL,NULL
+FROM pg_catalog.generate_series(1,25) AS s(n)
+CROSS JOIN public.elections WHERE id='future-local';
+INSERT INTO public.races
+SELECT offices.id,'future-local','TPE',offices.race_type,offices.title,race.voting_date,'announced',true,NULL,NULL
+FROM public.races race CROSS JOIN (VALUES
+  ('same-day-mayor','municipality_mayor','ZZZ mayor'),
+  ('same-day-council','city_councilor','YYY council')
+) AS offices(id,race_type,title)
+WHERE race.id='local-ref';
+
+DO $$
+DECLARE actual jsonb;
+BEGIN
+  SELECT payload INTO actual FROM published.region_page_for('taipei-city');
+  IF jsonb_array_length(actual->'race_rows') IS DISTINCT FROM 25
+     OR actual->'race_rows'->0->>'race_id' IS DISTINCT FROM 'same-day-mayor'
+     OR actual->'race_rows'->1->>'race_id' IS DISTINCT FROM 'same-day-council'
+     OR actual->'race_rows'->2->>'race_id' IS DISTINCT FROM 'local-ref'
+     OR (actual->'race_rows'->0) ? 'office_priority' THEN
+    RAISE EXCEPTION 'Date must win the 25-row cap; office priority must break same-day ties without changing the payload: %', actual;
+  END IF;
+  RAISE NOTICE 'Earlier referendum survived 25 later council races; same-day mayor/council/referendum priority and payload verified';
+END $$;
+
+-- An election-level date is usable even without an official published race row.
+INSERT INTO public.elections
+SELECT e.id,e.name,e.type,e.public,e.status,(now() AT TIME ZONE 'Asia/Taipei')::date + e.delta
+FROM (VALUES
+  ('presidential-cancelled','Cancelled presidential election','presidential',true,'cancelled',1),
+  ('presidential-private','Private presidential election','presidential',false,'announced',2),
+  ('presidential-past','Past presidential election','presidential',true,'announced',-1),
+  ('presidential-draft','Draft presidential election','presidential',true,'draft',3),
+  ('legislative-sooner','Sooner legislative election','legislative',true,'announced',4),
+  ('presidential-no-race','Public presidential election','president',true,'announced',30),
+  ('presidential-later','Later public presidential election','presidential',true,'upcoming',60)
+) AS e(id,name,type,public,status,delta);
+INSERT INTO public.elections VALUES
+  ('presidential-undated','Undated presidential election','presidential',true,'announced',NULL),
+  ('presidential-infinite','Out-of-range presidential election','presidential',true,'announced','infinity'::date);
+
+DO $$
+DECLARE actual jsonb;
+DECLARE expected jsonb;
+BEGIN
+  expected := jsonb_build_object(
+    'election_id','presidential-no-race',
+    'election_name','Public presidential election',
+    'election_type','president',
+    'status','announced',
+    'voting_date',(now() AT TIME ZONE 'Asia/Taipei')::date + 30
+  );
+  SELECT payload INTO actual FROM published.home_page_for();
+  IF actual->'general_election_row' IS DISTINCT FROM expected
+     OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(actual->'race_rows') entries(entry) WHERE entry->>'race_id' = 'national-ref')
+     OR EXISTS (SELECT 1 FROM jsonb_array_elements(actual->'race_rows') entries(entry) WHERE entry->>'election_id' = 'presidential-no-race')
+     OR (SELECT payload->'general_election_row' FROM published.home_page_for('taipei-city')) IS DISTINCT FROM expected THEN
+    RAISE EXCEPTION 'Home must carry the first valid public presidential announcement independently of race rows: %', actual;
+  END IF;
+  RAISE NOTICE 'Dated presidential election with no race returned nationally and regionally; cancelled/private/expired/draft/undated rows ignored';
 END $$;

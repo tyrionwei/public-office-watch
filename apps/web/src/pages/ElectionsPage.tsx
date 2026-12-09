@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { generalElectionPreviewYear, NextGeneralElectionPreview } from '../components/NextGeneralElectionPreview';
-import { hasCalendarVotingDate, isDatedVoting, isPollingClosedPendingResults } from '../lib/electionTiming';
+import { NextGeneralElectionPreview } from '../components/NextGeneralElectionPreview';
+import { generalElectionPreviewYear, hasAnnouncedGeneralElectionDate } from '../lib/generalElection';
+import { isDatedVoting, isPollingClosedPendingResults } from '../lib/electionTiming';
 import { AppShell } from '../components/AppShell';
 import { HudStatCard } from '../components/HudStatCard';
 import { PixelFrame } from '../components/PixelFrame';
@@ -69,9 +70,7 @@ export function ElectionsPage() {
   const isUpcoming = (event: (typeof events)[number]) => isDatedVoting(event.status, event.votingDate, now);
   const upcomingEvents = events.filter(isUpcoming);
   const generalDatePublished = indexData.elections.some(election => (
-    ['presidential', 'president'].includes(election.election_type)
-    && ['announced', 'upcoming', 'active', 'completed'].includes(election.status)
-    && hasCalendarVotingDate(election.voting_date)
+    hasAnnouncedGeneralElectionDate(election)
     && election.voting_date.startsWith(`${generalElectionPreviewYear}-`)
   ));
   const totalRaces = events.reduce((total, event) => total + event.raceCount, 0);

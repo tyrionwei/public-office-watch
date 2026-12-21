@@ -15,7 +15,7 @@ test('CEC by-election notice uses exactly eight current county entries and the c
     assert.deepEqual([entry.votingDate, entry.opensAt, entry.closesAt], ['2027-03-13', '08:00', '16:00']);
     assert.equal(entry.sourceUrl, 'https://web.cec.gov.tw/central/article/66719');
   }
-  for (const id of [null, 'national', 'county-63000', 'district-6602700', 'taichung-city']) {
+  for (const id of [null, 'national', 'county-63000', 'district-6602700', 'taipei-city']) {
     assert.equal(findLegislativeByElection2027(id, now), null);
   }
 });
@@ -25,4 +25,16 @@ test('by-election notice is upcoming only, with the CEC Taipei polling close', (
   assert.equal(findLegislativeByElection2027(id, new Date('2026-12-17T23:59:59+08:00')), null);
   assert.ok(findLegislativeByElection2027(id, new Date('2027-03-13T15:59:59+08:00')));
   assert.equal(findLegislativeByElection2027(id, new Date('2027-03-13T16:00:00+08:00')), null);
+});
+
+test('stage routes resolve the same official constituency as the exact county ID', () => {
+  for (const [slug, county] of [
+    ['taichung-city', 'county-66000'], ['tainan-city', 'county-67000'],
+    ['kaohsiung-city', 'county-64000'], ['changhua-county', 'county-10007'],
+    ['yunlin-county', 'county-10009'], ['chiayi-county', 'county-10010'],
+    ['chiayi-city', 'county-10020'], ['kinmen-county', 'county-09020'],
+  ]) {
+    assert.ok(findLegislativeByElection2027(slug, now));
+    assert.deepEqual(findLegislativeByElection2027(slug, now), findLegislativeByElection2027(county, now));
+  }
 });

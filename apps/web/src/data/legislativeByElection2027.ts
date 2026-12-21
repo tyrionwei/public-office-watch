@@ -1,4 +1,5 @@
 import { isOpenVotingDate } from '../lib/electionTiming.ts';
+import { taiwanRegions } from './taiwanRegions.ts';
 
 export const legislativeByElection2027 = {
   sourceUrl: 'https://web.cec.gov.tw/central/article/66719',
@@ -26,6 +27,7 @@ const constituencies = [
 export function findLegislativeByElection2027(regionId: string | null | undefined, now: Date) {
   if (+now < Date.parse(legislativeByElection2027.decisionDate + 'T00:00:00+08:00')
     || !isOpenVotingDate(legislativeByElection2027.votingDate, now, legislativeByElection2027.closesAt)) return null;
-  const constituency = constituencies.find(([id]) => id === regionId);
+  const countyId = taiwanRegions.find(region => region.slug === regionId || region.id === regionId)?.id;
+  const constituency = constituencies.find(([id]) => id === countyId);
   return constituency ? { ...legislativeByElection2027, district: constituency[1] } : null;
 }

@@ -1,0 +1,295 @@
+{
+  "sitting": "11-06-10",
+  "status": "source-verified-intake-no-person-join",
+  "sourceMinutes": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/06/10LCEWC03_110610.pdf",
+  "sittingAttendance": {
+    "page": 1,
+    "scope": "one sitting across both dates, not two daily rosters or independent signature evidence",
+    "present": [
+      "王定宇",
+      "許智傑",
+      "郭國文",
+      "李柏毅",
+      "陳素月",
+      "王美惠",
+      "林沛祥",
+      "陳秀寳",
+      "張智倫",
+      "洪孟楷",
+      "林德福",
+      "林倩綺",
+      "陳昭姿",
+      "柯志恩",
+      "陳永康",
+      "蔡春綢",
+      "王安祥",
+      "羅明才",
+      "范雲",
+      "許宇甄",
+      "王育敏",
+      "高金素梅",
+      "何欣純",
+      "林俊憲",
+      "張雅琳",
+      "賴士葆",
+      "吳琪銘",
+      "洪毓祥",
+      "沈發惠",
+      "劉書彬",
+      "牛煦庭",
+      "廖偉翔",
+      "柯建銘",
+      "邱議瑩",
+      "沈伯洋",
+      "王義川",
+      "林楚茵",
+      "羅美玲",
+      "張嘉郡",
+      "陳菁徽",
+      "黃捷",
+      "黃秀芳",
+      "張宏陸",
+      "陳俊宇",
+      "陳冠廷",
+      "吳秉叡",
+      "蘇巧慧",
+      "王正旭",
+      "王鴻薇",
+      "伍麗華 Saidhai Tahovecahe",
+      "賴惠員",
+      "葛如鈞",
+      "李昆澤",
+      "林岱樺",
+      "林淑芬",
+      "林宜瑾",
+      "莊瑞雄",
+      "陳瑩",
+      "吳沛憶",
+      "謝衣鳯",
+      "呂玉玲",
+      "吳思瑤",
+      "邱慧洳",
+      "馬文君",
+      "徐欣瑩",
+      "李坤城",
+      "鍾佳濱",
+      "韓國瑜",
+      "林月琴",
+      "徐富癸",
+      "郭昱晴",
+      "邱志偉",
+      "葉元之",
+      "陳清龍",
+      "蔡其昌",
+      "陳超明",
+      "邱若華",
+      "王世堅",
+      "萬美玲",
+      "翁曉玲",
+      "楊曜",
+      "許忠信",
+      "游顥",
+      "涂權吉",
+      "李彥秀",
+      "劉建國",
+      "林思銘",
+      "吳宗憲",
+      "陳培瑜",
+      "蔡易餘",
+      "鄭正鈐",
+      "黃健豪",
+      "鄭天財 Sra Kacaw",
+      "魯明哲",
+      "江啟臣",
+      "陳雪生",
+      "賴瑞隆",
+      "邱鎮軍",
+      "楊瓊瓔",
+      "黃建賓",
+      "羅智強",
+      "徐巧芯",
+      "羅廷瑋",
+      "黃仁",
+      "蘇清泉",
+      "顏寬恒",
+      "盧縣一",
+      "廖先翔"
+    ],
+    "leave": [
+      "陳亭妃",
+      "陳玉珍",
+      "傅崐萁",
+      "丁學忠",
+      "謝龍介"
+    ]
+  },
+  "questionSources": {
+    "page": 56,
+    "distinctNumberedQuestionsOnPages54to56": 7,
+    "administrativeRepliesOnPage54": 3,
+    "notes": "Do not add administrative replies, 國是論壇, or 程序委員會 clips to oral or scheduled written totals."
+  },
+  "days": [
+    {
+      "date": "2026-12-11",
+      "full": "https://ivod.ly.gov.tw/Play/Full/1M/17896",
+      "oral": [
+        {
+          "name": "邱議瑩",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172488"
+        },
+        {
+          "name": "邱志偉",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172489"
+        },
+        {
+          "name": "葉元之",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172490"
+        },
+        {
+          "name": "吳琪銘",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172491"
+        },
+        {
+          "name": "邱若華",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172492"
+        },
+        {
+          "name": "涂權吉",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172493"
+        },
+        {
+          "name": "羅明才",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172494"
+        }
+      ],
+      "written": [
+        [
+          "陳冠廷",
+          "交通"
+        ],
+        [
+          "賴惠員",
+          "交通"
+        ],
+        [
+          "陳秀寳",
+          "交通"
+        ],
+        [
+          "陳亭妃",
+          "交通"
+        ]
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "full": "https://ivod.ly.gov.tw/Play/Full/1M/17903",
+      "oral": [
+        {
+          "name": "謝衣鳯",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/300K/172522"
+        },
+        {
+          "name": "陳雪生",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172523"
+        },
+        {
+          "name": "魯明哲",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172524"
+        },
+        {
+          "name": "賴瑞隆",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172525"
+        },
+        {
+          "name": "邱鎮軍",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172526"
+        },
+        {
+          "name": "吳宗憲",
+          "group": "交通",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172527"
+        },
+        {
+          "name": "陳菁徽",
+          "group": "社會福利及衛生環境",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172528"
+        },
+        {
+          "name": "羅廷瑋",
+          "group": "社會福利及衛生環境",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172529"
+        },
+        {
+          "name": "鄭正鈐",
+          "group": "社會福利及衛生環境",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172534"
+        },
+        {
+          "name": "沈伯洋",
+          "group": "社會福利及衛生環境",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172535"
+        },
+        {
+          "name": "盧縣一",
+          "group": "社會福利及衛生環境",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172536"
+        },
+        {
+          "name": "邱慧洳",
+          "group": "社會福利及衛生環境",
+          "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172537"
+        }
+      ],
+      "written": [
+        [
+          "郭國文",
+          "交通"
+        ],
+        [
+          "黃捷",
+          "交通"
+        ],
+        [
+          "楊曜",
+          "司法及法制"
+        ],
+        [
+          "李坤城",
+          "社會福利及衛生環境"
+        ]
+      ]
+    }
+  ],
+  "excludedClipIds": {
+    "nationalAffairs": [
+      172495,
+      172485,
+      172486,
+      172487
+    ],
+    "programCommittee": [
+      172530,
+      172531,
+      172532,
+      172533
+    ],
+    "brokenNationalAffairsAlias": [
+      172484
+    ]
+  },
+  "regression": "陳亭妃 appears in the written slot and leave list; written questioning is not attendance. Clip metadata is not a playback check."
+}

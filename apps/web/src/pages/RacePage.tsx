@@ -12,7 +12,6 @@ import { PartyListRacePanel } from '../components/PartyListRacePanel';
 import { PixelFrame } from '../components/PixelFrame';
 import { SectionPanel } from '../components/SectionPanel';
 import { ballotMappings2026 } from '../data/ballotMappings2026';
-import { yunlinMagistrateMappingId, yunlinMagistrateRecountNotice } from '../data/officialRecountNotices';
 import { buildElectionEvents, getElectionEventForRace, getRaceRegionGroup } from '../data/electionEvents';
 import { isCandidateElected, isEffectiveCandidate, translateCandidateStatus, translateElectionEventTitle, translateElectionStatus, translateRaceCategory, translateRaceStatus, translateRaceType } from '../data/electionI18n';
 import { getRaceCategory } from '../data/electionLabels';
@@ -128,7 +127,7 @@ export function RacePage() {
 
   const { race, election } = detail;
   const officialMapping = race?.race_id === safeRaceId
-    ? ballotMappings2026.find((mapping) => mapping.raceId === safeRaceId && mapping.id !== '2026-10015-mayor')
+    ? ballotMappings2026.find((mapping) => mapping.raceId === safeRaceId)
     : undefined;
   const [officialResult, setOfficialResult] = useState<{
     raceId: string;
@@ -512,16 +511,13 @@ export function RacePage() {
           ) : null}
           {resultsConflict && officialSnapshot ? (
             <p className="mb-3 flex flex-wrap gap-x-3 gap-y-2 text-xs text-amber-200" role="status" data-official-result-conflict>
-              <span>{t('race.officialResultConflict')}</span>
-              <a className="text-accent underline" href={officialSnapshot.source} target="_blank" rel="noreferrer">{t('race.officialResultSource')}</a>
+              <span>{t(officialSnapshot.supersedes ? 'race.correctedResultConflict' : 'race.officialResultConflict')}</span>
+              <a className="text-accent underline" href={officialSnapshot.source} target="_blank" rel="noreferrer">{t(officialSnapshot.supersedes ? 'race.correctedResultSource' : 'race.officialResultSource')}</a>
             </p>
           ) : null}
           {shownOfficialResult ? (
             <p className="mb-3 flex flex-wrap gap-x-3 gap-y-2 text-xs text-slate-300">
-              <a className="text-accent underline" href={shownOfficialResult.source} target="_blank" rel="noreferrer">{t('race.officialResultSource')}</a>
-              {officialMapping?.id === yunlinMagistrateMappingId ? (
-                <a className="text-accent underline" href={yunlinMagistrateRecountNotice.url} target="_blank" rel="noreferrer">{t('race.officialRecountNotice')}</a>
-              ) : null}
+              <a className="text-accent underline" href={shownOfficialResult.source} target="_blank" rel="noreferrer">{t(shownOfficialResult.supersedes ? 'race.correctedResultSource' : 'race.officialResultSource')}</a>
             </p>
           ) : null}
           {shownOfficialResult && unmatched.length > 0 ? (

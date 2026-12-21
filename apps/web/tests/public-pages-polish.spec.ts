@@ -18,7 +18,7 @@ test('result browsing loads gazette text only on expansion and retains the origi
   page.on('request', request => { if (request.url().includes('/gazettes/20261206/')) requests.push(request.url()); });
   await page.goto('/elections/2026-results');
   await expect(page.getByRole('heading', { name: '2026 正式當選與公報政見' })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('940');
+  await expect(page.getByRole('status')).toContainText('941');
   expect(requests).toEqual([]);
   const control = page.getByText('展開公報政見', { exact: true }).first();
   const disclosure = control.locator('..');
@@ -45,17 +45,17 @@ test('mobile search offers a feature shortcut instead of treating it as a person
   await expect(page.getByRole('heading', { name: '2026 正式當選與公報政見' })).toBeVisible();
 });
 
-test('Yunlin recount note keeps the proclaimed votes and does not leak to other races', async ({ page }) => {
+test('Yunlin corrected votes and their source do not leak to other races', async ({ page }) => {
   await page.goto('/elections/2026-results');
   const query = page.getByLabel('查姓名或選區');
   await query.fill('劉建國');
   const card = page.getByRole('heading', { name: '劉建國', exact: true }).locator('..');
   await expect(card).toContainText('3 號');
-  await expect(card).toContainText('178,357 票');
-  await expect(card.getByRole('link', { name: '法院說明' })).toHaveAttribute('href', 'https://www.judicial.gov.tw/tw/cp-1888-1658716-5fe41-1.html');
+  await expect(card).toContainText('178,338 票');
+  await expect(card.getByRole('link', { name: '12/18 重行審定結果' })).toHaveAttribute('href', 'https://web.cec.gov.tw/central/article/66717');
   await query.fill('曹以標');
   await expect(page.getByRole('heading', { name: '曹以標', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: '法院說明' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '12/18 重行審定結果' })).toHaveCount(0);
 });
 
 test('mobile explore gives people and elections distinct labeled icons', async ({ page }) => {

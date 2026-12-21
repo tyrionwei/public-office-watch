@@ -1,4 +1,5 @@
 import { officialRaceNameAliases } from '../src/data/officialRaceNameAliases.ts';
+import { correctedRaceResult, recountDeterminationNotice, recountVotes } from '../src/data/officialRecountNotices.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -21,7 +22,7 @@ function candidate(no: string | null, name: string, overrides: Partial<PublicCan
   } as PublicCandidate;
 }
 
-test('all released 2026 races agree with the proclamation and the held Hualien race is excluded', () => {
+test('the immutable December 4 baseline agrees with its proclamation and excludes Hualien', () => {
   assert.equal(files.length, 22);
   assert.equal(Object.keys(races).length, 242);
   assert.deepEqual(Object.keys(races).sort(), Object.keys(officialWinners).sort());
@@ -34,6 +35,7 @@ test('all released 2026 races agree with the proclamation and the held Hualien r
     const district = mapping.office === 'mayor' ? '00' : id.split('-').at(-1)?.padStart(2, '0');
     assert.equal(new URL(result.source).origin, 'https://vote.cec.gov.tw');
     assert(result.source.endsWith('/' + mapping.countyCode + district + '0000000000.html'));
+    assert(typeof result.sha256 === 'string');
     assert.match(result.sha256, /^[a-f0-9]{64}$/u);
     assert.equal(new Set(result.rows.map(row => row[0])).size, result.rows.length);
     const total = result.rows.reduce((sum, row) => sum + row[2], 0);
@@ -137,4 +139,27 @@ test('reconciles all 12 reviewed spelling pairs without fuzzy matching or changi
     elected += Number(vote[4]);
   }
   assert.equal(elected, 7);
+});
+
+
+test('December 18 corrections replace precisely the known prior results for all 17 official rows', () => {
+  assert.equal(Object.values(recountVotes).flat().length, 17);
+  assert.equal(Object.keys(recountVotes).length, 3);
+  for (const [id, rows] of Object.entries(recountVotes)) {
+    const snapshot = correctedRaceResult(id, races[id] ?? null)!;
+    assert.equal(snapshot.source, recountDeterminationNotice.url);
+    assert.equal(snapshot.supersedes?.length, rows.length);
+    const original = snapshot.supersedes!.map(([no, name, count, rate, elected]) =>
+      candidate(String(no), name, { vote_count: count, vote_rate: rate, is_elected: elected }));
+    const actual = applyOfficialRaceResult(original, snapshot);
+    assert.equal(actual.resultsConflict, false);
+    assert.deepEqual(actual.candidates.map(c => [Number(c.candidate_no), c.person_name, c.vote_count, c.is_elected]), rows);
+    assert.equal(actual.unmatched.length, 0);
+    const replay = applyOfficialRaceResult(actual.candidates, snapshot);
+    assert.deepEqual(replay.candidates, actual.candidates);
+    const later = [{ ...original[0], vote_count: 99999 }, ...original.slice(1)];
+    assert.equal(applyOfficialRaceResult(later, snapshot).resultsConflict, true);
+    assert.equal(applyOfficialRaceResult(later, snapshot).candidates, later);
+  }
+  assert.equal(correctedRaceResult('2026-10018-councilor-7', sample), sample);
 });

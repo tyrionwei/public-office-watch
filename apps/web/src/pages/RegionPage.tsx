@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { canonicalRaceId } from '../data/raceAliases.mjs';
 import { AppShell } from '../components/AppShell';
+import { LegislativeByElectionNotice } from '../components/LegislativeByElectionNotice';
 import { LocalOfficeSummaryPanel } from '../components/LocalOfficeSummaryPanel';
 import { SectionPanel } from '../components/SectionPanel';
 import { translateRaceStatus } from '../data/electionI18n';
@@ -144,6 +145,7 @@ export function RegionPage() {
 
           <div className={'grid items-start gap-5' + (isHistoricalCountyRegion(regionNode) ? '' : ' xl:grid-cols-[minmax(0,1.2fr)_minmax(420px,0.8fr)]')}>
             <main className="space-y-5">
+              <LegislativeByElectionNotice regionId={regionNode.id} regionLabel={getCountyRegionLabel(regionNode, language)} now={now} />
               <SectionPanel
                 title={t('regionPage.relatedElections')}
                 eyebrow={t('regionPage.electionsEyebrow')}

@@ -34,7 +34,7 @@ export function LegislativePledgeTimeline({ profile, describe }: {
         <p className="mt-1 text-xs leading-relaxed text-slate-300">列出本站已核的院會出席、質詢與表決，以及已補入的提案與議案進度。提案與委員會紀錄尚未完整收錄；無政見標記不代表無關，未收錄也不代表沒做。</p>
       </div>
       <details className="rounded border border-line bg-bg/35 p-3">
-        <summary className="cursor-pointer text-sm font-semibold text-white">{pilotPledge.label}：{pilotPledge.title} · {pilotPledge.pending}</summary>
+        <summary className="cursor-pointer text-sm font-semibold text-white">{pilotPledge.label}：{pilotPledge.title} · {pilotPledge.statusLabel}</summary>
         <p className="my-2 text-sm text-slate-200">{pilotPledge.conclusion}</p>
         <p className="text-xs text-slate-300">核對至 {pilotPledge.verifiedOn}。號次由本站編列，這裡先核一條，不是完整政見清單。</p>
         <div className="mt-2 flex flex-wrap gap-3 text-xs">

@@ -5,7 +5,7 @@ export const pilotPledge = {
   label: '政見 #03',
   title: '修正《社會救助法》，降低弱勢補助門檻',
   source: 'https://eebulletin.cec.gov.tw' + encodeURI(gazettePath) + '#page=2',
-  pending: '推進中',
+  statusLabel: '推進中',
   conclusion: '已查到共同提案、連署和質詢；未查到這項修法三讀或公布，不等於補助門檻已降低。',
   verifiedOn: '2026-12-21',
   law: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0050078',

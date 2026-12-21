@@ -1,0 +1,9 @@
+# Legislative pledge timeline pilot
+
+The initial pilot is limited to 吳沛憶's Traditional Chinese legislator panel. The timeline defaults to every row in the available legislative profile, not just matches. The reviewed pilot adds two proposal records and two issue milestones; these are **not** a complete bill or committee feed. The October 2025 oral record is enriched in place using the official clip identity. A roster shared by multiple dates remains one meeting. Missing dates are not invented. The current six sessions use the existing published profile boundary; this PR does not bundle #71 or #70.
+
+Evidence stays separate from outcomes: the relationship to a specific 2024 promise, the legislator's role, the proceedings, and the verified result each have their own fields. A hearing or ministerial plan is not an attributable action or evidence of implementation. A recorded vote's choice is not inferred from membership or attendance. No completeness or fulfillment percentage is published. The status describes the dated review, not a live legal update.
+
+Use official transcripts ahead of automatic transcription. The pilot's oral summary uses the official IVOD transcript and clip; no generated transcript is passed off as official. A future transcript-only fallback must display that provenance, retain timestamp links, and be checked against the speaker and source before publication. Keep objective summaries and separately labeled POW interpretation distinct. Do not infer deception or motive. Record discrepancies with sources, dates, and the downstream evidence needed to resolve them.
+
+Next: ingest published proposal identifiers and proposer/endorser roles across the term; build reviewed coverage per source and session; import CEC original pledge segments with durable identifiers; verify explicit outcomes against the relevant version and external implementation evidence. Do not call partial coverage inactivity.

@@ -35,8 +35,8 @@ export function buildLegislativeTimeline(profile: LegislativeProfile): TimelineE
     }
   }
   return rows.sort((a, b) => {
-    const ad = a.dates.at(-1) ?? '';
-    const bd = b.dates.at(-1) ?? '';
+    const ad = a.dates[a.dates.length - 1] ?? '';
+    const bd = b.dates[b.dates.length - 1] ?? '';
     return bd.localeCompare(ad) || (b.time ?? '').localeCompare(a.time ?? '')
       || Number(b.session ?? 0) - Number(a.session ?? 0) || (b.meeting ?? 0) - (a.meeting ?? 0)
       || a.id.localeCompare(b.id);

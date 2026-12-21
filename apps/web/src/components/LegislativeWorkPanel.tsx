@@ -24,7 +24,7 @@ type Category = typeof categories[number];
 const ratioCategories = ['attendance', 'votes', 'consentVotes'] as const;
 type RatioCategory = typeof ratioCategories[number];
 type Session = Record<Category, RecordRow[]> & { voteCoverage?: { status: 'reviewed' | 'incomplete' }; eligible?: Record<RatioCategory, number | null>; consentCoverage?: { status: 'reviewed' | 'incomplete'; unit: 'nominee'; throughMeeting?: number; source?: string } };
-type LegislativeProfile = {
+export type LegislativeProfile = {
   term: 11;
   personId: string;
   name: string;

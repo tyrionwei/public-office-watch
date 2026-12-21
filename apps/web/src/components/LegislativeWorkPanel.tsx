@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SectionPanel } from './SectionPanel';
+import { LegislativePledgeTimeline } from './LegislativePledgeTimeline';
+import { pilotPersonId } from '../data/legislativePledgePilot';
 import { useI18n } from '../i18n';
 import { legislativeProfileBase, readLegislativeProfileIds } from '../lib/legislativeProfiles';
 
@@ -22,7 +24,7 @@ type Category = typeof categories[number];
 const ratioCategories = ['attendance', 'votes', 'consentVotes'] as const;
 type RatioCategory = typeof ratioCategories[number];
 type Session = Record<Category, RecordRow[]> & { voteCoverage?: { status: 'reviewed' | 'incomplete' }; eligible?: Record<RatioCategory, number | null>; consentCoverage?: { status: 'reviewed' | 'incomplete'; unit: 'nominee'; throughMeeting?: number; source?: string } };
-type LegislativeProfile = {
+export type LegislativeProfile = {
   term: 11;
   personId: string;
   name: string;
@@ -271,6 +273,9 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
         ) : null}
         {sessions.length ? <p className="text-xs text-slate-300">{labels.partialScope}</p> : null}
         {stats.some(group => group.key === 'consentVotes' && group.metric?.eligible === null) ? <p className="text-xs text-slate-300">{labels.consentIncomplete}</p> : null}
+        {!english && profile.personId === pilotPersonId ? (
+          <LegislativePledgeTimeline profile={profile} describe={value => displayValue(value, false)} />
+        ) : null}
         <div className="grid gap-2">
           {groups.filter((group) => sessions.length || group.key === 'preparatory')
             .map((group) => <RecordGroup key={selected + ':' + group.key} group={group} labels={labels} english={english} />)}

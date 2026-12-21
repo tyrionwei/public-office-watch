@@ -22,13 +22,14 @@ type Category = typeof categories[number];
 const ratioCategories = ['attendance', 'votes', 'consentVotes'] as const;
 type RatioCategory = typeof ratioCategories[number];
 type Session = Record<Category, RecordRow[]> & { voteCoverage?: { status: 'reviewed' | 'incomplete' }; eligible?: Record<RatioCategory, number | null>; consentCoverage?: { status: 'reviewed' | 'incomplete'; unit: 'nominee'; throughMeeting?: number; source?: string } };
-type LegislativeProfile = {
+export type LegislativeProfile = {
   term: 11;
   personId: string;
   name: string;
   tenure: { start: string; end: string | null; source?: string };
   sessions: Record<string, Session>;
   preparatory?: RecordRow[];
+  attendanceThroughSitting?: number;
 };
 type ProfileState = { kind: 'ready'; profile: LegislativeProfile } | { kind: 'absent' | 'loading' | 'failed' };
 
@@ -74,6 +75,7 @@ const zh = {
   oral: '口頭質詢', written: '書面質詢', preparatory: '預備會議',
   preface: '預備會議另列，不納入一般院會統計。',
   currentScope: '第 6 會期目前只收錄第 1–8 次院會。',
+  extendedScope: '第 6 會期出席名冊已核至第 10 次院會；第 9、10 次追加口頭質詢及書面登記。',
   metricUnits: '出席按會次、記名表決按案次、同意權按提名人次；質詢只計已收錄院會。',
   consentIncomplete: '同意權資料未齊，暫不顯示比率。',
   recordedCount: '已收錄', notComplete: '未完整盤點',
@@ -91,6 +93,7 @@ const en: typeof zh = {
   oral: 'Oral questions', written: 'Written questions', preparatory: 'Preparatory meeting',
   preface: 'Preparatory meeting records are separate from regular plenary counts.',
   currentScope: 'Session 6 currently covers plenary sittings 1–8 only.',
+  extendedScope: 'Session 6 attendance rosters verified through sitting 10; oral questions and written registrations added for sittings 9 and 10.',
   metricUnits: 'Attendance counts sittings, roll calls count motions, confirmation votes count nominees, and questions cover recorded plenary sittings only.',
   consentIncomplete: 'Confirmation vote coverage is incomplete. No rate is shown.',
   recordedCount: 'Recorded', notComplete: 'Not fully checked',
@@ -238,7 +241,7 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
               {labels.tenure}：{profile.tenure.start} · {profile.tenure.end ? labels.end + ' ' + profile.tenure.end : labels.present}
               {' ' }<OfficialLink url={profile.tenure.source} label={labels.source} />
             </p>
-            {selectedSessions.includes('6') ? <p data-legislative-session-scope>{labels.currentScope}</p> : null}
+            {selectedSessions.includes('6') ? <p data-legislative-session-scope>{profile.attendanceThroughSitting === 10 ? labels.extendedScope : labels.currentScope}</p> : null}
             <details>
               <summary className="cursor-pointer text-accent">{english ? 'How these counts are calculated' : '統計怎麼算？'}</summary>
               <p className="mt-1">{labels.scope} {labels.metricUnits}</p>
@@ -323,7 +326,14 @@ export function LegislativeWorkPanel({ personId }: { personId: string }) {
         if (!response.ok) throw new Error('Legislative profile unavailable');
         const value: unknown = await response.json();
         if (!isProfile(value, personId)) throw new Error('Invalid legislative profile');
-        if (active) setState({ kind: 'ready', profile: value });
+        // Keep the existing person record available if a stale client
+        // cannot download the small, versioned supplementary chunk.
+        let profile = value;
+        if (value.sessions['6']?.eligible?.attendance === 8) {
+          const supplement = await import('../lib/legislativePlenarySupplement').catch(() => null);
+          if (supplement) profile = supplement.applyLegislativePlenarySupplement(value);
+        }
+        if (active) setState({ kind: 'ready', profile });
       } catch {
         if (active) setState({ kind: 'failed' });
       }

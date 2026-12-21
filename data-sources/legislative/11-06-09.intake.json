@@ -1,0 +1,440 @@
+{
+  "sitting": "11-06-09",
+  "ppg": "https://ppg.ly.gov.tw/ppg/sittings/2026120279/details?meetingDate=115%2F12%2F04",
+  "minutes": "https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/06/09LCEWC03_110609.pdf",
+  "dates": [
+    "2026-12-04",
+    "2026-12-08"
+  ],
+  "timezone": "Asia/Taipei",
+  "attendance": {
+    "page": 1,
+    "scope": "sitting",
+    "present": [
+      "楊曜",
+      "游顥",
+      "范雲",
+      "陳瑩",
+      "黃仁",
+      "黃捷",
+      "丁學忠",
+      "何欣純",
+      "劉建國",
+      "劉書彬",
+      "吳宗憲",
+      "吳思瑤",
+      "吳沛憶",
+      "吳琪銘",
+      "吳秉叡",
+      "呂玉玲",
+      "廖偉翔",
+      "廖先翔",
+      "張嘉郡",
+      "張宏陸",
+      "張智倫",
+      "張雅琳",
+      "徐富癸",
+      "徐巧芯",
+      "徐欣瑩",
+      "李坤城",
+      "李彥秀",
+      "李昆澤",
+      "李柏毅",
+      "林俊憲",
+      "林倩綺",
+      "林宜瑾",
+      "林岱樺",
+      "林德福",
+      "林思銘",
+      "林月琴",
+      "林楚茵",
+      "林沛祥",
+      "林淑芬",
+      "柯建銘",
+      "柯志恩",
+      "楊瓊瓔",
+      "江啟臣",
+      "沈伯洋",
+      "沈發惠",
+      "洪孟楷",
+      "洪毓祥",
+      "涂權吉",
+      "牛煦庭",
+      "王世堅",
+      "王安祥",
+      "王定宇",
+      "王正旭",
+      "王美惠",
+      "王義川",
+      "王育敏",
+      "王鴻薇",
+      "盧縣一",
+      "羅廷瑋",
+      "羅明才",
+      "羅智強",
+      "羅美玲",
+      "翁曉玲",
+      "莊瑞雄",
+      "萬美玲",
+      "葉元之",
+      "葛如鈞",
+      "蔡其昌",
+      "蔡春綢",
+      "蘇巧慧",
+      "蘇清泉",
+      "許宇甄",
+      "許忠信",
+      "許智傑",
+      "謝衣鳯",
+      "謝龍介",
+      "賴士葆",
+      "賴惠員",
+      "賴瑞隆",
+      "邱志偉",
+      "邱慧洳",
+      "邱若華",
+      "邱議瑩",
+      "邱鎮軍",
+      "郭國文",
+      "郭昱晴",
+      "鄭正鈐",
+      "鍾佳濱",
+      "陳亭妃",
+      "陳俊宇",
+      "陳冠廷",
+      "陳培瑜",
+      "陳昭姿",
+      "陳永康",
+      "陳清龍",
+      "陳玉珍",
+      "陳秀寳",
+      "陳素月",
+      "陳菁徽",
+      "陳超明",
+      "陳雪生",
+      "韓國瑜",
+      "顏寬恒",
+      "馬文君",
+      "魯明哲",
+      "黃健豪",
+      "黃建賓",
+      "黃秀芳",
+      "高金素梅",
+      "鄭天財Sra Kacaw",
+      "伍麗華Saidhai Tahovecahe"
+    ],
+    "leave": [
+      "蔡易餘",
+      "傅崐萁"
+    ]
+  },
+  "fullVideoIndexes": [
+    "https://ivod.ly.gov.tw/Demand/Meetvod?Meet=00817334514328485865",
+    "https://ivod.ly.gov.tw/Demand/Meetvod?Meet=00705952617700539506"
+  ],
+  "oral": [
+    {
+      "name": "許忠信",
+      "date": "2026-12-04",
+      "start": "09:02",
+      "end": "09:18",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172334",
+      "minutesPage": 3
+    },
+    {
+      "name": "郭國文",
+      "date": "2026-12-04",
+      "start": "09:19",
+      "end": "09:35",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172335",
+      "minutesPage": 3
+    },
+    {
+      "name": "郭昱晴",
+      "date": "2026-12-04",
+      "start": "09:35",
+      "end": "09:51",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172336",
+      "minutesPage": 3
+    },
+    {
+      "name": "陳冠廷",
+      "date": "2026-12-04",
+      "start": "10:12",
+      "end": "10:28",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172337",
+      "minutesPage": 3
+    },
+    {
+      "name": "林楚茵",
+      "date": "2026-12-04",
+      "start": "10:28",
+      "end": "10:44",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172338",
+      "minutesPage": 3
+    },
+    {
+      "name": "賴惠員",
+      "date": "2026-12-04",
+      "start": "10:44",
+      "end": "11:00",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172339",
+      "minutesPage": 3
+    },
+    {
+      "name": "羅明才",
+      "date": "2026-12-04",
+      "start": "11:00",
+      "end": "11:16",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172340",
+      "minutesPage": 3
+    },
+    {
+      "name": "涂權吉",
+      "date": "2026-12-04",
+      "start": "11:16",
+      "end": "11:32",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172341",
+      "minutesPage": 3
+    },
+    {
+      "name": "邱鎮軍",
+      "date": "2026-12-04",
+      "start": "11:32",
+      "end": "11:48",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172342",
+      "minutesPage": 3
+    },
+    {
+      "name": "丁學忠",
+      "date": "2026-12-04",
+      "start": "11:48",
+      "end": "12:06",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172343",
+      "minutesPage": 3
+    },
+    {
+      "name": "謝衣鳯",
+      "date": "2026-12-04",
+      "start": "12:17",
+      "end": "12:33",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172344",
+      "minutesPage": 3
+    },
+    {
+      "name": "陳培瑜",
+      "date": "2026-12-08",
+      "start": "09:01",
+      "end": "09:17",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172392",
+      "minutesPage": 3
+    },
+    {
+      "name": "羅智強",
+      "date": "2026-12-08",
+      "start": "09:17",
+      "end": "09:48",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172393",
+      "minutesPage": 3
+    },
+    {
+      "name": "葉元之",
+      "date": "2026-12-08",
+      "start": "09:48",
+      "end": "10:04",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172394",
+      "minutesPage": 3
+    },
+    {
+      "name": "鄭天財Sra Kacaw",
+      "date": "2026-12-08",
+      "start": "10:04",
+      "end": "10:20",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172395",
+      "minutesPage": 3
+    },
+    {
+      "name": "劉書彬",
+      "date": "2026-12-08",
+      "start": "10:20",
+      "end": "10:36",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172396",
+      "minutesPage": 3
+    },
+    {
+      "name": "翁曉玲",
+      "date": "2026-12-08",
+      "start": "10:47",
+      "end": "11:03",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172397",
+      "minutesPage": 3
+    },
+    {
+      "name": "張雅琳",
+      "date": "2026-12-08",
+      "start": "11:04",
+      "end": "11:19",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172398",
+      "minutesPage": 3
+    },
+    {
+      "name": "陳秀寳",
+      "date": "2026-12-08",
+      "start": "11:20",
+      "end": "11:35",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172399",
+      "minutesPage": 3
+    },
+    {
+      "name": "蔡春綢",
+      "date": "2026-12-08",
+      "start": "11:36",
+      "end": "12:07",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172400",
+      "minutesPage": 3
+    },
+    {
+      "name": "許忠信",
+      "date": "2026-12-08",
+      "start": "14:31",
+      "end": "14:46",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172403",
+      "minutesPage": 4
+    },
+    {
+      "name": "陳俊宇",
+      "date": "2026-12-08",
+      "start": "14:47",
+      "end": "15:02",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172404",
+      "minutesPage": 4
+    },
+    {
+      "name": "顏寬恒",
+      "date": "2026-12-08",
+      "start": "15:03",
+      "end": "15:34",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172405",
+      "minutesPage": 4
+    },
+    {
+      "name": "羅廷瑋",
+      "date": "2026-12-08",
+      "start": "15:34",
+      "end": "15:50",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172406",
+      "minutesPage": 4
+    }
+  ],
+  "excludedClips": [
+    {
+      "name": "陳培瑜",
+      "date": "2026-12-08",
+      "start": "12:10",
+      "end": "12:10",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172401",
+      "reason": "off-scope lunchtime clips; absent from final minutes oral list"
+    },
+    {
+      "name": "鄭天財Sra Kacaw",
+      "date": "2026-12-08",
+      "start": "12:10",
+      "end": "12:11",
+      "ivod": "https://ivod.ly.gov.tw/Play/Clip/1M/172402",
+      "reason": "off-scope lunchtime clips; absent from final minutes oral list"
+    }
+  ],
+  "written": [
+    {
+      "name": "邱議瑩",
+      "date": "2026-12-04",
+      "minutesPage": 3,
+      "group": "經濟"
+    },
+    {
+      "name": "邱志偉",
+      "date": "2026-12-04",
+      "minutesPage": 3,
+      "group": "經濟"
+    },
+    {
+      "name": "吳琪銘",
+      "date": "2026-12-04",
+      "minutesPage": 3,
+      "group": "經濟"
+    },
+    {
+      "name": "賴瑞隆",
+      "date": "2026-12-04",
+      "minutesPage": 3,
+      "group": "經濟"
+    },
+    {
+      "name": "何欣純",
+      "date": "2026-12-04",
+      "minutesPage": 3,
+      "group": "經濟"
+    },
+    {
+      "name": "劉建國",
+      "date": "2026-12-04",
+      "minutesPage": 3,
+      "group": "經濟"
+    },
+    {
+      "name": "廖先翔",
+      "date": "2026-12-04",
+      "minutesPage": 3,
+      "group": "財政"
+    },
+    {
+      "name": "林楚茵",
+      "date": "2026-12-04",
+      "minutesPage": 3,
+      "group": "財政"
+    },
+    {
+      "name": "吳思瑤",
+      "date": "2026-12-08",
+      "minutesPage": 3,
+      "group": "教育及文化"
+    },
+    {
+      "name": "郭昱晴",
+      "date": "2026-12-08",
+      "minutesPage": 3,
+      "group": "教育及文化"
+    },
+    {
+      "name": "陳亭妃",
+      "date": "2026-12-08",
+      "minutesPage": 3,
+      "group": "教育及文化"
+    },
+    {
+      "name": "何欣純",
+      "date": "2026-12-08",
+      "minutesPage": 4,
+      "group": "教育及文化"
+    },
+    {
+      "name": "張嘉郡",
+      "date": "2026-12-08",
+      "minutesPage": 4,
+      "group": "教育及文化"
+    },
+    {
+      "name": "陳培瑜",
+      "date": "2026-12-08",
+      "minutesPage": 4,
+      "group": "交通"
+    },
+    {
+      "name": "羅美玲",
+      "date": "2026-12-08",
+      "minutesPage": 4,
+      "group": "交通"
+    }
+  ],
+  "scopeNote": "Minutes show sitting-level attendance only; do not infer per-day presence or reasons. Each written row is a listed slot, not a verified filed question; deduplicate only on sitting/date/type/group plus identity. Person IDs deliberately absent."
+}

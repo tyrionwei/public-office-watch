@@ -12,7 +12,7 @@ const districts = index.labels as Record<string, string>;
 type WinnerRow = readonly [number, string, string, number | null, number | null];
 const winnerSources: [string, readonly WinnerRow[]][] = [
   ...Object.entries(winners as unknown as Record<string, WinnerRow[]>),
-  ['2026-10015-mayor', [[...hualienWinner, null, null]]],
+  ['2026-10015-mayor', [[...hualienWinner, 2, null]]],
 ];
 const rows = winnerSources.flatMap(([id, entries]) => entries.map(([ballot, name, url, page, votes]) => ({
   id, ballot: Number(ballot), name: String(name), url: String(url), page: page === null ? null : Number(page), votes: recountVotes[id]?.find(r => r[0] === Number(ballot) && r[1] === name && r[3])?.[2] ?? Number(votes), district: districts[id] ?? id,

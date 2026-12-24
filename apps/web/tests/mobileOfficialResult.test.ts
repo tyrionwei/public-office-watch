@@ -21,6 +21,10 @@ test('official notice matches exact constituency, date and unique record', () =>
     [[fixture], id, votingDate],
   ] as const) assert.equal(findMobileOfficialResult(rows, key, day, votingDate), null);
   assert.equal(findMobileOfficialResult([fixture], id, '2026-12-03', votingDate)?.declaration, undefined);
+  for (const availableOn of ['2026-12-03', '2026-12-05', '2026-02-30', 'invalid']) {
+    assert.equal(findMobileOfficialResult([{ ...fixture, declarationAvailableOn: availableOn }], id, today, votingDate)?.declaration, undefined);
+  }
+  assert.ok(findMobileOfficialResult([{ ...fixture, declarationAvailableOn: today }], id, today, votingDate)?.declaration);
   assert.equal(findMobileOfficialResult([{ ...fixture, declaration: { ...fixture.declaration!, notice: {
     ...fixture.declaration!.notice, url: 'https://vote.cec.gov.tw/provisional',
   } } }], id, today, votingDate)?.declaration, undefined);
@@ -42,7 +46,11 @@ test('release snapshot includes 941 winners across 243 reviewed races with the D
   const find = (key: string) => findMobileOfficialResult(mobileOfficialResults, key, today, votingDate);
   assert.equal(find('2026-10015-mayor')?.declaration, undefined);
   const recountDay = (key: string) => findMobileOfficialResult(mobileOfficialResults, key, '2026-12-18', votingDate);
+  assert.equal(findMobileOfficialResult(mobileOfficialResults, '2026-10015-mayor', '2026-12-17', votingDate)?.declaration, undefined);
   assert.equal(recountDay('2026-10015-mayor')?.declaration?.winners[0].votes, 62786);
+  assert.equal(recountDay('2026-10015-mayor')?.declaration?.notice.url, 'https://web.cec.gov.tw/api/file/75e342d7-567e-48b9-bf11-bf9bf690df09.pdf#page=2');
+  assert.equal(recountDay('2026-10015-mayor')?.declaration?.notice.issuedOn, '2026-12-04');
+  assert.equal(recountDay('2026-10015-mayor')?.correction?.url, 'https://web.cec.gov.tw/central/article/66717');
   assert.equal(recountDay('2026-10015-mayor')?.correction?.issuedOn, '2026-12-18');
   assert.equal(recountDay('2026-66000-councilor-4')?.declaration?.winners.find(w => w.ballotNumber === 9)?.votes, 11383);
   assert.ok(find('2026-10015-councilor-1')?.declaration);

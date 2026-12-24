@@ -27,6 +27,12 @@ export const recountVotes: Readonly<Record<string, readonly (readonly [number, s
   ],
 };
 
+export const hualienOriginalNotice = {
+  url: 'https://web.cec.gov.tw/api/file/75e342d7-567e-48b9-bf11-bf9bf690df09.pdf#page=2',
+  issuedOn: '2026-12-04',
+  documentNumber: '中選務字第1153150417號',
+} as const;
+
 export const hualienWinner = [
   3, '游淑貞',
   'https://eebulletin.cec.gov.tw/115/15%E8%8A%B1%E8%93%AE%E7%B8%A3/01%E7%B8%A3%E9%95%B7/%E8%8A%B1%E8%93%AE%E7%B8%A3%E7%B8%A3%E9%95%B7.pdf#page=1',

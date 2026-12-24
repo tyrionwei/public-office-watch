@@ -1,6 +1,6 @@
 import reviewed from './mobileOfficialResults20261204.json' with { type: 'json' };
 
-import { hualienWinner, recountDeterminationNotice, recountVotes } from './officialRecountNotices.ts';
+import { hualienOriginalNotice, hualienWinner, recountDeterminationNotice, recountVotes } from './officialRecountNotices.ts';
 
 // Only add records reviewed against a dated official proclamation; never load provisional tallies here.
 export const mobileResultEvent = { key: '2026-2026-11-28-local', year: 2026, votingDate: '2026-11-28' } as const;
@@ -18,6 +18,8 @@ export type MobileOfficialResult = {
   // Join by the reviewed ballot mapping, not by name or electoral district number alone.
   mappingId: string;
   declaration?: { notice: OfficialNotice; winners: readonly Winner[] };
+  // A source may have been published before this site lifts a review hold.
+  declarationAvailableOn?: string;
   recount?: OfficialNotice;
   correction?: OfficialNotice;
 };
@@ -50,8 +52,8 @@ export const mobileOfficialResults: readonly MobileOfficialResult[] = [
       },
     };
   }),
-  { mappingId: '2026-10015-mayor', correction: recountDeterminationNotice, declaration: {
-    notice: recountDeterminationNotice,
+  { mappingId: '2026-10015-mayor', declarationAvailableOn: recountDeterminationNotice.issuedOn, correction: recountDeterminationNotice, declaration: {
+    notice: hualienOriginalNotice,
     winners: [{ ...toWinner(hualienWinner), votes: recountVotes['2026-10015-mayor'].find(row => row[0] === 3)?.[2] }],
   } },
 ];

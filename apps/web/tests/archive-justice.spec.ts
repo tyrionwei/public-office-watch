@@ -1,6 +1,8 @@
 
 import {expect,test} from '@playwright/test';
 import {startPersonClaimFixture} from './fixtures/person-claim-isolation/server.mjs';
+// Each fixture cold-starts an isolated Vite process; keep assertions unchanged.
+test.describe.configure({ timeout: 120_000 });
 let fixture:Awaited<ReturnType<typeof startPersonClaimFixture>>;
 const personId='00000000-0000-0000-0000-000000000001';
 const source='https://judgment.judicial.gov.tw/fixture/';

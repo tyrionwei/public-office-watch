@@ -48,6 +48,8 @@ export function MobilePostElection({ preference, today, primary }: { preference:
                 <a href={outcome.declaration.notice.url} className={linkClass}>
                   {english ? 'Official winners notice' : '正式當選公告'} · {outcome.declaration.notice.issuedOn}
                 </a>
+                {outcome.correction && outcome.correction.url !== outcome.declaration.notice.url
+                  ? <a href={outcome.correction.url} className={linkClass}>{english ? 'CEC corrected results' : '中選會更正結果'} · {outcome.correction.issuedOn}</a> : null}
                 <ul className="divide-y divide-line/60">
                   {outcome.declaration.winners.map(winner => {
                     const inauguration = mobileInaugurationStatus(winner.inauguration, today);
@@ -55,6 +57,7 @@ export function MobilePostElection({ preference, today, primary }: { preference:
                     return <li key={winner.ballotNumber} className="flex flex-wrap items-center gap-x-3 py-1">
                       <div className="min-w-0 flex-1">
                         <p className="break-words font-semibold text-white">{winner.ballotNumber} · {winner.name} <span className="text-xs text-signal">{english ? 'Elected' : '當選'}</span></p>
+                        {winner.votes !== undefined ? <p className="text-xs text-slate-300">{winner.votes.toLocaleString()} {english ? 'votes' : '票'}</p> : null}
                         {inauguration && winner.inauguration
                           ? <a className="text-xs text-slate-300 underline" href={winner.inauguration.sourceUrl}>{inauguration === 'took-office'
                             ? (english ? 'Took office' : '已就任') : (english ? 'Expected inauguration' : '預定就任')} · {winner.inauguration.date}</a>

@@ -24,7 +24,7 @@ export function findMobileOfficialResult(rows: readonly MobileOfficialResult[], 
   if (!mappingId || today <= votingDate) return null;
   const matches = rows.filter(row => row.mappingId === mappingId);
   if (matches.length !== 1) return null;
-  const { declaration, recount } = matches[0];
+  const { declaration, declarationAvailableOn, recount, correction } = matches[0];
   const validNotice = (notice: NonNullable<MobileOfficialResult['recount']>, kind: 'cec' | 'official') =>
     officialElectionSource(notice.url, kind) && notice.documentNumber.trim().length > 0
       && isDate(notice.issuedOn) && notice.issuedOn >= votingDate && notice.issuedOn <= today;
@@ -32,8 +32,14 @@ export function findMobileOfficialResult(rows: readonly MobileOfficialResult[], 
   const validWinners = winners.length > 0 && winners.every(winner => winner.name.trim().length > 0
     && Number.isInteger(winner.ballotNumber) && winner.ballotNumber > 0)
     && new Set(winners.map(winner => winner.ballotNumber)).size === winners.length;
+  const validCorrection = correction && validNotice(correction, 'cec') ? correction : undefined;
+  const declarationAvailable = declarationAvailableOn === undefined || (declaration !== undefined
+    && isDate(declarationAvailableOn) && declarationAvailableOn >= declaration.notice.issuedOn && declarationAvailableOn <= today);
   return {
-    declaration: declaration && validWinners && validNotice(declaration.notice, 'cec') ? declaration : undefined,
+    declaration: declaration && declarationAvailable && validWinners && validNotice(declaration.notice, 'cec')
+      ? validCorrection ? declaration : { ...declaration, winners: winners.map(winner => ({ ...winner, votes: undefined })) }
+      : undefined,
+    correction: validCorrection,
     recount: recount && validNotice(recount, 'official') ? recount : undefined,
   };
 }

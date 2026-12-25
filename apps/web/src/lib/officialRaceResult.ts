@@ -2,7 +2,7 @@ import { officialRaceNameAliases } from '../data/officialRaceNameAliases.ts';
 import type { PublicCandidate } from '../types/publicViews';
 
 export type OfficialVoteRow = [number, string, number, number, boolean];
-export type OfficialRaceResult = { source: string; sha256: string; rows: OfficialVoteRow[] };
+export type OfficialRaceResult = { source: string; sha256?: string; rows: OfficialVoteRow[]; supersedes?: OfficialVoteRow[] };
 
 const nameKey = (name: string) => name.normalize('NFC').replace(/[\s\u3000]/gu, '');
 
@@ -52,9 +52,16 @@ export function applyOfficialRaceResult(candidates: PublicCandidate[], result: O
     }
     const [, , votes, rate, elected] = row;
     const outcome = elected ? 'elected' as const : 'not_elected' as const;
-    // A subsequently verified result takes precedence over this dated snapshot.
-    if ((candidate.vote_count !== null && candidate.vote_count !== votes)
-      || (candidate.vote_rate !== null && Math.abs(candidate.vote_rate - rate) > 0.005001)
+    // A recount may replace only the exact prior official values for this
+    // candidate, not an unknown or subsequently verified result.
+    const prior = result.supersedes?.find(entry => entry[0] === row[0]
+      && nameKey(entry[1]) === nameKey(row[1]) && entry[4] === elected);
+    const rateMatches = (right: number) => candidate.vote_rate !== null && Math.abs(candidate.vote_rate - right) <= 0.005001;
+    const correctedOrMissing = (candidate.vote_count === null || candidate.vote_count === votes)
+      && (candidate.vote_rate === null || rateMatches(rate));
+    const knownPrior = prior && candidate.vote_count === prior[2]
+      && (candidate.vote_rate === null || rateMatches(prior[3]));
+    if ((!correctedOrMissing && !knownPrior)
       || (candidate.is_elected !== null && candidate.is_elected !== elected)
       || ((candidate.election_result === 'elected' || candidate.election_result === 'not_elected') && candidate.election_result !== outcome)
       || ((candidate.registration_status === 'elected' || candidate.registration_status === 'not_elected') && candidate.registration_status !== outcome)) {
@@ -65,8 +72,8 @@ export function applyOfficialRaceResult(candidates: PublicCandidate[], result: O
     return {
       ...candidate,
       candidate_no: number ? candidate.candidate_no : String(row[0]),
-      vote_count: candidate.vote_count ?? votes,
-      vote_rate: candidate.vote_rate ?? rate,
+      vote_count: knownPrior ? votes : candidate.vote_count ?? votes,
+      vote_rate: knownPrior ? rate : candidate.vote_rate ?? rate,
       is_elected: elected,
       election_result: outcome,
     };

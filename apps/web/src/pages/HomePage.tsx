@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore, useTransition }
 import { useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { HomeElectionSpotlight } from '../components/HomeElectionSpotlight';
+import { LegislativeByElectionNotice } from '../components/LegislativeByElectionNotice';
 import { MobileMyElection } from '../components/MobileMyElection';
 import { MobileRegionBrowser } from '../components/MobileRegionBrowser';
 import { PartySeatDistributionPanel } from '../components/PartySeatDistributionPanel';
@@ -199,6 +200,7 @@ export function HomePage() {
         </section> : null}
 
         <section data-mobile-browse-results={showMobileBrowse ? '' : undefined} className="min-w-0 xl:h-full">
+          <LegislativeByElectionNotice regionId={selectedRegionId} regionLabel={selectedRegionLabel} now={now} />
           <HomeElectionSpotlight
             races={relatedRaces}
             generalElection={homeData.generalElection}

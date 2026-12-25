@@ -1835,3 +1835,26 @@ test('mobile post-election homepage separates pending results from voting day', 
   await expect(page.locator('[data-mobile-candidate-roster]')).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 });
+
+test('regional by-election links the CEC schedule without changing the national homepage @mobile-ci', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2026-12-25T09:30:00Z'));
+  await page.goto('/');
+  const notice = page.getByRole('region', { name: '區域立委補選' });
+  await expect(page.locator('[data-national-overview]')).toBeVisible();
+  await expect(notice).toHaveCount(0);
+
+  await page.goto('/?region=taichung-city');
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText('臺中市第 7 選舉區');
+  await expect(notice).toContainText('2027-03-13');
+  await expect(notice).toContainText('不代表全縣市或你本人都能投票');
+  await expect(notice.getByRole('link', { name: '查看中選會選務時程' })).toHaveAttribute(
+    'href', 'https://web.cec.gov.tw/central/article/66719',
+  );
+  await expect(notice.getByRole('link')).toHaveCount(1);
+
+  await page.goto('/?region=taipei-city');
+  await expect(page.locator('[data-region-highlight]')).toHaveAttribute('data-region-highlight', 'county-63000');
+  await expect(notice).toHaveCount(0);
+});

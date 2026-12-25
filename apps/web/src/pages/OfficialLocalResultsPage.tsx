@@ -2,15 +2,20 @@ import { useEffect, useState } from 'react';
 import { AppShell } from '../components/AppShell';
 import { useI18n } from '../i18n';
 import winners from '../data/mobileOfficialResults20261204.json';
-import { yunlinMagistrateMappingId, yunlinMagistrateRecountNotice } from '../data/officialRecountNotices';
+import { hualienWinner, recountDeterminationNotice, recountVotes } from '../data/officialRecountNotices';
 import index from '../release-data/gazette-index-20261206.json';
 import { loadOfficialResultGazette } from '../lib/officialResultGazettes';
 import type { ReleaseGazette as Gazette } from '../types/releaseGazette';
 import { splitReviewedGazette } from '../lib/splitReviewedGazette';
 const available = index.available as Record<string, number[]>;
 const districts = index.labels as Record<string, string>;
-const rows = Object.entries(winners).flatMap(([id, entries]) => entries.map(([ballot, name, url, page, votes]) => ({
-  id, ballot: Number(ballot), name: String(name), url: String(url), page: Number(page), votes: Number(votes), district: districts[id] ?? id,
+type WinnerRow = readonly [number, string, string, number | null, number | null];
+const winnerSources: [string, readonly WinnerRow[]][] = [
+  ...Object.entries(winners as unknown as Record<string, WinnerRow[]>),
+  ['2026-10015-mayor', [[...hualienWinner, 2, null]]],
+];
+const rows = winnerSources.flatMap(([id, entries]) => entries.map(([ballot, name, url, page, votes]) => ({
+  id, ballot: Number(ballot), name: String(name), url: String(url), page: page === null ? null : Number(page), votes: recountVotes[id]?.find(r => r[0] === Number(ballot) && r[1] === name && r[3])?.[2] ?? Number(votes), district: districts[id] ?? id,
 })));
 const pageSize = 20;
 const keyText = (s: string) => s.normalize('NFC').toLowerCase().replace(/\s+/g, '');
@@ -67,9 +72,9 @@ export function OfficialLocalResultsPage() {
   const button = 'min-h-11 rounded border border-line px-3 py-2 disabled:opacity-40';
   return <AppShell><section className="mx-auto w-full max-w-4xl space-y-4 p-3 text-fg md:p-6">
     <h1 className="font-display text-2xl font-bold text-white">{en ? '2026 official results and gazettes' : '2026 正式當選與公報政見'}</h1>
-    <p>{en ? '940 announced winners in 242 races. The Hualien magistrate race is excluded while the recount is underway; council races are included.' : '本版收錄 242 場的 940 位正式當選人。花蓮縣長因驗票暫緩，花蓮議員照常收錄。'}</p>
+    <p>{en ? '941 announced winners in 243 mayor, magistrate and council races, including the December 18 corrected results.' : '收錄 243 場縣市長及議員選舉的 941 位正式當選人，包含 12/18 重行審定結果。'}</p>
     <p className="flex flex-wrap gap-3"><a className="text-accent underline" href="https://web.cec.gov.tw/central/article/66572">{en ? 'December 4 CEC proclamation' : '12/4 中選會正式公告'}</a>
-      <a className="text-accent underline" href="https://www.judicial.gov.tw/tw/cp-1888-1662002-91d33-1.html">{en ? 'Hualien recount' : '花蓮縣長驗票進度'}</a></p>
+      <a className="text-accent underline" href={recountDeterminationNotice.url}>{en ? 'December 18 CEC corrected results' : '12/18 中選會重行審定'}</a></p>
     <p className="text-sm text-slate-400">{en ? 'Gazette text does not replace prior sources or create new pledge voting.' : '公報內容不替換既有政黨政見，也不新增履約投票。'}</p>
     <label className="grid gap-1">{en ? 'Search name or constituency' : '查姓名或選區'}<input value={query} maxLength={100} onChange={event => { setQuery(event.target.value); setPage(0); }} className="min-h-11 w-full rounded border border-line bg-panel p-2" /></label>
     <p role="status">{en ? 'Matches' : '符合筆數'}：{filtered.length}</p>
@@ -78,14 +83,13 @@ export function OfficialLocalResultsPage() {
       return <li key={row.id + ':' + row.ballot} className="min-w-0 rounded border border-line bg-panel p-3">
         <h2 className="text-base font-semibold text-white">{row.name}</h2>
         <p className="mt-0.5 text-sm text-slate-300">{row.district} <span aria-hidden="true">·</span> {en ? 'No. ' + row.ballot : row.ballot + ' 號'} <span aria-hidden="true">·</span> {row.votes.toLocaleString(language)} {en ? 'votes' : '票'}</p>
-        {row.id === yunlinMagistrateMappingId ? <p className="mt-2 text-sm text-amber-300">
-          {en ? 'December 4 CEC count; see the court’s separate recount notice.' : '票數為 12/4 中選會公告值，另有重新計票程序。'}{' '}
-          <a className="underline" href={yunlinMagistrateRecountNotice.url}>{en ? 'Court notice' : '法院說明'}</a>
-        </p> : null}
+        {recountVotes[row.id] ? <a className="text-sm text-accent underline" href={recountDeterminationNotice.url}>
+          {en ? 'December 18 corrected result' : '12/18 重行審定結果'}
+        </a> : null}
         {hasGazette ? <GazetteDisclosure race={row.id} ballot={row.ballot} en={en} /> : <a className="inline-flex min-h-11 items-center text-accent underline" href={row.url}>{en ? 'Open the official gazette' : '看官方公報原頁'}</a>}
         <details>
           <summary className="cursor-pointer text-sm text-slate-300 hover:text-white">{en ? 'Official sources' : '官方來源'}</summary>
-          <p className="flex flex-wrap gap-3 py-2"><a className="text-accent underline" href={'https://web.cec.gov.tw/api/file/75e342d7-567e-48b9-bf11-bf9bf690df09.pdf#page=' + row.page}>{en ? 'Proclamation page' : '公告頁碼'} {row.page}</a>
+          <p className="flex flex-wrap gap-3 py-2">{row.page !== null ? <a className="text-accent underline" href={'https://web.cec.gov.tw/api/file/75e342d7-567e-48b9-bf11-bf9bf690df09.pdf#page=' + row.page}>{en ? 'Original proclamation page' : '原當選公告頁碼'} {row.page}</a> : null}
             <a className="text-accent underline" href={row.url}>{en ? 'Official gazette' : '官方公報原頁'}</a></p>
         </details>
       </li>;

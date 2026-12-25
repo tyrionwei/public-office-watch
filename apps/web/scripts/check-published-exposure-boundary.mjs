@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,6 +12,12 @@ const srcRoot = path.join(webRoot, 'src');
 const migrationsRoot = path.join(repoRoot, 'supabase', 'migrations');
 const publicAccessMigration = 'supabase/migrations/202607280004_published_public_read_access.sql';
 const relationPrivilegeBaselineMigration = 'supabase/migrations/20260830144212_revoke_browser_relation_maintenance_privileges.sql';
+const judicialPersonAccessMigration = 'supabase/migrations/20261225132203_judicial_people_directory_and_record_refs.sql';
+const judicialPersonAccessSha256 = '8062f8de73ed0b3c3935d7f0c5d626a76c7f4ff1aebf6b224f6705688fa633d0';
+const judicialPersonBrowserGrants = [
+  'GRANT EXECUTE ON FUNCTION published.judicial_people_directory_page(text,integer,integer) TO anon,authenticated,service_role;',
+  'GRANT EXECUTE ON FUNCTION published.judicial_person_records_for(uuid) TO anon,authenticated,service_role;',
+];
 const supplementalPublicAccessMigrations = [
   'supabase/migrations/20261225102128_archive_public_judicial_directory.sql',
   'supabase/migrations/20261028080055_add_reviewed_registration_ballot_projection.sql',
@@ -112,6 +119,8 @@ const reviewedFunctions = [
   'election_race_page',
   'home_page_for',
   'judicial_directory_page',
+  'judicial_people_directory_page',
+  'judicial_person_records_for',
   'party_company_contribution_counts',
   'party_legal_statistics',
   'party_list_race_page_for',
@@ -207,7 +216,7 @@ if ((boundaryTightening.match(/REVOKE ALL ON FUNCTION published\./gu) ?? []).len
   addIssue('retired-function-revoke-block-missing', 'The P2 migration must revoke retired functions from browser roles.');
 }
 
-const productionGrant = [publicAccessMigration, ...supplementalPublicAccessMigrations]
+const productionGrant = [publicAccessMigration, ...supplementalPublicAccessMigrations, judicialPersonAccessMigration]
   .map(read)
   .join('\n');
 if (!/GRANT USAGE ON SCHEMA published TO anon, authenticated/i.test(productionGrant)) {
@@ -264,7 +273,19 @@ for (const migrationPath of walk(migrationsRoot).filter((filePath) => filePath.e
     addIssue('frontend-default-privilege-forbidden', `${relativePath} grants future published relations to a frontend role.`);
   }
 
-  if (/GRANT EXECUTE ON FUNCTION published\.[^;]+ TO [^;]*(?:PUBLIC|anon|authenticated)/i.test(sql)) {
+  let checkedFunctionGrants = sql;
+  if (relativePath === judicialPersonAccessMigration) {
+    // This exact reviewed migration grants only these two public-safe read RPCs.
+    // Keep all other schema, relation, default and function checks active.
+    const digest = createHash('sha256').update(rawSql.replace(/\r\n/g, '\n')).digest('hex');
+    const exactGrants = judicialPersonBrowserGrants.every((grant) => sql.split(grant).length === 2);
+    if (digest !== judicialPersonAccessSha256 || !exactGrants) {
+      addIssue('reviewed-judicial-person-grant-drift', relativePath + ' no longer matches the reviewed migration and exact browser grants.');
+    } else {
+      for (const grant of judicialPersonBrowserGrants) checkedFunctionGrants = checkedFunctionGrants.replace(grant, '');
+    }
+  }
+  if (/GRANT EXECUTE ON FUNCTION published\.[^;]+ TO [^;]*(?:PUBLIC|anon|authenticated)/i.test(checkedFunctionGrants)) {
     addIssue('frontend-function-execute-grant-forbidden', `${relativePath} grants a published function to a frontend role.`);
   }
 }

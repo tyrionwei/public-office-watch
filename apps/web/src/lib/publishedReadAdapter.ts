@@ -1,3 +1,4 @@
+import { validateJudicialSummarySnapshot, type JudicialSummarySnapshot } from './judicialSummaryDirectory.ts';
 import type { PublicJudicialDirectoryRow, PublicJudicialPersonDirectoryRow, PublicJudicialPersonRecordRef } from './publicDataProvider';
 import type { PollingPlace } from '../types/pollingPlace';
 import type { CandidateLifecycleEvent } from '../types/candidateLifecycle';
@@ -776,6 +777,7 @@ export type PublishedReadAdapter = {
   loadPartyPeopleStatistics(partyName: string): Promise<PublicPartyPeopleStatisticRow[]>;
   loadPartyLegalStatistics(partyName: string): Promise<PublicPartyLegalStatistics>;
   loadJudicialDirectory?(query:string,page:number,pageSize:number):Promise<PublicJudicialDirectoryRow[]>;
+  loadJudicialPeopleSummary?():Promise<JudicialSummarySnapshot>;
   loadJudicialPeopleDirectory?(query:string,page:number,pageSize:number):Promise<PublicJudicialPersonDirectoryRow[]>;
   loadJudicialPersonRecords?(personId:string):Promise<PublicJudicialPersonRecordRef[]>;
   loadPersonProfiles(personIds: string[]): Promise<PublishedPersonProfileRows>;
@@ -1537,6 +1539,12 @@ export function createPublishedReadAdapter(client: PublishedSchemaClient): Publi
       const rows=getBoundedRowsOrThrow(response,'Published judicial directory',size+1);
       for(const row of rows){if(!/^[a-f0-9-]{36}$/i.test(row.person_id)||!/^[a-f0-9-]{36}$/i.test(row.claim_id)||typeof row.person_name!=='string'||!/^https:\/\/(?:[a-z0-9-]+\.)*judicial\.gov\.tw(?:[/?#]|$)/i.test(row.source_url))throw Error('Invalid public judicial directory response');}
       return rows;
+    },
+    async loadJudicialPeopleSummary() {
+      const response=await client.schema('published').rpc<{payload:unknown}>('judicial_people_summary_snapshot',{});
+      const rows=getBoundedRowsOrThrow(response,'Published judicial people summary',1);
+      if(rows.length!==1)throw Error('Missing public judicial summary snapshot');
+      return validateJudicialSummarySnapshot(rows[0]?.payload);
     },
     async loadJudicialPeopleDirectory(query,page,pageSize) {
       const size=Math.max(1,Math.min(48,Math.trunc(pageSize)));

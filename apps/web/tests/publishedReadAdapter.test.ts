@@ -1,3 +1,4 @@
+import { validateJudicialSummarySnapshot, judicialOutcome, publicPersonCity } from '../src/lib/judicialSummaryDirectory.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PublicPageOutOfRangeError } from '../src/lib/publicReadContracts.ts';
@@ -1431,4 +1432,45 @@ test('judicial people directory rejects impossible totals and invalid calendar d
   const invalid=createFakeClient({'rpc:judicial_people_directory_page':{data:[candidate],error:null,count:null}});
   await assert.rejects(createPublishedReadAdapter(invalid.client).loadJudicialPeopleDirectory!('',1,24),/Invalid public judicial people directory response/);
  }
+});
+
+const judicialSummaryUuid=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+function judicialSummaryFixture(people:number,records:number){
+  let n=0;
+  return {total_people:people,total_records:people*records,people:Array.from({length:people},(_,i)=>{
+    const id=judicialSummaryUuid(i+1);
+    return {person_id:id,person_name:'Synthetic judicial profile',party:null,district:'臺北市第1選區',record_count:records,records:Array.from({length:records},()=>({
+      claim_id:judicialSummaryUuid(10000+ ++n),person_id:id,claim_type:'legal_case' as const,claim_value:null,claim_json:{recordType:'criminal',caseStage:'acquitted_final'},source_url:'https://judgment.judicial.gov.tw/fixture/summary',review_score:100,confidence_level:'A' as const,
+    }))};
+  })};
+}
+test('judicial summary uses exactly one uncached published snapshot RPC and permits empty projection',async()=>{
+ const payload=judicialSummaryFixture(1,1),fake=createFakeClient({'rpc:judicial_people_summary_snapshot':{data:[{payload}],error:null,count:null}});
+ const adapter=createPublishedReadAdapter(fake.client);
+ assert.deepEqual(await adapter.loadJudicialPeopleSummary!(),payload);
+ assert.deepEqual(await adapter.loadJudicialPeopleSummary!(),payload);
+ assert.deepEqual(fake.calls,[['schema','published'],['rpc','judicial_people_summary_snapshot',{}],['schema','published'],['rpc','judicial_people_summary_snapshot',{}]]);
+ assert.deepEqual(validateJudicialSummarySnapshot(judicialSummaryFixture(0,0)),judicialSummaryFixture(0,0));
+});
+test('judicial summary rejects malformed aggregate, wrong source/identity and duplicate claims',async()=>{
+ const good=judicialSummaryFixture(1,1);
+ const errors=[[],[{payload:good},{payload:good}],[{payload:{...good,total_records:2}}]];
+ for(const data of errors){const fake=createFakeClient({'rpc:judicial_people_summary_snapshot':{data,error:null,count:null}});await assert.rejects(createPublishedReadAdapter(fake.client).loadJudicialPeopleSummary!());}
+ const fail=createFakeClient({'rpc:judicial_people_summary_snapshot':{data:null,error:{message:'summary unavailable'},count:null}});
+ await assert.rejects(createPublishedReadAdapter(fail.client).loadJudicialPeopleSummary!(),/summary unavailable/);
+ for(const mutate of [(x:typeof good)=>{x.people[0].records[0].source_url='https://judicial.gov.tw:443/fixture';},(x:typeof good)=>{x.people[0].records[0].source_url='https://evil.example/fixture';},(x:typeof good)=>{x.people[0].records[0].person_id=judicialSummaryUuid(999);},(x:typeof good)=>{x.people[0].records[0].review_score=69;}]){const bad=structuredClone(good);mutate(bad);assert.throws(()=>validateJudicialSummarySnapshot(bad));}
+ const duplicate=judicialSummaryFixture(2,1);duplicate.people[1].records[0].claim_id=duplicate.people[0].records[0].claim_id;assert.throws(()=>validateJudicialSummarySnapshot(duplicate));
+});
+test('judicial summary bounds and existing legal semantics stay conservative',()=>{
+ assert.equal(validateJudicialSummarySnapshot(judicialSummaryFixture(500,4)).total_records,2000);
+ assert.throws(()=>validateJudicialSummarySnapshot(judicialSummaryFixture(501,1)));
+ assert.throws(()=>validateJudicialSummarySnapshot(judicialSummaryFixture(500,5)));
+ assert.equal(validateJudicialSummarySnapshot(judicialSummaryFixture(1,400)).total_records,400);
+ assert.throws(()=>validateJudicialSummarySnapshot(judicialSummaryFixture(1,401)));
+ const c=judicialSummaryFixture(1,1).people[0].records[0];
+ assert.deepEqual(judicialOutcome(c),{status:'final',result:'acquitted',scoped:false});
+ assert.deepEqual(judicialOutcome({...c,claim_json:{recordType:'criminal',caseStage:'criminal_judgment_final'}}),{status:'final',result:'unknown',scoped:false});
+ assert.equal(publicPersonCity({district:'台南市第2選區'}),'臺南市');
+ assert.equal(publicPersonCity({district:'新竹市與新竹縣'}),null);
+ assert.equal(publicPersonCity({district:'不分區'}),null);
 });

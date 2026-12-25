@@ -1,3 +1,4 @@
+import { JudicialSummaryPage } from './JudicialSummaryPage';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArchiveDirectory, ArchivePerson } from '../components/ArchiveDirectory';
@@ -46,6 +47,10 @@ function matchedVisibleCount(person: PublicPersonProfile | null, claims: ReturnT
 }
 
 export function ArchiveJusticePage() {
+  return typeof publicDataProvider.loadJudicialPeopleSummary === 'function' ? <JudicialSummaryPage fallback={<LegacyArchiveJusticePage />} /> : <LegacyArchiveJusticePage />;
+}
+
+function LegacyArchiveJusticePage() {
   const { language, t } = useI18n();
   const en = language === 'en';
   const [params] = useSearchParams();

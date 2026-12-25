@@ -18,6 +18,10 @@ const judicialPersonBrowserGrants = [
   'GRANT EXECUTE ON FUNCTION published.judicial_people_directory_page(text,integer,integer) TO anon,authenticated,service_role;',
   'GRANT EXECUTE ON FUNCTION published.judicial_person_records_for(uuid) TO anon,authenticated,service_role;',
 ];
+const judicialSummaryAccessMigration = 'supabase/migrations/20261225171358_judicial_people_summary_snapshot.sql';
+const judicialSummaryAccessSha256 = 'a2a5f209315378752de9118e726f2a654b7f9d6df8c8bb6f0d1a7396f5285947';
+const judicialSummaryBrowserGrant = 'GRANT EXECUTE ON FUNCTION published.judicial_people_summary_snapshot() TO anon,authenticated,service_role;';
+const judicialSummarySeedGrant = 'GRANT EXECUTE ON FUNCTION published.judicial_people_summary_snapshot() TO anon, authenticated;';
 const supplementalPublicAccessMigrations = [
   'supabase/migrations/20261225102128_archive_public_judicial_directory.sql',
   'supabase/migrations/20261028080055_add_reviewed_registration_ballot_projection.sql',
@@ -120,6 +124,7 @@ const reviewedFunctions = [
   'home_page_for',
   'judicial_directory_page',
   'judicial_people_directory_page',
+  'judicial_people_summary_snapshot',
   'judicial_person_records_for',
   'party_company_contribution_counts',
   'party_legal_statistics',
@@ -181,6 +186,10 @@ if (/VITE_ENABLE_SUPABASE_PROVIDER/.test(envExample)) {
 }
 
 const localSeed = read('supabase/seed.sql');
+const normalizedSeed = localSeed.replace(/\s+/g, ' ');
+if (normalizedSeed.split(judicialSummarySeedGrant).length !== 2 || /GRANT EXECUTE ON FUNCTION published\.judicial_people_summary_snapshot\([^;]* TO [^;]*(?:PUBLIC|anon|authenticated)/i.test(normalizedSeed.replace(judicialSummarySeedGrant, ''))) {
+  addIssue('reviewed-judicial-summary-seed-grant-drift', 'Seed must grant only the exact reviewed summary signature to the two browser roles.');
+}
 if (!/GRANT USAGE ON SCHEMA published TO anon, authenticated/i.test(localSeed)) {
   addIssue('local-published-schema-grant-missing', 'The local seed must grant published schema usage to browser roles.');
 }
@@ -216,7 +225,7 @@ if ((boundaryTightening.match(/REVOKE ALL ON FUNCTION published\./gu) ?? []).len
   addIssue('retired-function-revoke-block-missing', 'The P2 migration must revoke retired functions from browser roles.');
 }
 
-const productionGrant = [publicAccessMigration, ...supplementalPublicAccessMigrations, judicialPersonAccessMigration]
+const productionGrant = [publicAccessMigration, ...supplementalPublicAccessMigrations, judicialPersonAccessMigration, judicialSummaryAccessMigration]
   .map(read)
   .join('\n');
 if (!/GRANT USAGE ON SCHEMA published TO anon, authenticated/i.test(productionGrant)) {
@@ -283,6 +292,16 @@ for (const migrationPath of walk(migrationsRoot).filter((filePath) => filePath.e
       addIssue('reviewed-judicial-person-grant-drift', relativePath + ' no longer matches the reviewed migration and exact browser grants.');
     } else {
       for (const grant of judicialPersonBrowserGrants) checkedFunctionGrants = checkedFunctionGrants.replace(grant, '');
+    }
+  }
+  if (relativePath === judicialSummaryAccessMigration) {
+    // Permit only the exact single reviewed signature from the exact reviewed file.
+    // All relation/schema/default privilege and other function checks still run.
+    const digest = createHash('sha256').update(rawSql.replace(/\r\n/g, '\n')).digest('hex');
+    if (digest !== judicialSummaryAccessSha256 || sql.split(judicialSummaryBrowserGrant).length !== 2) {
+      addIssue('reviewed-judicial-summary-grant-drift', relativePath + ' no longer matches the reviewed migration and exact browser grant.');
+    } else {
+      checkedFunctionGrants = checkedFunctionGrants.replace(judicialSummaryBrowserGrant, '');
     }
   }
   if (/GRANT EXECUTE ON FUNCTION published\.[^;]+ TO [^;]*(?:PUBLIC|anon|authenticated)/i.test(checkedFunctionGrants)) {

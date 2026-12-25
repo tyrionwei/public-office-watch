@@ -1,3 +1,4 @@
+import type { JudicialSummarySnapshot } from './judicialSummaryDirectory';
 import type { GeneralElectionAnnouncement } from './generalElection';
 import type { PollingPlace } from '../types/pollingPlace';
 import type { CandidateLifecycleEvent } from '../types/candidateLifecycle';
@@ -135,6 +136,7 @@ export type PublicJudicialPersonDirectoryRow = {person_id:string;person_name:str
 export type PublicJudicialPersonRecordRef = {claim_id:string;person_id:string;source_url:string};
 export interface PublicDataProvider {
   loadJudicialDirectory?(query:string,page:number,pageSize:number):Promise<PublicJudicialDirectoryRow[]>;
+  loadJudicialPeopleSummary?():Promise<JudicialSummarySnapshot>;
   loadJudicialPeopleDirectory?(query:string,page:number,pageSize:number):Promise<PublicJudicialPersonDirectoryRow[]>;
   loadJudicialPersonRecords?(personId:string):Promise<PublicJudicialPersonRecordRef[]>;
 

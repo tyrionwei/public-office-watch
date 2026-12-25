@@ -23,14 +23,25 @@ const people=Array.from({length:25},(_,index)=>({
  record_count:index===0?2:1,matched_count:index===0?2:1,latest_judgment_date:index===0?'2026-01-01':null,
  total_people:25,total_matching_records:26,
 }));
+
+const summaryPeople = [
+ {person_id:personId,person_name:'合成司法甲',party:'測試黨甲',district:'臺北市第1選區',record_count:3,records:[0,1,2].map((n)=>{
+   const url=source+'summary-a-'+n;
+   return {claim_id:'00000000-0000-4000-8000-'+String(101+n).padStart(12,'0'),person_id:personId,claim_type:'legal_case',claim_value:'合成法院紀錄',claim_json:{recordType:'criminal',caseStage:n===0?'criminal_judgment_final':n===1?'acquitted_final':'criminal_judgment',caseNumber:'SUMMARY-A-'+n,judgmentDate:'2026-01-01',...(n===0?{judgmentDisposition:{version:1,section:'主文',reviewStatus:'reviewed',personId,sourceUrl:url,text:'甲犯傷害罪，處有期徒刑六月。',result:'guilty'}}:{})},confidence_level:'A',review_score:100,source_url:url};
+ })},
+ {person_id:withdrawnPersonId,person_name:'合成司法乙',party:'測試黨乙',district:'臺南市第2選區',record_count:2,records:[0,1].map(n=>({claim_id:'00000000-0000-4000-8000-'+String(201+n).padStart(12,'0'),person_id:withdrawnPersonId,claim_type:'legal_case',claim_value:'合成法院紀錄',claim_json:{recordType:'criminal',caseStage:'acquitted_final',caseNumber:'SUMMARY-B-'+n},confidence_level:'A',review_score:100,source_url:source+'summary-b-'+n}))},
+ {person_id:distinctNameTwin,person_name:'合成司法甲',party:null,district:'不分區',record_count:1,records:[{claim_id:'00000000-0000-4000-8000-000000000301',person_id:distinctNameTwin,claim_type:'legal_case',claim_value:'合成法院紀錄',claim_json:{recordType:'criminal',caseStage:'indicted',caseNumber:'SUMMARY-C'},confidence_level:'A',review_score:100,source_url:source+'summary-c'}]},
+];
+
 test.beforeAll(async()=>{
  fixture=await startPersonClaimFixture([{
   name:'archive-justice-synthetic-public-provider',
   enforce:'pre',
-  resolveId(id:string,importer?:string){return id==='../lib/publicData'&&importer?.replaceAll('\\','/').endsWith('/src/pages/ArchiveJusticePage.tsx')?'\0archive-justice-fixture':undefined},
+  resolveId(id:string,importer?:string){return id==='../lib/publicData'&&/\/src\/pages\/(?:ArchiveJusticePage|JudicialSummaryPage)\.tsx$/.test(importer?.replaceAll('\\','/')??'')?'\0archive-justice-fixture':undefined},
   load(id:string){if(id!=='\0archive-justice-fixture')return;return `
     let loads=0,errorAttempts=0,partialWithdrawal=false,removedPerson=false,removedCase=false,withdrawnProfileLoads=0,recoverMode=false,recoverRefs=0,recoverProfiles=0;
-    const people=${JSON.stringify(people)},refs=${JSON.stringify(refs)};
+    const people=${JSON.stringify(people)},refs=${JSON.stringify(refs)},summaryPeople=${JSON.stringify(summaryPeople)};
+    const summaryMode=new URLSearchParams(location.search).get('summary');
     export const publicDataProvider={
      loadJudicialPeopleDirectory:(q,page,size)=>{
        partialWithdrawal=q==='CASE-B';recoverMode=q==='RECOVER';
@@ -45,6 +56,7 @@ test.beforeAll(async()=>{
        return Promise.resolve(filtered.slice((page-1)*size,page*size+1).map(p=>({...p,total_people:filtered.length,total_matching_records:filtered.reduce((n,r)=>n+r.matched_count,0)})));
      },
      loadJudicialPersonRecords:async(id)=>{
+       if(summaryMode==='1')return (summaryPeople.find(p=>p.person_id===id)?.records??[]).map(({claim_id,person_id,source_url})=>({claim_id,person_id,source_url}));
        if(id===${JSON.stringify(withdrawnPersonId)}){removedPerson=true;return [];}
        if(recoverMode){return refs.filter(r=>r.claim_id==='claim-A'||(recoverRefs>0&&r.claim_id==='claim-B')).map(r=>({...r,person_id:${JSON.stringify(personId)}})).slice(0,++recoverRefs===1?1:2);}
        if(partialWithdrawal)removedCase=true;
@@ -52,6 +64,7 @@ test.beforeAll(async()=>{
      },
      searchPublicRecords:async()=>[{id:'person:${personId}',type:'person',title:'合成測試人物',subtitle:'合成資料',href:${JSON.stringify('/people/'+personId)}}],
      loadPersonProfiles:async(ids)=>{
+       if(summaryMode==='1')return summaryPeople.filter(p=>ids.includes(p.person_id)).map(p=>({person:{person_id:p.person_id,name:p.person_name,party:p.party,district:p.district},public_claims:p.records.map(c=>({...c,source_name:'合成來源',observed_at:null,updated_at:'2026-01-01'}))}));
        if(ids[0]===${JSON.stringify(withdrawnPersonId)}){
          if(withdrawnProfileLoads++===0)throw new Error('withdrawn profile load failed');
          return [{person:{person_id:ids[0],name:'已撤回測試人物'},public_claims:[]}];
@@ -65,6 +78,8 @@ test.beforeAll(async()=>{
        return [{person:{person_id:${JSON.stringify(personId)},name:'合成測試人物'},public_claims:${JSON.stringify(profileClaims)}}]
      }
     };
+    if(summaryMode==='1')publicDataProvider.loadJudicialPeopleSummary=async()=>({people:summaryPeople,total_people:3,total_records:6});
+    if(summaryMode==='unavailable')publicDataProvider.loadJudicialPeopleSummary=async()=>{throw new Error('synthetic unavailable summary');};
   `;}
  }]);
 });
@@ -163,4 +178,38 @@ test('directory groups people before pagination, loads only reviewed records, an
  await expect(record.locator('[data-judicial-claim]')).toHaveCount(2);
  await expect(first).toContainText('收錄 2 筆法院紀錄');
  await expect(page.getByText('一般人物查詢（不代表該人物有司法紀錄）。')).toHaveCount(0);
+});
+
+test('summary directory sorts complete records, filters same matching record, and preserves exact details', async ({page})=>{
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:900});
+    await page.goto(fixture.origin+'/justice?summary=1');
+    const directory=page.getByRole('region',{name:'收錄司法紀錄的人物'});
+    const rows=directory.locator('[data-judicial-person]');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toHaveAttribute('data-judicial-person',personId);
+    await expect(rows.first().locator('[data-judicial-record-count]')).toHaveAttribute('data-judicial-record-count','3');
+    await expect(rows.first().locator('[data-judicial-outcome="final|guilty|false"]')).toBeVisible();
+    await expect(rows.first().locator('[data-judicial-outcome="final|acquitted|false"]')).toBeVisible();
+    await page.locator('[data-judicial-filter="party"]').selectOption(JSON.stringify('測試黨乙'));
+    await page.locator('[data-judicial-filter="city"]').selectOption(JSON.stringify('臺南市'));
+    await expect(rows).toHaveCount(1);await expect(rows.first()).toHaveAttribute('data-judicial-person',withdrawnPersonId);
+    await page.getByRole('button',{name:'清除篩選'}).click();
+    await page.getByRole('searchbox',{name:'搜尋姓名／案號'}).fill('SUMMARY-A-1');
+    await page.locator('[data-judicial-filter="outcome"]').selectOption('final|guilty|false');
+    await expect(rows).toHaveCount(0);
+    await page.locator('[data-judicial-filter="outcome"]').selectOption('final|acquitted|false');
+    await expect(rows).toHaveCount(1);await expect(rows.first().locator('[data-judicial-matched-count]')).toHaveAttribute('data-judicial-matched-count','1');
+    await rows.first().getByRole('button',{name:/查看司法紀錄/}).click();
+    const records=page.getByRole('region',{name:'人物司法紀錄查詢結果'}).locator('[data-judicial-claim]');
+    await expect(records).toHaveCount(3);
+    await records.first().locator('summary').click();
+    await expect(records.first().locator('a[href="'+source+'summary-a-0"]')).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  }
+  await page.goto(fixture.origin+'/justice?summary=unavailable');
+  await expect(page.getByText('司法摘要索引暫時無法取得；未顯示未核結果。')).toBeVisible();
+  await expect(page.locator('[data-judicial-person]')).toHaveCount(0);
+  await page.getByRole('button',{name:'使用原有索引（不含新篩選與結果摘要）'}).click();
+  await expect(page.locator('[data-judicial-person]')).toHaveCount(24);
 });

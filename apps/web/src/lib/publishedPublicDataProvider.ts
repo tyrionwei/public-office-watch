@@ -485,6 +485,10 @@ export function createPublishedPublicDataProvider(
       if(!bridge.loadJudicialDirectory)throw Error('Judicial directory unavailable');
       return bridge.loadJudicialDirectory(query,page,pageSize);
     },
+    async loadJudicialPeopleSummary() {
+      if(!bridge.loadJudicialPeopleSummary)throw Error('Judicial people summary unavailable');
+      return bridge.loadJudicialPeopleSummary();
+    },
     async loadJudicialPeopleDirectory(query,page,pageSize) {
       if(!bridge.loadJudicialPeopleDirectory)throw Error('Judicial people directory unavailable');
       return bridge.loadJudicialPeopleDirectory(query,page,pageSize);

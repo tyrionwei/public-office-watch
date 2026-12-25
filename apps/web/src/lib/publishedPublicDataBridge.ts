@@ -115,6 +115,7 @@ export type PublishedPublicDataBridge = Pick<
   | 'loadPartyPlatformHistory'
   | 'loadPartyPeopleStatistics'
   | 'loadJudicialDirectory'
+  | 'loadJudicialPeopleSummary'
   | 'loadJudicialPeopleDirectory'
   | 'loadJudicialPersonRecords'
   | 'loadPartyLegalStatistics'
@@ -569,6 +570,10 @@ export function createPublishedPublicDataBridge(
     loadJudicialDirectory(query,page,pageSize) {
       if(!adapter.loadJudicialDirectory)throw Error('Judicial directory unavailable');
       return adapter.loadJudicialDirectory(query,page,pageSize);
+    },
+    async loadJudicialPeopleSummary() {
+      if(!adapter.loadJudicialPeopleSummary)throw Error('Judicial people summary unavailable');
+      return adapter.loadJudicialPeopleSummary();
     },
     async loadJudicialPeopleDirectory(query,page,pageSize) {
       if(!adapter.loadJudicialPeopleDirectory)throw Error('Judicial people directory unavailable');

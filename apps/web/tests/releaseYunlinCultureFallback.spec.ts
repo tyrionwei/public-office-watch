@@ -22,7 +22,7 @@ for (const neighborhood of [undefined, 12, 13]) {
         neighborhood,
       },
     });
-    await page.goto('/');
+    await page.goto('/elections/explore');
 
     const polling = page.locator('[data-my-polling-place]');
     await expect(polling).toContainText('雲林縣 斗六市 文化里');

@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export async function startPersonClaimFixture() {
+export async function startPersonClaimFixture(extraPlugins=[]) {
   const web = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
   const out = await mkdtemp(resolve(tmpdir(), 'pow-person-claim-'));
   const server = await createServer({
     configFile: false, envDir: out, root: web, cacheDir: resolve(out, 'cache'),
-    plugins: [{
+    plugins: [...extraPlugins,{
       // This fixture starts without the real Vite config or release data.
       name: 'person-claim-empty-release-data',
       resolveId(source) {

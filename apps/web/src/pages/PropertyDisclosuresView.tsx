@@ -1,4 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode, type CSSProperties } from 'react';
+import { ArchivePortrait } from '../components/ArchiveDirectory';
+import { CandidateSpriteCreditLink } from '../components/CandidateSpriteCreditLink';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { SectionPanel } from '../components/SectionPanel';
@@ -174,19 +176,18 @@ function PropertyCard({ row, entry, linkProfile = false }: { row: PropertySample
   );
 }
 
-const comparisonGrid = 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_0.65rem] gap-1 px-2';
+const comparisonGrid = 'archive-property-grid';
 
 function PropertyComparisonRow({ entry, row, en }: { entry: PropertyRecord; row?: PropertySample; en: boolean }) {
   const debt = row ? propertyDebtCopy(row, en) : null;
   const numeric = (amount: number | null) => amount === null ? '—' : en ? amount.toLocaleString('en-US') : compactMoneyZh(amount);
   return (
     <details data-property-comparison-row className="group border-t border-line/70">
-      <summary className={comparisonGrid + ' min-h-14 cursor-pointer list-none items-center py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden'}>
-        <span className="min-w-0">
-          <span className="block break-words font-semibold leading-tight text-fg">{row?.name ?? entry.name}</span>
+      <summary className={comparisonGrid + ' archive-property-summary cursor-pointer list-none items-center py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden'}>
+        <span className="archive-list-person min-w-0"><ArchivePortrait personId={entry.personId} name={row?.name ?? entry.name}/><span className="min-w-0">
+          <span data-property-candidate-name className="block break-words font-semibold leading-tight text-fg">{row?.name ?? entry.name}</span>
           <span className="block text-[11px] leading-tight text-slate-400">{labelFor(entry, en)}</span>
-
-        </span>
+        </span></span>
         {row ? <>
           <span aria-label={(en ? 'Estimated assets: ' : '推估資產：') + money(row.estimate)} className="break-all text-right text-[11px] font-semibold tabular-nums text-fg sm:text-sm">{numeric(row.estimate)}{(row.amountUnderReview || row.excludedAnomalousAmounts) && <span className="block break-normal text-[10px] font-normal leading-tight text-amber-300">{row.amountUnderReview ? (en ? 'Under review' : '金額待核') : (en ? 'Exclusions' : '有金額排除')}</span>}</span>
           <span aria-label={[debt?.label, money(row.debt), debt?.badge].filter(Boolean).join(' ')} className="break-all text-right text-[11px] tabular-nums text-fg sm:text-sm">{numeric(row.debt)}{debt?.badge && <span className="block text-[10px] leading-none text-slate-400">{debt.badge}</span>}</span>
@@ -206,7 +207,7 @@ function PropertyComparisonRow({ entry, row, en }: { entry: PropertyRecord; row?
         </> : <p className="text-xs text-slate-400">{versionText(entry.officials.length, en)}</p>}
         <div className="mt-2 flex flex-wrap gap-3 text-sm">
           <OfficialLinks entry={entry} en={en} lineage={row?.officialLineage} />
-          {entry.personId && <Link className="inline-flex min-h-11 items-center text-accent underline" to={personPath(entry.personId)}>{en ? 'Person profile' : '人物頁'}</Link>}
+          {entry.personId && <Link className="inline-flex min-h-11 items-center text-accent underline" to={personPath(entry.personId)}>{en ? 'Person profile' : '人物頁'}</Link>}<CandidateSpriteCreditLink personId={entry.personId}/>
         </div>
       </div>
     </details>
@@ -285,6 +286,8 @@ function PropertyDisclosuresDirectoryContent({ entries, getSummary, directoryPat
     return isPropertySort(value) ? value : defaultSort;
   });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [selected,setSelected]=useState<string[]>([]);const [compare,setCompare]=useState(false);
+  const toggleCompare=(id:string)=>setSelected(items=>items.includes(id)?items.filter(x=>x!==id):items.length<3?[...items,id]:items);
   const [share, setShare] = useState<{ status: 'copied' | 'manual'; url: string } | null>(null);
   const [page, setPage] = useState(() => {
     const value = Number(params.get('page'));
@@ -333,8 +336,8 @@ function PropertyDisclosuresDirectoryContent({ entries, getSummary, directoryPat
   }
   return (
     <AppShell>
-      <main className="mx-auto mt-3 max-w-4xl space-y-3 md:mt-5 md:space-y-5" data-property-directory>
-        <header><p className="text-sm text-slate-400">{en ? (localPreview ? 'Candidate filings · local preview' : 'Candidate filings') : (localPreview ? '各屆候選人申報 · 本機預覽' : '各屆候選人申報')}</p><h1 className="mt-1 font-display text-3xl text-fg">{en ? 'Asset disclosures' : '財產申報'}</h1></header>
+      <section className="mx-auto mt-3 max-w-none space-y-3 md:mt-5 md:space-y-5 archive-directory archive-dir-assets" data-property-directory>
+        <header className="archive-page-heading"><p className="text-sm text-slate-400">{en ? (localPreview ? 'Candidate filings · local preview' : 'Candidate filings') : (localPreview ? '各屆候選人申報 · 本機預覽' : '各屆候選人申報')}</p><h1 className="mt-1 font-display text-3xl text-fg">{en ? 'Asset disclosures' : '財產申報'}</h1></header>
         <p className="text-xs text-slate-400">{en ? 'Estimated assets are not personal net worth.' : '推估資產不等於個人淨資產。'}</p>
         <div className="grid grid-cols-3 gap-x-2 gap-y-1.5 md:grid-cols-4 md:gap-3 [&>label]:min-w-0 [&_input]:min-w-0 [&_select]:min-w-0">
           <button type="button" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
@@ -378,28 +381,24 @@ function PropertyDisclosuresDirectoryContent({ entries, getSummary, directoryPat
           {!localPreview && <button type="button" onClick={() => void copyFilteredLink()} className="min-h-11 px-1 text-sm text-accent underline underline-offset-4">
             {en ? 'Copy filtered link' : '複製篩選連結'}
           </button>}
+          <button className="archive-action primary" disabled={selected.length<2} onClick={()=>setCompare(true)}>{en?'Compare':'比較'} ({selected.length}/3)</button>
         </div>
         {share?.status === 'copied' && <p aria-live="polite" className="text-xs text-slate-400">{en ? 'Filtered link copied.' : '已複製篩選連結。'}</p>}
         {share?.status === 'manual' && <label className="grid gap-1 text-sm text-slate-400">{en ? 'Select and copy this link manually' : '請手動選取並複製連結'}
           <input readOnly value={share.url} onFocus={(event) => event.currentTarget.select()} className={control + ' w-full text-sm'} />
         </label>}
-        <div data-property-mobile-list className="rounded border border-line/70 bg-bg/45 md:hidden">
-          <div className={comparisonGrid + ' items-end py-2 text-xs text-slate-400'}>
-            <span>{en ? 'Candidate' : '候選人'}</span><span className="text-right">{en ? 'Est. assets' : '推估資產'}</span><span className="text-right">{en ? 'Debt' : '債務'} {en && <small className="block text-[10px] leading-none">NT$</small>}</span>
-          </div>
-          {shown.map((entry) => <PropertyComparisonRow key={entry.id} entry={entry} row={summaries.get(entry.id)} en={en} />)}
+        {compare&&selected.length>=2&&<section className="archive-panel"><header className="flex items-center justify-between mb-3"><h2 className="font-bold">{en?'Compare candidates':'選取人物比較'}</h2><button className="archive-action" onClick={()=>setCompare(false)}>{en?'Collapse':'收起'}</button></header><div className="archive-compare-grid" data-cols={selected.length} style={{'--cols':selected.length} as CSSProperties}>{selected.map(id=>{const entry=entries.find(x=>x.id===id)!;const row=summaries.get(id);const debt=row?propertyDebtCopy(row,en):null;const fmt=(v:number|null|undefined)=>v==null?'—':en?money(v):compactMoneyZh(v);return <article className="archive-compare-card" key={id}><div className="archive-list-person flex-wrap"><ArchivePortrait name={entry.name} personId={entry.personId}/><div><h2>{entry.name}</h2><small>{labelFor(entry,en)}</small><CandidateSpriteCreditLink personId={entry.personId}/></div></div><dl className="space-y-2 my-3 text-sm"><div><dt>{en?'Estimated assets':'推估資產'}</dt><dd className="font-bold text-accent break-words">{row?fmt(row.estimate):en?'PDF only':'僅原件'}</dd></div><div><dt>{debt?.label??(en?'Known debt':'已知債務')}</dt><dd className="font-bold text-accent break-words">{fmt(row?.debt)}</dd>{debt?.detail&&<p className="text-xs text-slate-400">{debt.detail}</p>}</div>{Object.entries(categories).map(([k,name])=>{const c=row?.categories.find(x=>x.category===k);return <div key={k}><dt>{name[en?1:0]}</dt><dd className="font-bold text-accent break-words">{c?c.amount===null?(en?'Not valued':'未估值'):fmt(c.amount):'—'}</dd></div>})}</dl>{row&&<AmountWarnings row={row} en={en}/>}<OfficialLinks entry={entry} en={en} lineage={row?.officialLineage}/>{entry.personId&&<Link className="text-accent underline block" to={personPath(entry.personId)}>{en?'Person profile':'人物頁'}</Link>}</article>})}</div><PropertyCredit rows={selected.flatMap(id=>summaries.get(id)??[])}/><p className="text-xs text-slate-400 mt-3">{en?'— indicates unavailable data, not zero.':'— 代表資料未列，不等於零。'}</p><button className="archive-action mt-2" onClick={()=>{setSelected([]);setCompare(false)}}>{en?'Clear selection':'清除選取'}</button></section>}
+        <div data-property-mobile-list data-property-desktop-list className="archive-panel p-0">
+          <div className="archive-property-entry"><span></span><div className={comparisonGrid+' items-end py-2 text-xs text-slate-400'}><span>{en?'Candidate':'候選人／職位・選區'}</span><span className="text-right">{en?'Est. assets':'推估資產'}</span><span className="text-right">{en?'Debt':'已知債務'}</span></div></div>
+          {shown.map(entry=><div key={entry.id} className="archive-property-entry"><input className="archive-property-check" type="checkbox" aria-label={(en?'Compare ':'選取比較 ')+entry.name} checked={selected.includes(entry.id)} disabled={selected.length>=3&&!selected.includes(entry.id)} onChange={()=>toggleCompare(entry.id)}/><PropertyComparisonRow entry={entry} row={summaries.get(entry.id)} en={en}/></div>)}
         </div>
-        <div data-property-desktop-list className="hidden gap-3 md:grid md:grid-cols-2">{shown.map((entry) => {
-          const row = summaries.get(entry.id);
-          return row ? <PropertyCard key={entry.id} row={row} entry={entry} linkProfile /> : <PropertySourceOnlyCard key={entry.id} entry={entry} en={en} linkProfile />;
-        })}</div>
         {pageCount > 1 && <nav aria-label={en ? 'Results pages' : '結果頁碼'} className="flex items-center justify-between gap-2 text-sm">
           <button type="button" className="min-h-11 px-3 text-accent disabled:opacity-50" disabled={currentPage === 1} onClick={() => {setPage(currentPage - 1);setShare(null);window.scrollTo(0, 0);}}>{en ? 'Previous' : '上一頁'}</button>
           <span>{currentPage} / {pageCount}</span>
           <button type="button" className="min-h-11 px-3 text-accent disabled:opacity-50" disabled={currentPage === pageCount} onClick={() => {setPage(currentPage + 1);setShare(null);window.scrollTo(0, 0);}}>{en ? 'Next' : '下一頁'}</button>
         </nav>}
         {displayedSummaries.length > 0 && <PropertyCredit rows={displayedSummaries} />}
-      </main>
+      </section>
     </AppShell>
   );
 }

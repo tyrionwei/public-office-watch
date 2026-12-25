@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   buildPartyLegalStatistics,
   getPersonLegalStatisticsKey,
+  getPartyLegalCategory,
   LEGAL_STATISTICS_SCOPE_NOTE_ZH_TW,
 } from '../src/lib/legalStatistics.ts';
 
@@ -85,4 +86,14 @@ test('party statistics count each person once while preserving every criminal re
     other_records: 0,
     acquittal_records: 2,
   });
+});
+
+
+test('a verified historical judgment with unknown current finality does not enter a current non-final or final party bucket', () => {
+ const finality = { status: 'historical_judgment_verified', isFinal: null };
+ for (const caseStage of ['criminal_judgment_first_instance', 'acquitted_non_final', 'criminal_judgment_final']) {
+   assert.equal(getPartyLegalCategory({ recordType: 'criminal', caseStage, finality }), 'other');
+ }
+ assert.equal(getPersonLegalStatisticsKey([{ recordType: 'criminal', caseStage: 'acquitted_non_final', finality }]), 'acquittal_only');
+ assert.equal(getPersonLegalStatisticsKey([{ recordType: 'criminal', caseStage: 'criminal_judgment_final', finality }]), 'non_final_or_unspecified');
 });

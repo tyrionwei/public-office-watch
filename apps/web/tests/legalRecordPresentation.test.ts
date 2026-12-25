@@ -1,6 +1,7 @@
+import { getPersonLegalStatisticsKey, getPartyLegalCategory } from '../src/lib/legalStatistics.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { legalRecordPresentation as present, legalCaseClassification as classify, extractJudgmentMainText, type DispositionResult } from '../src/lib/legalRecordPresentation.ts';
+import { legalRecordPresentation as present, legalCaseClassification as classify, legalRecordDisplay as display, extractJudgmentMainText, judicialPublicEvidenceLinks, type DispositionResult } from '../src/lib/legalRecordPresentation.ts';
 const criminal = { recordType: 'criminal', caseStage: 'criminal_judgment', judgmentDate: '2025-01-01' };
 const context = { personId: 'person-a', sourceUrl: 'https://court.example.test/current-judgment' };
 function data(text: string, result: DispositionResult = 'guilty', json: Record<string, unknown> = criminal): Record<string, unknown> {
@@ -304,4 +305,123 @@ test('reason headings with 如下 stop extraction and invalidate contaminated pe
     assert.equal(classify(criminal, view).result, 'unknown');
     assert.equal(view.showNarrative, true);
   }
+});
+
+
+test('historical first-instance decision retains all reviewed conditions and never asserts present non-finality', () => {
+  const text = '一審有罪，處有期徒刑1年10月、應執行2年，240小時義務勞務及沒收6,451,234元。後續及目前終局性未確認。';
+  const json = data('處有期徒刑壹年\n拾月，應執行有期徒刑貳年，提供240小時義務勞務。', 'guilty', { ...criminal, caseStage: 'criminal_judgment_first_instance', finality: { status: 'historical_judgment_verified', isFinal: null } });
+  const presented = present(text, json, context);
+  assert.equal(presented.narrative, text);
+  assert.equal(presented.showNarrative, true);
+  assert.deepEqual(presented.penalties, []);
+  assert.deepEqual(classify(json, presented), { status: 'finalityUnknown', result: 'guilty' });
+  const acquittal = { ...criminal, caseStage: 'acquitted_non_final', finality: { status: 'historical_judgment_verified', isFinal: null } };
+  assert.deepEqual(classify(acquittal, present('一審無罪，後續未確認。', acquittal, context)), { status: 'finalityUnknown', result: 'acquitted' });
+});
+
+
+test('verified historical summaries receive a dedicated scope notice instead of misleading missing-main notices', () => {
+  const finality = { status: 'historical_judgment_verified', isFinal: null };
+  for (const caseStage of ['criminal_judgment', 'acquitted_non_final', 'criminal_judgment_first_instance']) {
+    const json = { ...criminal, caseStage, finality };
+    const p = present('該次裁判摘要，後續未確認。', json, context);
+    assert.equal(display(p, classify(json,p)).notice, 'historical');
+    assert.equal(p.historical,true);
+  }
+  const legacy = present('舊資料',criminal,context);
+  assert.equal(display(legacy,classify(criminal,legacy)).notice,'legacy');
+});
+
+
+test('historical finality is scoped to explicit final stages and a nonempty scope, with separate notice', () => {
+ const json = { ...criminal, caseStage: 'acquitted_final', finality: { status: 'historical_judgment_verified', isFinal: true, scope: '特定指控' } };
+ const p = present('該部分無罪確定。',json,context);
+ assert.deepEqual(classify(json,p),{status:'final',result:'acquitted'});
+ assert.equal(p.historicalFinalityConfirmed,true);
+ assert.equal(display(p,classify(json,p)).notice,'historicalFinal');
+ assert.equal(p.narrative,'該部分無罪確定。');
+ const x={...json,caseStage:'criminal_judgment',finality:{...json.finality,scope:''}};
+ const a=present('其他範圍不明。',x,context);
+ assert.equal(a.historicalFinalityConfirmed,false);
+ assert.notEqual(display(a,classify(x,a)).notice,'historicalFinal');
+});
+
+// The public historical projection's generic current-finality stage is safe for the old UI.
+const safeContext={personId:'person-a',sourceUrl:'https://judgment.judicial.gov.tw/FJUD/data.aspx?ty=JD&id=fixture'};
+const safeScope='限本筆裁判範圍';
+function scopedPublic(result:'guilty'|'acquitted'='acquitted',isFinal:boolean|null=null){
+ const stage=isFinal===true?(result==='guilty'?'criminal_judgment_final':'acquitted_final'):'criminal_judgment';
+ const x={recordType:'criminal',caseStage:stage,caseNumber:'法院114年度測字第1號',judgmentDate:'2025-01-01',judgmentInstance:isFinal===true?3:2,finality:{status:'historical_judgment_verified',isFinal,scope:safeScope},evidenceSources:[{url:safeContext.sourceUrl,tier:'official',verificationStatus:'verified_case_source'}],historicalDisposition:{version:'scoped-court-outcome-v1',result,...safeContext,judgmentDate:'2025-01-01',scope:safeScope,verificationStatus:'reviewed_exact_scope'},scopedOutcomes:[{scope:safeScope,result:isFinal===true?(result==='guilty'?'guilty_final':'acquitted_final'):'acquitted_appellate'}]};
+ return x;
+}
+test('release scope marker restores reviewed historical acquittal after generic old-reader stage',()=>{
+ const j=scopedPublic();const p=present('二審無罪，後續及目前終局性未確認。',j,safeContext);
+ assert.deepEqual(classify(j,p),{status:'finalityUnknown',result:'acquitted'});
+ assert.equal(p.historical,true);assert.deepEqual(p.penalties,[]);assert.equal(display(p,classify(j,p)).notice,'historical');
+});
+test('scope marker restores final specific outcome and preserves scoped narrative',()=>{
+ for(const result of ['guilty','acquitted'] as const){const j=scopedPublic(result,true);const p=present('僅所列範圍裁判確定。',j,safeContext);assert.deepEqual(classify(j,p),{status:'final',result});assert.equal(display(p,classify(j,p)).notice,'historicalFinal');}
+});
+test('scope marker gives exact first-instance outcome while preserving explicit unknown current finality',()=>{
+ const j:Record<string,unknown>={...scopedPublic('guilty'),judgmentInstance:1,historicalJudgmentDisposition:{version:1,section:'主文',reviewStatus:'reviewed',...safeContext,caseNumber:'法院114年度測字第1號',judgmentDate:'2025-01-01',text:'甲犯誣告罪，處有期徒刑一年。',result:'guilty'}};
+ delete j.scopedOutcomes;const p=present('一審裁判，後續未確認。',j,safeContext);assert.deepEqual(classify(j,p),{status:'finalityUnknown',result:'guilty'});assert.equal(p.historicalFirstInstance,true);assert.deepEqual(p.penalties,[]);
+});
+test('scope marker fails closed on mismatched identity, source, scope, date, outcome, role, and missing evidence',()=>{
+ const base=scopedPublic();const changes:Record<string,unknown>[]=[{historicalDisposition:{...base.historicalDisposition,personId:'different'}},{historicalDisposition:{...base.historicalDisposition,sourceUrl:'https://judicial.gov.tw/wrong'}},{historicalDisposition:{...base.historicalDisposition,judgmentDate:'2025-01-02'}},{historicalDisposition:{...base.historicalDisposition,scope:'other'}},{historicalDisposition:{...base.historicalDisposition,result:'guilty'}},{historicalDisposition:{...base.historicalDisposition,verificationStatus:'pending'}},{evidenceSources:[]},{evidenceSources:[{url:safeContext.sourceUrl,tier:'official',verificationStatus:'lead'}]},{scopedOutcomes:[...base.scopedOutcomes,{scope:'different',result:'guilty_final'}]},{scopedOutcomes:[{scope:safeScope,result:'remanded'}]},{judgmentInstance:1},{finality:{...base.finality,isFinal:true}},{historicalDisposition:null}];
+ for(const change of changes){const j={...base,...change};assert.equal(classify(j,present('無罪',j,safeContext)).result,'unknown',JSON.stringify(change));}
+ assert.equal(classify(base,present('無罪',base,{...safeContext,personId:'other'})).result,'unknown');
+ assert.equal(classify(base,present('無罪',base)).result,'unknown');
+ const j=scopedPublic('acquitted',true);const invalid={...j,historicalDisposition:{...j.historicalDisposition,personId:'different'}};assert.equal(classify(invalid,present('無罪',invalid,safeContext)).result,'unknown');
+});
+test('prosecutor procedural links are separate, role-bound, verified and require exact court primary',()=>{
+ const j=scopedPublic();const appeal={url:'https://www.tnc.moj.gov.tw/official.pdf',name:'上訴公告',tier:'official',verificationStatus:'verified_procedure_source',sourceRole:'appeal_notice'};
+ const finality={...appeal,url:'https://www.cyc.moj.gov.tw/official.pdf',sourceRole:'finality_notice'};
+ const entries=[appeal,finality,appeal,{...appeal,url:'https://evil.moj.gov.tw.example/official.pdf'},{...appeal,url:'https://www.tnc.moj.gov.tw:444/official.pdf'},{...appeal,url:'https://www.tnc.moj.gov.tw/other.pdf',sourceRole:'adjudication'},{...appeal,url:'https://www.tnc.moj.gov.tw/lead.pdf',verificationStatus:'lead'}];
+ const x={...j,proceduralEvidenceSources:entries};
+ assert.deepEqual(judicialPublicEvidenceLinks(x,safeContext.sourceUrl).map(e=>e.role),['appeal_notice','finality_notice']);
+ assert.deepEqual(judicialPublicEvidenceLinks({...x,evidenceSources:[]},safeContext.sourceUrl),[]);
+ assert.deepEqual(judicialPublicEvidenceLinks(x,'https://court.example.test/source').map(e=>e.role),['court']);
+});
+
+// Regression from independent release review: do not bypass main-text safety or expose
+// historical-only disposition to the legacy renderer.
+test('historical marker refuses unsafe main text and an unmarked non-verbatim summary',()=>{
+ const j:Record<string,unknown>={...scopedPublic('guilty'),judgmentInstance:1,historicalJudgmentDisposition:{version:1,section:'主文',reviewStatus:'reviewed',...safeContext,caseNumber:'法院114年度測字第1號',judgmentDate:'2025-01-01',text:'甲犯誣告罪，處有期徒刑一年。',result:'guilty'}};
+ delete j.scopedOutcomes;
+ const main=j.historicalJudgmentDisposition as Record<string,unknown>;
+ for(const text of ['本件公訴不受理。','原判決撤銷，發回更審。','上訴駁回。','事實及理由：甲有罪。']){const x={...j,historicalJudgmentDisposition:{...main,text}};assert.equal(classify(x,present('原始敘述',x,safeContext)).result,'unknown');}
+ const invalid={...j,judgmentDisposition:main};assert.equal(classify(invalid,present('原始敘述',invalid,safeContext)).result,'unknown');
+ const summary:Record<string,unknown>={...scopedPublic('acquitted'),judgmentInstance:1,historicalJudgmentDisposition:{...main,result:'acquitted',section:'主文（本人結果摘要）',text:'甲無罪。'}};
+ delete summary.scopedOutcomes;
+ assert.equal(classify(summary,present('原始敘述',summary,safeContext)).result,'unknown');
+ const exact={...summary,historicalJudgmentDisposition:{...(summary.historicalJudgmentDisposition as object),textMode:'person_scoped_summary_not_verbatim'}};
+ assert.equal(classify(exact,present('原始敘述',exact,safeContext)).result,'acquitted');
+ const contaminated={...exact,historicalJudgmentDisposition:{...(exact.historicalJudgmentDisposition as object),text:'被告辯稱無罪。'}};
+ assert.equal(classify(contaminated,present('原始敘述',contaminated,safeContext)).result,'unknown');
+});
+test('individual stats preserve reviewed historical acquittal only with exact external person/source context',()=>{
+ const j=scopedPublic(),x={...j,...safeContext};assert.equal(getPersonLegalStatisticsKey([x]),'acquittal_only');
+ assert.equal(getPersonLegalStatisticsKey([{...x,personId:'other'}]),'non_final_or_unspecified');
+ assert.equal(getPersonLegalStatisticsKey([j]),'non_final_or_unspecified');
+});
+
+test('rejects pure reversal, opposite explicit main result, and acquittal argument',()=>{
+ const j:Record<string,unknown>={...scopedPublic('guilty'),judgmentInstance:1,historicalJudgmentDisposition:{version:1,section:'主文',reviewStatus:'reviewed',...safeContext,caseNumber:'法院114年度測字第1號',judgmentDate:'2025-01-01',text:'甲犯誣告罪，處有期徒刑一年。',result:'guilty'}};
+ delete j.scopedOutcomes;
+ const main=j.historicalJudgmentDisposition as Record<string,unknown>;
+ for(const text of ['原判決撤銷。','甲無罪。','甲表示有罪。']){const x={...j,historicalJudgmentDisposition:{...main,text}};assert.equal(classify(x,present('原始敘述',x,safeContext)).result,'unknown');}
+ const summary:Record<string,unknown>={...scopedPublic('acquitted'),judgmentInstance:1,historicalJudgmentDisposition:{...main,result:'acquitted',section:'主文（本人結果摘要）',textMode:'person_scoped_summary_not_verbatim',text:'甲無罪。'}};delete summary.scopedOutcomes;
+ for(const text of ['被告抗辯無罪。','甲請求無罪。','甲主張無罪。']){const x={...summary,historicalJudgmentDisposition:{...(summary.historicalJudgmentDisposition as object),text}};assert.equal(classify(x,present('原始敘述',x,safeContext)).result,'unknown');}
+});
+test('invalid final marker fails closed for status, scope notice, individual and party categories',()=>{
+ for(const result of ['guilty','acquitted'] as const){const j={...scopedPublic(result,true),evidenceSources:[]};const p=present('原始敘述',j,safeContext);assert.deepEqual(classify(j,p),{status:'finalityUnknown',result:'unknown'});assert.equal(p.historicalFinalityConfirmed,false);assert.equal(display(p,classify(j,p)).notice,'historical');assert.equal(getPersonLegalStatisticsKey([{...j,...safeContext}]),'non_final_or_unspecified');assert.equal(getPartyLegalCategory({...j,...safeContext}),'other');}
+ const j=scopedPublic('guilty',true);assert.equal(getPartyLegalCategory({...j,...safeContext}),'final_conviction');assert.equal(getPartyLegalCategory(j),'other');
+});test('reviewed historical multi-count main text retains explicit guilty marker without inferring current finality',()=>{
+ const j:Record<string,unknown>={...scopedPublic('guilty'),judgmentInstance:1,historicalJudgmentDisposition:{version:1,section:'主文',reviewStatus:'reviewed',...safeContext,caseNumber:'法院114年度測字第1號',judgmentDate:'2025-01-01',text:'甲共同犯利用職務機會詐取財物罪，共參罪，各處有期徒刑貳年。應執行有期徒刑參年。',result:'guilty'}};
+ delete j.scopedOutcomes;
+ const p=present('已核本人裁判摘要',j,safeContext);
+ assert.deepEqual(classify(j,p),{status:'finalityUnknown',result:'guilty'});assert.equal(p.narrative,'已核本人裁判摘要');assert.deepEqual(p.penalties,[]);
+ const main=j.historicalJudgmentDisposition as Record<string,unknown>;
+ for(const text of ['甲主張犯罪無罪。','甲犯某罪，共參罪，原判決撤銷。','甲犯某罪，共參罪，各處不起訴。','甲犯誣告罪，共0罪，各處有期徒刑壹年。','甲犯誣告罪，共壹罪，各處有期徒刑壹年。','甲犯誣告罪，各處有期徒刑壹年。','檢察官請求判決甲犯誣告罪，共參罪，各處有期徒刑壹年。','甲犯誣告罪，共參罪，各處有期徒刑壹年。其餘部分無 罪。']){const x={...j,historicalJudgmentDisposition:{...main,text}};assert.equal(classify(x,present('原始敘述',x,safeContext)).result,'unknown');}
 });

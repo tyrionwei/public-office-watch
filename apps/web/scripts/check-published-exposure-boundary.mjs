@@ -12,6 +12,7 @@ const migrationsRoot = path.join(repoRoot, 'supabase', 'migrations');
 const publicAccessMigration = 'supabase/migrations/202607280004_published_public_read_access.sql';
 const relationPrivilegeBaselineMigration = 'supabase/migrations/20260830144212_revoke_browser_relation_maintenance_privileges.sql';
 const supplementalPublicAccessMigrations = [
+  'supabase/migrations/20261225102128_archive_public_judicial_directory.sql',
   'supabase/migrations/20261028080055_add_reviewed_registration_ballot_projection.sql',
   'supabase/migrations/20261017100815_add_reviewed_family_person_links.sql',
   'supabase/migrations/20261016105627_add_candidate_asset_document_links.sql',
@@ -110,6 +111,7 @@ const reviewedFunctions = [
   'election_party_performance',
   'election_race_page',
   'home_page_for',
+  'judicial_directory_page',
   'party_company_contribution_counts',
   'party_legal_statistics',
   'party_list_race_page_for',

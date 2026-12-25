@@ -5,7 +5,8 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const requested: string[] = [];
     page.on('request', (request) => requested.push(request.url()));
-    await page.goto('/');
+    // The former homepage's election map now lives in the dedicated explorer.
+    await page.goto('/elections/explore');
     const image = page.locator('[data-national-overview] img').first();
     await expect(image).toBeVisible();
     await expect(image).toHaveAttribute('fetchpriority', 'high');

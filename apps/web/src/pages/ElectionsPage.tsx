@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NextGeneralElectionPreview } from '../components/NextGeneralElectionPreview';
+import { findLegislativeByElection2027 } from '../data/legislativeByElection2027';
 import { generalElectionPreviewYear, hasAnnouncedGeneralElectionDate } from '../lib/generalElection';
 import { isDatedVoting, isPollingClosedPendingResults } from '../lib/electionTiming';
 import { AppShell } from '../components/AppShell';
+import { ArchiveElectionResults } from '../components/ArchiveElectionResults';
 import { HudStatCard } from '../components/HudStatCard';
 import { PixelFrame } from '../components/PixelFrame';
 import { SectionPanel } from '../components/SectionPanel';
@@ -36,6 +38,7 @@ function groupEventsByYear(events: ReturnType<typeof buildElectionEvents>, unkno
 
 export function ElectionsPage() {
   const { language, t } = useI18n();
+  const byElection = findLegislativeByElection2027('county-66000', new Date());
   const [indexData, setIndexData] = useState<PublicElectionIndexData>({ elections: [], raceSummaries: [] });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -82,8 +85,15 @@ export function ElectionsPage() {
   };
 
   return (
-    <AppShell>
-      <div className="space-y-4">
+    <AppShell><div className="flex flex-wrap gap-2 my-3"><Link className="archive-action" to="/elections/explore">{language==='en'?'My area / map':'我的選區／地圖'}</Link><Link className="archive-action" to="/elections/2026-results">{language==='en'?'2026 official results':'2026 正式選舉結果'}</Link></div>
+      {byElection ? <section className="archive-panel my-3 space-y-2" aria-label={language==='en'?'Upcoming legislative by-election':'下一場區域立委補選'}>
+        <h2 className="font-display text-lg text-white">{language==='en'?'Upcoming legislative by-election':'下一場區域立委補選'} · <time dateTime={byElection.votingDate}>{byElection.votingDate}</time></h2>
+        <p className="text-sm text-accent">{byElection.opensAt}–{byElection.closesAt} {language==='en'?'(Taipei time)':'（台灣時間）'}</p>
+        <p className="text-sm text-slate-300">{language==='en'?'Only the officially announced constituencies vote. Check your region and the CEC voter roll.':'僅正式公告的選區辦理補選，不代表全縣市或全國皆可投票，請以中選會選區及選舉人名冊為準。'}</p>
+        <div className="flex flex-wrap gap-2"><Link className="archive-action" to="/elections/explore">{language==='en'?'My area':'我的選區'}</Link><a className="archive-action" href={byElection.sourceUrl}>{language==='en'?'Official CEC schedule':'中選會選務時程'}</a></div>
+      </section> : null}
+      <ArchiveElectionResults/>
+      <div className="space-y-4 mt-6">
         <PixelFrame
           title={t('elections.frameTitle')}
           action={<span className="text-[11px] uppercase tracking-[0.22em] text-slate-500">{loading || loadError ? '—' : t('elections.eventCount', { count: events.length })}</span>}
@@ -91,7 +101,7 @@ export function ElectionsPage() {
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.34fr)]">
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-[0.24em] text-accent">{t('elections.eyebrow')}</p>
-              <h1 className="mt-2 font-display text-4xl text-white">{t('elections.heading')}</h1>
+              <h2 className="mt-2 font-display text-4xl text-white">{t('elections.heading')}</h2>
               <Link to="/elections/2026-results" className="mt-3 inline-block text-sm text-accent underline">{language === 'en' ? '2026 official results and gazettes' : '2026 正式當選與公報政見'}</Link>
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
                 {t('elections.description')}

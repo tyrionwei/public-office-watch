@@ -42,7 +42,7 @@ test('Yunlin mobile constituency keeps the winner, corrected votes and both offi
       confirmedAt: '2026-11-20T00:00:00Z',
     }));
   });
-  await page.goto('/');
+  await page.goto('/elections/explore');
   const mayor = page.locator('[data-mobile-official-results]').locator('section').filter({
     has: page.getByRole('heading', { name: /^縣市長/u }),
   });
@@ -77,7 +77,7 @@ test('Hualien mobile constituency separates the original proclamation from corre
       confirmedAt: '2026-11-20T00:00:00Z',
     }));
   });
-  await page.goto('/');
+  await page.goto('/elections/explore');
   const mayor = page.locator('[data-mobile-official-results]').locator('section').filter({
     has: page.getByRole('heading', { name: /^縣市長/u }),
   });
@@ -108,7 +108,7 @@ test('mobile asset disclosures filter by office and district and restore a sorte
   await page.goto('/asset-disclosures');
   const directory = page.locator('[data-property-directory]');
   const rows = directory.locator('[data-property-mobile-list] [data-property-comparison-row]');
-  const names = rows.locator('summary > span:first-child > span:first-child');
+  const names = rows.locator('[data-property-candidate-name]');
   const sort = directory.getByLabel('排序', { exact: true });
   await expect(directory.getByRole('heading', { name: '財產申報', exact: true })).toBeVisible();
   await directory.getByRole('button', { name: '篩選', exact: true }).click();

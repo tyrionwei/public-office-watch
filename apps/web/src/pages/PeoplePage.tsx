@@ -299,7 +299,8 @@ export function PeoplePage() {
 
   return (
     <AppShell>
-      <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">
+      <header className="archive-page-heading archive-secondary-heading"><p className="text-xs text-accent">ARCHIVE / PEOPLE</p><h1>{t('people.title')}</h1></header>
+      <div className="archive-people-directory grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="space-y-3">
           <PixelFrame className="max-lg:p-3">
             <h2 className="hud-divider relative mb-4 hidden pb-3 font-display text-xs uppercase tracking-[0.32em] text-accent lg:block">
@@ -386,8 +387,8 @@ export function PeoplePage() {
             </div>
           ) : people.length > 0 ? (
             <div className="overflow-hidden pixel-corners border border-line/70">
-              <div className="grid grid-cols-[minmax(160px,1fr)_minmax(120px,0.7fr)_minmax(120px,0.75fr)_minmax(130px,0.8fr)_90px] gap-3 border-b border-line/70 bg-panelAlt/55 px-3 py-2 text-xs uppercase tracking-[0.18em] text-slate-500 max-lg:hidden">
-                <span>{t('people.name')}</span>
+              <div className="grid grid-cols-[56px_minmax(140px,1fr)_minmax(110px,0.7fr)_minmax(105px,0.75fr)_minmax(120px,0.8fr)_80px] gap-3 border-b border-line/70 bg-panelAlt/55 px-3 py-2 text-xs uppercase tracking-[0.18em] text-slate-500 max-lg:hidden">
+                <span className="col-span-2">{t('people.name')}</span>
                 <span>{t('people.party')}</span>
                 <span>{t('people.role')}</span>
                 <span>{t('people.region')}</span>
@@ -409,22 +410,21 @@ export function PeoplePage() {
                     <Link
                       key={person.person_id}
                       to={personPath(person.person_id)}
-                      className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 transition hover:bg-accent/8 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent/35 lg:grid-cols-[minmax(160px,1fr)_minmax(120px,0.7fr)_minmax(120px,0.75fr)_minmax(130px,0.8fr)_90px] lg:items-start lg:py-3"
+                      className="archive-person-row grid grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 transition hover:bg-accent/8 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent/35 lg:grid-cols-[56px_minmax(140px,1fr)_minmax(110px,0.7fr)_minmax(105px,0.75fr)_minmax(120px,0.8fr)_80px] lg:items-center lg:py-3"
                     >
-                      <div aria-hidden="true" className="relative grid size-[3.25rem] place-items-center rounded border border-line/70 bg-panelAlt/55 lg:hidden">
+                      <div aria-hidden="true" className="archive-people-portrait relative grid h-[4rem] w-[3.5rem] place-items-center rounded bg-panelAlt/35">
                         <svg viewBox="0 0 24 24" className="size-6 fill-current text-slate-400" focusable="false">
                           <path d="M9 4h6v2h2v6h-2v2H9v-2H7V6h2zm-4 15v-3h14v3h2v2H3v-2z" />
                         </svg>
                         {sprite ? (
                           <picture>
-                            <source media="(width < 64rem)" srcSet={sprite} />
-                            <img
+                            <img src={sprite}
                               alt=""
                               width={48}
                               height={48}
                               loading="lazy"
                               decoding="async"
-                              className="absolute inset-[1px] size-12 rounded bg-panelAlt object-contain [image-rendering:pixelated]"
+                              className="absolute inset-1 h-[calc(100%-8px)] w-[calc(100%-8px)] rounded bg-panelAlt object-contain [image-rendering:pixelated]"
                               onError={(event) => { event.currentTarget.classList.add('hidden'); }}
                             />
                           </picture>

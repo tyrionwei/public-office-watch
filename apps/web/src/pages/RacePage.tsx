@@ -6,6 +6,9 @@ import { applyOfficialRaceResult, hasPublishedCandidateOutcomes, type OfficialRa
 import { isOpenVotingDate, isPollingClosedPendingResults } from '../lib/electionTiming';
 import { AppShell } from '../components/AppShell';
 import { CandidateComparisonPanel } from '../components/CandidateComparisonPanel';
+import { ArchivePortrait } from '../components/ArchiveDirectory';
+import { ArchiveRaceSnapshot } from '../components/ArchiveRaceSnapshot';
+import { CandidateSpriteCreditLink } from '../components/CandidateSpriteCreditLink';
 import { ElectionBreadcrumbs } from '../components/ElectionBreadcrumbs';
 import { HudStatCard } from '../components/HudStatCard';
 import { PartyListRacePanel } from '../components/PartyListRacePanel';
@@ -22,7 +25,7 @@ import type { PublicRaceDetailData } from '../lib/publicDataProvider';
 import { observeComparisonSources, type ComparisonGazetteState } from '../lib/releaseGazetteComparison';
 import { getPreviousPartyName, normalizePartyLabel, toPartyThemeKey } from '../lib/personData';
 import { comparisonAnchorId } from '../lib/socialSharing';
-import { groupRaceCandidates, isPresidentialTicketRace, type CandidateIncumbencyBadge } from '../lib/raceCandidateGroups';
+import { groupRaceCandidates, sortRaceCandidateGroupsByVotes, isPresidentialTicketRace, type CandidateIncumbencyBadge } from '../lib/raceCandidateGroups';
 import { electionEventPath, electionsPath, personPath } from '../routes/routePaths';
 import { partyTheme } from '../styles/partyThemes';
 import type { PublicCandidate, PublicCandidateAssetDocument, PublicPersonProfile } from '../types/publicViews';
@@ -81,6 +84,7 @@ export function RacePage() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [comparisonResult, setComparisonResult] = useState<{ key: string; status: 'loading' | 'ready' | 'error'; profiles: PublicPersonProfile[]; gazette: ComparisonGazetteState } | null>(null);
   const [comparisonAttempt, setComparisonAttempt] = useState(0);
+  const [rosterSort,setRosterSort] = useState<'number'|'votes'>('number');
   const [assetDocumentsState, setAssetDocumentsState] = useState<{ key: string; documents: PublicCandidateAssetDocument[]; status: 'loading' | 'ready' | 'error' } | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia('(max-width: 767px)').matches);
 
@@ -278,6 +282,8 @@ export function RacePage() {
   }
 
   if (!race) {
+    const snapshotMapping=ballotMappings2026.find(m=>m.raceId===safeRaceId&&(m.office==='mayor'||m.office==='councilor'));
+    if (!loading && snapshotMapping) return <AppShell><ArchiveRaceSnapshot key={snapshotMapping.id} mapping={snapshotMapping} onRetry={()=>setLoadAttempt(attempt=>attempt+1)}/></AppShell>;
     return (
       <AppShell>
         <PixelFrame
@@ -347,10 +353,11 @@ export function RacePage() {
           ]}
         />
         <PixelFrame
+          className="archive-race-frame"
           title={t('race.detailTitle')}
           action={<Link to={backPath} className="text-[11px] uppercase tracking-[0.22em] text-accent">{t('race.backOverview')}</Link>}
         >
-          <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.34fr)]">
+          <section className="archive-race-hero grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.34fr)]">
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-[0.22em] text-accent">{race.voting_date ?? election?.voting_date ?? t('race.voteDatePending')}</p>
               <h1 className="mt-2 break-words font-display text-3xl text-white sm:text-4xl">{race.title}</h1>
@@ -365,7 +372,7 @@ export function RacePage() {
                 ) : null}
               </div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+            <div className="archive-race-stats grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-1">
               {isReferendum ? (
                 <>
                   <HudStatCard label={t('race.referendumOutcome')} value={<span className="font-display text-xl text-signal">{referendumOutcome}</span>} />
@@ -535,7 +542,8 @@ export function RacePage() {
             </details>
           ) : null}
           {candidateGroups.length > 0 ? (
-            <div className="overflow-hidden pixel-corners border border-line/70">
+            <div className="archive-race-roster overflow-hidden pixel-corners border border-line/70">
+              <div className="archive-roster-tools"><label>{language==='en'?'Sort':'排序'} <select aria-label={language==='en'?'Candidate order':'候選人排序'} className="archive-search-field" value={rosterSort} onChange={e=>setRosterSort(e.target.value==='votes'?'votes':'number')}><option value="number">{language==='en'?'Ballot number':'號次'}</option><option value="votes" disabled={!candidateGroups.some(g=>g.representative.vote_count!==null)}>{language==='en'?'Votes (high to low)':'票數（高到低）'}</option></select></label></div>
               <div className="hidden gap-3 border-b border-line/70 bg-panelAlt/55 px-4 py-2 text-xs uppercase tracking-[0.16em] text-slate-500 lg:grid lg:grid-cols-[44px_72px_minmax(150px,1fr)_minmax(120px,0.55fr)_96px_100px_96px]">
                 <span>{t('race.compareSelect')}</span>
                 <span>{t('race.number')}</span>
@@ -546,7 +554,7 @@ export function RacePage() {
                 <span>{t('race.voteRate')}</span>
               </div>
               <div className="divide-y divide-line/60">
-                {candidateGroups.map((group) => {
+                {(rosterSort==='votes'?sortRaceCandidateGroupsByVotes(candidateGroups):candidateGroups).map((group) => {
                   const candidate = group.representative;
                   const statusCandidate = group.members.find(isCandidateElected) ?? candidate;
                   const partyLabel = normalizePartyLabel(candidate.party ?? candidate.person_party);
@@ -580,7 +588,7 @@ export function RacePage() {
                                 checked={isSelected}
                                 disabled={selectionDisabled}
                                 onChange={(event) => updateComparison(member.person_id, event.target.checked)}
-                                className="h-5 w-5 accent-cyan-300 disabled:cursor-not-allowed disabled:opacity-30 lg:h-4 lg:w-4"
+                                className="archive-candidate-check h-5 w-5 disabled:cursor-not-allowed disabled:opacity-30 lg:h-4 lg:w-4"
                                 aria-label={`${t('race.compareSelect')} ${member.person_name}`}
                               />
                             </label>
@@ -591,7 +599,9 @@ export function RacePage() {
                         <span className="mr-2 text-[10px] uppercase tracking-[0.14em] text-slate-500 lg:hidden">{t('race.number')}</span>
                         {candidate.candidate_no ?? '—'}
                       </p>
-                      <div className="min-w-0 max-lg:col-start-2 max-lg:row-start-2">
+                      <div className="archive-candidate-identity min-w-0 max-lg:col-start-2 max-lg:row-start-2">
+                        <div className="archive-candidate-portraits">{group.members.filter(hasCandidatePerson).map(member=><ArchivePortrait key={member.candidate_id} personId={member.person_id} name={member.person_name}/>)}</div>
+                        <div className="archive-candidate-info min-w-0">
                         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                           {group.members.map((member, index) => (
                             <span key={`${group.key}:${member.candidate_id}`} className="inline-flex min-w-0 items-center gap-x-2">
@@ -620,6 +630,8 @@ export function RacePage() {
                         {group.members.some((member) => (assetDocumentsByCandidate.get(member.candidate_id)?.length ?? 0) > 0) ? (
                           <p className="mt-1 text-[11px] text-slate-500">{t('race.assetDeclarationAmountNotReviewed')}</p>
                         ) : null}
+                        {group.members.filter(hasCandidatePerson).map(member=><CandidateSpriteCreditLink key={member.candidate_id} personId={member.person_id}/>)}
+                        </div>
                       </div>
                       <div className="min-w-0 max-lg:col-start-2 max-lg:row-start-3">
                         <span
@@ -677,8 +689,8 @@ export function RacePage() {
               </p>
             </div>
           ) : null}
-          {isMobileViewport && selectedCandidates.length >= 2 ? (
-            <div className="pointer-events-none sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 mt-2 flex justify-end md:hidden">
+          {selectedCandidates.length >= 2 ? (
+            <div className="pointer-events-none sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 mt-2 flex justify-end md:bottom-4">
               <button
                 type="button"
                 aria-controls={comparisonAnchorId}
@@ -688,7 +700,7 @@ export function RacePage() {
                   comparisonRegion.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
                 }}
               >
-                {language === 'en' ? `Compare ${selectedCandidates.length} candidates` : `看 ${selectedCandidates.length} 人比較`} <span aria-hidden="true">↓</span>
+                {language === 'en' ? `Compare ${selectedCandidates.length} candidates` : isMobileViewport ? `看 ${selectedCandidates.length} 人比較` : `比較 ${selectedCandidates.length} 人`} <span aria-hidden="true">↓</span>
               </button>
             </div>
           ) : null}

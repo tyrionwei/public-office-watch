@@ -1,3 +1,4 @@
+import type { PublicJudicialDirectoryRow } from './publicDataProvider';
 import type { PollingPlace } from '../types/pollingPlace';
 import type { CandidateLifecycleEvent } from '../types/candidateLifecycle';
 import type { PublicCandidateAssetDocument, PublicPersonFamilyLink } from '../types/publicViews';
@@ -774,6 +775,7 @@ export type PublishedReadAdapter = {
   loadPartyPlatformHistory(partyId: string): Promise<PublicPartyPlatformHistory[]>;
   loadPartyPeopleStatistics(partyName: string): Promise<PublicPartyPeopleStatisticRow[]>;
   loadPartyLegalStatistics(partyName: string): Promise<PublicPartyLegalStatistics>;
+  loadJudicialDirectory?(query:string,page:number,pageSize:number):Promise<PublicJudicialDirectoryRow[]>;
   loadPersonProfiles(personIds: string[]): Promise<PublishedPersonProfileRows>;
   search(query: string): Promise<PublishedSearchResultRow[]>;
 };
@@ -1527,6 +1529,13 @@ export function createPublishedReadAdapter(client: PublishedSchemaClient): Publi
       };
     },
 
+    async loadJudicialDirectory(query,page,pageSize) {
+      const size=Math.max(1,Math.min(48,Math.trunc(pageSize)));
+      const response=await client.schema('published').rpc<PublicJudicialDirectoryRow>('judicial_directory_page',{p_query:query.slice(0,120),p_page:page,p_page_size:size});
+      const rows=getBoundedRowsOrThrow(response,'Published judicial directory',size+1);
+      for(const row of rows){if(!/^[a-f0-9-]{36}$/i.test(row.person_id)||!/^[a-f0-9-]{36}$/i.test(row.claim_id)||typeof row.person_name!=='string'||!/^https:\/\/(?:[a-z0-9-]+\.)*judicial\.gov\.tw(?:[/?#]|$)/i.test(row.source_url))throw Error('Invalid public judicial directory response');}
+      return rows;
+    },
     async loadPersonProfiles(rawPersonIds) {
       const personIds = normalizePersonIds(rawPersonIds);
       if (personIds.length === 0) {

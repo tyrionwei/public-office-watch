@@ -20,6 +20,11 @@ export type RaceCandidateGroup = {
   incumbencyBadges: CandidateIncumbencyBadge[];
 };
 
+export function sortRaceCandidateGroupsByVotes(groups: readonly RaceCandidateGroup[]):RaceCandidateGroup[] {
+  // Null means unavailable. It never ranks ahead of an actual zero vote count.
+  return groups.slice().sort((a,b)=>(b.representative.vote_count??-1)-(a.representative.vote_count??-1));
+}
+
 export function isPresidentialTicketRace(raceTitle: string | null | undefined) {
   return Boolean(raceTitle?.includes('總統副總統'));
 }

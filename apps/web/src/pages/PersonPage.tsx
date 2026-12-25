@@ -10,6 +10,7 @@ import { PersonFeedbackPanel } from '../components/PersonFeedbackPanel';
 import { PlatformFulfillmentList } from '../components/PlatformFulfillmentList';
 import { LegalStatusHelp } from '../components/LegalStatusHelp';
 import { LegalRecordSummary } from '../components/LegalRecordSummary';
+import { JudicialEvidenceLinks } from '../components/JudicialEvidenceLinks';
 import { SectionPanel } from '../components/SectionPanel';
 import { readLegislativeProfileIds } from '../lib/legislativeProfiles';
 import { LegislativeWorkPanel } from '../components/LegislativeWorkPanel';
@@ -271,7 +272,7 @@ function ClaimCard({
 }) {
   const { language, t } = useI18n();
   const showSourceDetails = Boolean(correctionSection);
-  const legal = correctionSection === 'legal' ? legalRecordPresentation(claim.claim_value, claim.claim_json, { personId: claim.person_id, sourceUrl: claim.source_url }) : null;
+  const legal = correctionSection === 'legal' ? legalRecordPresentation(claim.claim_value, claim.claim_json, { claimId: claim.claim_id, personId: claim.person_id, sourceUrl: claim.source_url }) : null;
   const classification = legal ? legalCaseClassification(claim.claim_json, legal) : null;
   const documentStatus = classification
     ? t(`person.legal.status.${classification.status}`)
@@ -293,7 +294,7 @@ function ClaimCard({
       {legal ? (
         <details className="mt-4 border-t border-line/60 pt-3">
           <summary className="cursor-pointer text-xs text-accent">{t('person.legal.details')}</summary>
-          {!legal.showNarrative || legal.narrative !== (claim.claim_value?.trim() ?? '') ? <p className="mt-3 text-sm leading-6 text-slate-300">{claim.claim_value}</p> : null}
+          {!(legal.requiresMixed && !legal.scopedHistoricalResult) && (!legal.showNarrative || legal.narrative !== (claim.claim_value?.trim() ?? '')) ? <p className="mt-3 text-sm leading-6 text-slate-300">{claim.claim_value}</p> : null}
           <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
             <div><dt className="text-slate-500">{t('person.source.name')}</dt><dd className="mt-1 text-slate-200">{claim.source_name || t('person.publicSource')}</dd></div>
             <div><dt className="text-slate-500">{t('person.source.date')}</dt><dd className="mt-1 text-slate-200">{formatUpdatedAt(claim.observed_at, language, t('person.source.notRecorded'))}</dd></div>
@@ -304,6 +305,7 @@ function ClaimCard({
       ) : null}
       {showSourceDetails ? (
         <div data-sensitive-source className="mt-4 border-t border-line/60 pt-4">
+          {legal&&!(legal.requiresMixed&&!legal.scopedHistoricalResult)?<JudicialEvidenceLinks claimJson={claim.claim_json} primary={claim.source_url} english={language==='en'}/>:null}
           {!legal ? <dl className="grid gap-2 text-xs sm:grid-cols-2">
             <div>
               <dt className="text-slate-500">{t('person.source.name')}</dt>
@@ -489,15 +491,17 @@ function ClaimGrid({
 function PlatformClaimCard({
   claim,
   personName,
+  viewedPersonId,
 }: {
   claim: PublicPersonClaim;
   personName: string;
+  viewedPersonId: string;
 }) {
   const { t } = useI18n();
 
   return (
     <article className="pixel-corners border border-line/70 bg-bg/35 p-4">
-      <PlatformFulfillmentList claim={claim} title={t('person.publicPlatform')} shareContext={{ personId: claim.person_id, personName }} />
+      <PlatformFulfillmentList claim={claim} viewedPersonId={viewedPersonId} title={t('person.publicPlatform')} shareContext={{ personId: claim.person_id, personName }} />
       {claim.source_url ? (
         <a href={claim.source_url} target="_blank" rel="noreferrer" className="mt-3 block truncate text-xs text-accent hover:text-white">
           {claim.source_name?.trim() || t('person.publicSource')}
@@ -674,6 +678,7 @@ export function PersonPage() {
   return (
     <AppShell>
       <PixelFrame
+        className="archive-profile-frame"
         title={t('person.frameTitle')}
         action={
           <Link to={peoplePath()} className="text-[11px] uppercase tracking-[0.22em] text-accent hover:text-white">
@@ -683,7 +688,7 @@ export function PersonPage() {
       >
         {person && profile ? (
           <div className="flex flex-col gap-4">
-            <section data-person-profile-hero className="grid grid-cols-[80px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+            <section data-person-profile-hero className="archive-profile-hero grid grid-cols-[80px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
               <figure className="space-y-1 md:row-span-2">
                 <div className="pixel-corners relative flex min-h-[82px] items-end justify-center border border-line/70 bg-bg/40 p-2 sm:min-h-[156px] sm:p-3 lg:min-h-[220px] lg:p-4">
                   {portraitFailed ? (
@@ -713,7 +718,7 @@ export function PersonPage() {
 
               <div className="min-w-0 self-center">
                 {person.role_label.trim() !== displayPosition.trim() ? <p className="text-xs uppercase tracking-[0.22em] text-slate-500">{person.role_label}</p> : null}
-                <h2 className="mt-2 break-words font-display text-3xl text-white sm:text-4xl">{person.name}</h2>
+                <h1 className="mt-2 break-words font-display text-3xl text-white sm:text-4xl">{person.name}</h1>
                 <p className="mt-3 text-sm leading-6 text-slate-300">{displayPosition}</p>
               </div>
               <dl data-person-meta className="col-span-2 grid min-w-0 grid-cols-2 gap-2 max-md:[&>div]:p-2.5 md:col-start-2 md:col-span-1 md:gap-3 xl:grid-cols-4">
@@ -734,11 +739,12 @@ export function PersonPage() {
               </dl>
             </section>
 
-            {(legislatorId === safePersonId || profile.candidate_records.length > 0 || filingPath) && (
-              <nav aria-label={language === 'en' ? 'On this profile' : '人物資料捷徑'} className="flex flex-wrap gap-2">
+            {(legislatorId === safePersonId || profile.candidate_records.length > 0 || filingPath || legalClaims.length > 0) && (
+              <nav aria-label={language === 'en' ? 'On this profile' : '人物資料捷徑'} className="archive-profile-nav flex flex-wrap gap-2">
                 {legislatorId === safePersonId && <a className={profileJumpClass} href="#legislative-work">{language === 'en' ? 'Legislative work' : '立院工作'}</a>}
                 {profile.candidate_records.length > 0 && <a className={profileJumpClass} href="#candidacies">{language === 'en' ? 'Elections & platforms' : '參選與政見'}</a>}
                 {filingPath && <Link className={profileJumpClass} to={filingPath}>{language === 'en' ? 'Asset disclosures' : '財產申報'}</Link>}
+                {legalClaims.length > 0 && <a className={profileJumpClass} href="#judicial-records">{language === 'en' ? 'Judicial records' : '司法紀錄'}</a>}
               </nav>
             )}
 
@@ -789,7 +795,7 @@ export function PersonPage() {
             <div id="candidacies" tabIndex={-1} className="scroll-mt-4">
             <SectionPanel title={t('person.candidaciesTitle')} eyebrow={t('person.candidaciesEyebrow')}>
               {profile.candidate_records.length > 0 ? (
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="archive-candidacy-grid grid gap-3">
                   {profile.candidate_records.map((candidate) => {
                     const candidatePlatforms = platformClaimsForCandidate(
                       profile.public_claims, candidate.candidate_id, candidate.race_id,
@@ -833,7 +839,7 @@ export function PersonPage() {
                             <div className="grid gap-3">
                               {candidatePlatforms.map((claim) => (
                                 <ClaimBoundary key={claim.claim_id} claim={claim} onRetry={handleRetry}>
-                                  <PlatformClaimCard claim={claim} personName={person.name} />
+                                  <PlatformClaimCard claim={claim} personName={person.name} viewedPersonId={safePersonId} />
                                 </ClaimBoundary>
                               ))}
                             </div>
@@ -894,7 +900,7 @@ export function PersonPage() {
             </div>
 
             {ProfilePublicPropertyDisclosures && <Suspense fallback={null}><ProfilePublicPropertyDisclosures personId={safePersonId} onFiling={setFiling} /></Suspense>}
-            <div className="grid gap-4 xl:grid-cols-3">
+            <div className="archive-profile-other-grid grid gap-4">
               <div data-person-mobile-finance className="order-2 md:order-none">
                 <SectionPanel title={t('person.financeTitle')} eyebrow={t('person.financeEyebrow')}>
                   {financeClaims.length > 0 ? (
@@ -904,7 +910,7 @@ export function PersonPage() {
                   )}
                 </SectionPanel>
               </div>
-              <div data-person-mobile-legal className="order-1 md:order-none">
+              <div id="judicial-records" data-person-mobile-legal className="order-1 md:order-none">
                 <SectionPanel title={t('person.legalTitle')} eyebrow={t('person.reviewedEyebrow')} action={<LegalStatusHelp />}>
                   {legalClaims.length > 0 ? (
                     <ClaimGrid claims={legalClaims} correctionSection="legal" onRequestCorrection={handleRequestCorrection} onRetry={handleRetry} />

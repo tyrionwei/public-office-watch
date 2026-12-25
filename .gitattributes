@@ -2,3 +2,5 @@
 /apps/web/src/release-data/property-manifest.json text eol=lf
 /apps/web/src/release-data/property-index.json text eol=lf
 /apps/web/src/release-data/property-categories.json text eol=lf
+# Preserve exact previously reviewed Wu source projection bytes across checkouts.
+/apps/web/src/data/reviewed-wu-pledge-evidence.json -text whitespace=cr-at-eol

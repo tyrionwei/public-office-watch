@@ -1,0 +1,1296 @@
+{
+  "scope": "GO_ISOLATED_LOCAL_WRITTEN_ONLY from actual GPT-6.3 Astra High review. 22 stand-alone written associations, 3 supplemental existing oral associations, 2 gazette-only prior associations. Never treat as distinct actions, fulfillment or audio/clip timing; production HOLD.",
+  "personId": "9a63a142-bc4b-4140-9ac7-a60c6b31075f",
+  "term": 11,
+  "session": 5,
+  "packetSha256": "d52ee0762e5c5689a30411dfe36cc7323f0c29a54e27bfa6379b604bb49037a3",
+  "reviewSha256": "1eb9ef0b10215f98bbdf2e1448f7fb302c93d9d9c90d7b645c99bf6a034a5dde",
+  "localProofSha256": "e298322940e628f9425525265e7beea370c5df3c06ca258039462f76eaf795e2",
+  "expectedPersonHash": "696bdb63954f9ba999877af51763ccdf79b16616d7b7fd6e16a98e9e3bed5977",
+  "expectedProofHash": "5b39a194908fdef2707d1107ddc9d5815e64915bc0239ec69a71754e991b6705",
+  "counts": {
+    "rawSources": 31,
+    "candidateLinks": 29,
+    "writtenOnly": 22,
+    "overlapOnly": 3,
+    "downgraded": 2,
+    "heldOpening": 2,
+    "gazetteOnly": 2,
+    "heldDuplicateClips": 2,
+    "uniqueActions": null
+  },
+  "entries": [
+    {
+      "id": "s5-written:168145:8",
+      "ordinal": 8,
+      "clipId": "168145",
+      "eventId": "speech:168145",
+      "date": "2026-04-01",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/168145",
+      "sourceSha256": "aee0c96ec45546a6a5d4da57aab71d8c4f16ceca4d8749ac703a3c2e378fef22",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F04%2F01&meetingDateE=115%2F04%2F30&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "f2e52a525cdd69c74e4e48d2122f5bb61f9a1f705ed129281f485e6d9137e29e",
+        "row": 103,
+        "rowSha256": "50a0bd6dc855419d22ec0d87d9c6fcfc221e8e5a3c6142d7cde7405e9e106ff1"
+      },
+      "localSourceBinding": "6759c0c866ad3363697e54675e5233499ed7ebdbfce1f1592ca03d50f0dd4a20",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 16,
+          "to": 20
+        },
+        {
+          "from": 29,
+          "to": 31
+        },
+        {
+          "from": 40,
+          "to": 55
+        },
+        {
+          "from": 59,
+          "to": 59
+        }
+      ],
+      "summaryZh": "要求教育部持續推動轉型正義教育，規劃人力配置，並加強與二二八紀念館及國家人權館合作。",
+      "summaryEn": "Asked the Ministry of Education to continue transitional-justice education, plan staffing and cooperate with the 228 Memorial Museum and National Human Rights Museum.",
+      "responseZh": "教育部長表示已向人事總處爭取增加人力。",
+      "responseEn": "The education minister said additional staffing had been requested from the personnel authority.",
+      "responseLineRanges": [
+        {
+          "from": 48,
+          "to": 48
+        }
+      ],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:168252:7",
+      "ordinal": 7,
+      "clipId": "168252",
+      "eventId": "speech:168252",
+      "date": "2026-04-08",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/168252",
+      "sourceSha256": "5c038ef64b989cde73733113fea9179dba4e8c56e9ef936790a15c798d2bcc2a",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F04%2F01&meetingDateE=115%2F04%2F30&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "f2e52a525cdd69c74e4e48d2122f5bb61f9a1f705ed129281f485e6d9137e29e",
+        "row": 210,
+        "rowSha256": "00accf6854dd10987d05a871f1e3356ec3f6f10a464bb487ca9aaf8bf9df07e2"
+      },
+      "localSourceBinding": "9e8c8f0be7342ba0daa3abe91d5c2609862b17b1319b0cf55d8802bae6c68606",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 16,
+          "to": 18
+        },
+        {
+          "from": 29,
+          "to": 34
+        },
+        {
+          "from": 35,
+          "to": 40
+        },
+        {
+          "from": 50,
+          "to": 57
+        },
+        {
+          "from": 62,
+          "to": 66
+        }
+      ],
+      "summaryZh": "要求國科會說明半導體供水韌性及臺美太空合作，並蒐集產學界意見，檢討太空產業法制需求。",
+      "summaryEn": "Asked the National Science and Technology Council about resilient semiconductor water supply and Taiwan–US space cooperation, and requested industry and academic input to review the need for space-industry legislation.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-gazette:168312:8",
+      "ordinal": 8,
+      "clipId": "168312",
+      "eventId": "speech:168312",
+      "date": "2026-04-09",
+      "relation": "partial",
+      "sourceKind": "official_gazette_only",
+      "sourceUrl": "https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/29/LCIDC01_1152902.pdf#page=124",
+      "sourceSha256": "8b40bc3375548e205c5d053da3651778d1aac2e35e286d63c098fce96cdbb428",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F04%2F01&meetingDateE=115%2F04%2F30&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "f2e52a525cdd69c74e4e48d2122f5bb61f9a1f705ed129281f485e6d9137e29e",
+        "row": 259,
+        "rowSha256": "daba01783e77eb82558d9c56c59e391bc20550d382836e09801ab2efada8eada"
+      },
+      "localSourceBinding": "0d0169edba87ed5690c9c78117f57375a1667e2f579b1220a083dad76f7f4c6a",
+      "priorOralLink": null,
+      "clockPrecision": "conflict",
+      "clipAlignment": "unverified",
+      "page": 124,
+      "printedPage": 122,
+      "lineRanges": [],
+      "summaryZh": "要求改善基層賽事女性選手更衣設施，並請運動部主動盤點各項計畫、賽事及補助中的性別平權措施。",
+      "summaryEn": "Asked for improved changing facilities for female athletes at grassroots competitions and requested that the Ministry of Sports proactively review gender-equality measures in its programs, events and subsidies.",
+      "responseZh": "運動部長表示，未來部主辦的學校賽事將在契約明訂簡易更衣設備供兩性使用，並表示會處理性別平權事項。",
+      "responseEn": "The sports minister said future ministry-organized school-event contracts would require simple changing facilities for both sexes and that gender equality would be addressed.",
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true
+    },
+    {
+      "id": "s5-gazette:168312:26",
+      "ordinal": 26,
+      "clipId": "168312",
+      "eventId": "speech:168312",
+      "date": "2026-04-09",
+      "relation": "direct",
+      "sourceKind": "official_gazette_only",
+      "sourceUrl": "https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/29/LCIDC01_1152902.pdf#page=121",
+      "sourceSha256": "8b40bc3375548e205c5d053da3651778d1aac2e35e286d63c098fce96cdbb428",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F04%2F01&meetingDateE=115%2F04%2F30&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "f2e52a525cdd69c74e4e48d2122f5bb61f9a1f705ed129281f485e6d9137e29e",
+        "row": 259,
+        "rowSha256": "daba01783e77eb82558d9c56c59e391bc20550d382836e09801ab2efada8eada"
+      },
+      "localSourceBinding": "0d0169edba87ed5690c9c78117f57375a1667e2f579b1220a083dad76f7f4c6a",
+      "priorOralLink": null,
+      "clockPrecision": "conflict",
+      "clipAlignment": "unverified",
+      "page": 121,
+      "printedPage": 119,
+      "lineRanges": [],
+      "summaryZh": "要求持續舉辦總統盃街舞比賽，落實社區運動俱樂部推廣，並請運動部長深入基層了解。",
+      "summaryEn": "Called for continued Presidential Cup street dance competitions, grassroots community sports club promotion, and visits by the sports minister to understand local needs.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true
+    },
+    {
+      "id": "s5-written:168729:8",
+      "ordinal": 8,
+      "clipId": "168729",
+      "eventId": "speech:168729",
+      "date": "2026-04-22",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/168729",
+      "sourceSha256": "273ee698867168cb3c3467521522ea846dbc3ce01b974b8a444b2145a7513498",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F04%2F01&meetingDateE=115%2F04%2F30&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "f2e52a525cdd69c74e4e48d2122f5bb61f9a1f705ed129281f485e6d9137e29e",
+        "row": 676,
+        "rowSha256": "93e37fa6a38bee501ef4d161ac4d12c00ba90b853e7158f59d64dd9f9d363e82"
+      },
+      "localSourceBinding": "6f086f2fad6be23ef3321747fb10d3469b47d8fd3627c7580dcaaf34480206c5",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 5,
+          "to": 10
+        },
+        {
+          "from": 12,
+          "to": 18
+        }
+      ],
+      "summaryZh": "要求核安會公開核三換照說明會場次及會議紀錄，提供民眾實質參與機會。",
+      "summaryEn": "Asked the Nuclear Safety Commission to disclose the schedule and records of public meetings on the Maanshan plant license renewal and enable meaningful public participation.",
+      "responseZh": "核安會主委表示規劃四場說明會，會議紀錄也會公開上網。",
+      "responseEn": "The Nuclear Safety Commission chair said four public meetings were planned and their records would be published online.",
+      "responseLineRanges": [
+        {
+          "from": 14,
+          "to": 14
+        },
+        {
+          "from": 17,
+          "to": 17
+        }
+      ],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169257:16",
+      "ordinal": 16,
+      "clipId": "169257",
+      "eventId": "speech:169257",
+      "date": "2026-05-07",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169257",
+      "sourceSha256": "f64bd36b2cc0ec6d18dd42125454df32dcbb4b7dab161d91cb32eabaecf306f5",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 202,
+        "rowSha256": "74a55cf9e2f487b2242dcd46401bf53ffcc24d5be06e3e4a60829fead2e5bd5b"
+      },
+      "localSourceBinding": "bd70bce8beee15cbe14b0cce4889ebdf68dc9477ef18a70bbe755a56cbee460d",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 4,
+          "to": 7
+        }
+      ],
+      "summaryZh": "詢問文化部公視學生劇展培育了哪些導演、演員及編劇等影視人才。",
+      "summaryEn": "Asked the Ministry of Culture which directors, actors and screenwriters the public broadcaster’s student drama showcase had helped develop.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169258:14",
+      "ordinal": 14,
+      "clipId": "169258",
+      "eventId": "speech:169258",
+      "date": "2026-05-07",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169258",
+      "sourceSha256": "9d69104524d0ee337a217fa395d101a0eccbfd586ba60da89f946851f8f6ea2b",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 203,
+        "rowSha256": "d79781128eaf74bbbc1795c6f9e51d4533cbfb480e408f45cfc848986bc34da5"
+      },
+      "localSourceBinding": "378e05d725e3bedb3a4ef647a69ed4d1b16915ab34fa84eb52ecf3273f245782",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 67,
+          "to": 78
+        },
+        {
+          "from": 79,
+          "to": 81
+        },
+        {
+          "from": 87,
+          "to": 88
+        }
+      ],
+      "summaryZh": "要求文化部盤點公私文化基地，促進民間場館串聯與文化路線發展，並加強臺北市文化觀光宣傳。",
+      "summaryEn": "Asked the Ministry of Culture to map public and private cultural venues, connect private venues and develop cultural routes, and strengthen Taipei cultural tourism promotion.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169258:15",
+      "ordinal": 15,
+      "clipId": "169258",
+      "eventId": "speech:169258",
+      "date": "2026-05-07",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169258",
+      "sourceSha256": "9d69104524d0ee337a217fa395d101a0eccbfd586ba60da89f946851f8f6ea2b",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 203,
+        "rowSha256": "d79781128eaf74bbbc1795c6f9e51d4533cbfb480e408f45cfc848986bc34da5"
+      },
+      "localSourceBinding": "378e05d725e3bedb3a4ef647a69ed4d1b16915ab34fa84eb52ecf3273f245782",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 30,
+          "to": 37
+        },
+        {
+          "from": 60,
+          "to": 66
+        }
+      ],
+      "summaryZh": "要求文化部捍衛公視預算，持續以政府資源支持本土創作者及影視工作者。",
+      "summaryEn": "Asked the Ministry of Culture to defend public broadcasting funding and continue public support for local creators and audiovisual workers.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169258:16",
+      "ordinal": 16,
+      "clipId": "169258",
+      "eventId": "speech:169258",
+      "date": "2026-05-07",
+      "relation": "direct",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169258",
+      "sourceSha256": "9d69104524d0ee337a217fa395d101a0eccbfd586ba60da89f946851f8f6ea2b",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 203,
+        "rowSha256": "d79781128eaf74bbbc1795c6f9e51d4533cbfb480e408f45cfc848986bc34da5"
+      },
+      "localSourceBinding": "378e05d725e3bedb3a4ef647a69ed4d1b16915ab34fa84eb52ecf3273f245782",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 9,
+          "to": 15
+        },
+        {
+          "from": 30,
+          "to": 37
+        },
+        {
+          "from": 60,
+          "to": 66
+        },
+        {
+          "from": 89,
+          "to": 96
+        }
+      ],
+      "summaryZh": "要求文化部支持本土影視製作與人才培育，並加強音樂節、演唱會及國際觀光合作。",
+      "summaryEn": "Asked the Ministry of Culture to support local audiovisual production and talent development, and strengthen music festival, concert and international tourism cooperation.",
+      "responseZh": "影視局長表示，音樂節選出後可再與觀光署討論觀光地圖整合及海外宣傳。",
+      "responseEn": "The audiovisual bureau director said selected music festivals could be discussed with the Tourism Administration for tourism-map integration and overseas promotion.",
+      "responseLineRanges": [
+        {
+          "from": 92,
+          "to": 94
+        }
+      ],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169258:30",
+      "ordinal": 30,
+      "clipId": "169258",
+      "eventId": "speech:169258",
+      "date": "2026-05-07",
+      "relation": "direct",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169258",
+      "sourceSha256": "9d69104524d0ee337a217fa395d101a0eccbfd586ba60da89f946851f8f6ea2b",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 203,
+        "rowSha256": "d79781128eaf74bbbc1795c6f9e51d4533cbfb480e408f45cfc848986bc34da5"
+      },
+      "localSourceBinding": "378e05d725e3bedb3a4ef647a69ed4d1b16915ab34fa84eb52ecf3273f245782",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 104,
+          "to": 109
+        }
+      ],
+      "summaryZh": "要求將公視董事長依通知出席、依主席要求未能上臺備詢的情形列入會議公報。",
+      "summaryEn": "Asked that the gazette record her account that the public broadcaster’s chair attended as notified but, at the meeting chair’s direction, could not take questions.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169364:8",
+      "ordinal": 8,
+      "clipId": "169364",
+      "eventId": "speech:169364",
+      "date": "2026-05-12",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169364",
+      "sourceSha256": "21184e21e5b596f72a6324e9b6dbb3113ae4aa2803826a0b130c2ff15c4255a4",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 306,
+        "rowSha256": "a744186858b7bc45bde391ba71306f8ae5eec3d3a17967f2a30c31f81903c71f"
+      },
+      "localSourceBinding": "bd4c17c537e301cc872b6e67f4802b30c321346ebf5c1ada7eb7718131ed00f8",
+      "priorOralLink": {
+        "source": "https://ppg.ly.gov.tw/ppg/PublicationBulletinDetail/download/communique1/final/pdf/115/35/LCIDC01_1153501_00005.pdf#page=1",
+        "title": "院會口頭質詢",
+        "meeting": 9
+      },
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 12,
+          "to": 17
+        },
+        {
+          "from": 25,
+          "to": 26
+        },
+        {
+          "from": 30,
+          "to": 52
+        },
+        {
+          "from": 66,
+          "to": 70
+        }
+      ],
+      "summaryZh": "要求行政院維護公視獨立性，並加強不義遺址標示、導覽、教育推廣及跨部會協調。",
+      "summaryEn": "Asked the Executive Yuan to protect public broadcasting independence and strengthen signage, tours, education and interagency coordination for sites of injustice.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169364:14",
+      "ordinal": 14,
+      "clipId": "169364",
+      "eventId": "speech:169364",
+      "date": "2026-05-12",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169364",
+      "sourceSha256": "21184e21e5b596f72a6324e9b6dbb3113ae4aa2803826a0b130c2ff15c4255a4",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 306,
+        "rowSha256": "a744186858b7bc45bde391ba71306f8ae5eec3d3a17967f2a30c31f81903c71f"
+      },
+      "localSourceBinding": "bd4c17c537e301cc872b6e67f4802b30c321346ebf5c1ada7eb7718131ed00f8",
+      "priorOralLink": {
+        "source": "https://ppg.ly.gov.tw/ppg/PublicationBulletinDetail/download/communique1/final/pdf/115/35/LCIDC01_1153501_00005.pdf#page=1",
+        "title": "院會口頭質詢",
+        "meeting": 9
+      },
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 72,
+          "to": 84
+        }
+      ],
+      "summaryZh": "以牯嶺街小劇場、紀州庵文學森林及萬座曉劇場為例，要求加強文化基地與觀光資源串聯。",
+      "summaryEn": "Cited three local cultural venues and asked for stronger links between cultural sites and tourism resources.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169364:16",
+      "ordinal": 16,
+      "clipId": "169364",
+      "eventId": "speech:169364",
+      "date": "2026-05-12",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169364",
+      "sourceSha256": "21184e21e5b596f72a6324e9b6dbb3113ae4aa2803826a0b130c2ff15c4255a4",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 306,
+        "rowSha256": "a744186858b7bc45bde391ba71306f8ae5eec3d3a17967f2a30c31f81903c71f"
+      },
+      "localSourceBinding": "bd4c17c537e301cc872b6e67f4802b30c321346ebf5c1ada7eb7718131ed00f8",
+      "priorOralLink": {
+        "source": "https://ppg.ly.gov.tw/ppg/PublicationBulletinDetail/download/communique1/final/pdf/115/35/LCIDC01_1153501_00005.pdf#page=1",
+        "title": "院會口頭質詢",
+        "meeting": 9
+      },
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 97,
+          "to": 104
+        }
+      ],
+      "summaryZh": "要求行政院將文化觀光與演唱會經濟納入下一次觀光產業振興諮詢會議討論。",
+      "summaryEn": "Asked the Executive Yuan to include cultural tourism and concert economics in its next tourism-industry revitalization advisory meeting.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169658:8",
+      "ordinal": 8,
+      "clipId": "169658",
+      "eventId": "speech:169658",
+      "date": "2026-05-28",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169658",
+      "sourceSha256": "5b1b8694cb2df2dcac75394ca03c472ee6ff8e84b8843b7c9753599ca0ab701c",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 596,
+        "rowSha256": "747164f4e907d5cd7fd6ee1675cafd4f609398c0060653c5b17a063656db5c78"
+      },
+      "localSourceBinding": "4469e4a6f3e1e32c6ae2db73761cd0dcb13ac6ce65b325859d85bf1d6670eabc",
+      "priorOralLink": null,
+      "clockPrecision": "missing",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 1,
+          "to": 3
+        },
+        {
+          "from": 7,
+          "to": 13
+        },
+        {
+          "from": 17,
+          "to": 23
+        }
+      ],
+      "summaryZh": "說明《國民體育法》修法提案，主張單項協會理事的單一性別比例不得低於三分之一。",
+      "summaryEn": "Explained her proposed National Sports Act amendment requiring that no single gender account for less than one third of a single-sport association’s directors.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169717:8",
+      "ordinal": 8,
+      "clipId": "169717",
+      "eventId": "speech:169717",
+      "date": "2026-05-28",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169717",
+      "sourceSha256": "c31965c242de1df18c50e84fdd123e04b3c0c0e130e7e6f20ff7489d9801199b",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 631,
+        "rowSha256": "ecd861b52e53e3bb653727d636fea1196ae8d943e4fb1dd9612e900ec08751d2"
+      },
+      "localSourceBinding": "c6de0cf532c44b1889383959663423803d74434c1a02bb5b9977b0b439c49559",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 4,
+          "to": 8
+        },
+        {
+          "from": 12,
+          "to": 16
+        }
+      ],
+      "summaryZh": "詢問運動部是否支持單項協會理事性別比例入法，並支持將保障擴及監事。",
+      "summaryEn": "Asked whether the Ministry of Sports supported statutory gender representation among sports association directors. She also supported the deputy minister’s suggestion to extend the protection to supervisors.",
+      "responseZh": "運動部次長表示支持理事性別比例入法，並建議擴及監事。",
+      "responseEn": "The deputy sports minister supported statutory gender representation for directors and suggested extending it to supervisors.",
+      "responseLineRanges": [
+        {
+          "from": 9,
+          "to": 11
+        }
+      ],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169717:25",
+      "ordinal": 25,
+      "clipId": "169717",
+      "eventId": "speech:169717",
+      "date": "2026-05-28",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169717",
+      "sourceSha256": "c31965c242de1df18c50e84fdd123e04b3c0c0e130e7e6f20ff7489d9801199b",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 631,
+        "rowSha256": "ecd861b52e53e3bb653727d636fea1196ae8d943e4fb1dd9612e900ec08751d2"
+      },
+      "localSourceBinding": "c6de0cf532c44b1889383959663423803d74434c1a02bb5b9977b0b439c49559",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 66,
+          "to": 66
+        },
+        {
+          "from": 68,
+          "to": 71
+        },
+        {
+          "from": 75,
+          "to": 77
+        }
+      ],
+      "summaryZh": "要求提高全民運動署年度預算，以支持基層全民運動及國際交流。",
+      "summaryEn": "Called for a higher annual Sports for All Administration budget to support grassroots participation and international exchange.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169717:26",
+      "ordinal": 26,
+      "clipId": "169717",
+      "eventId": "speech:169717",
+      "date": "2026-05-28",
+      "relation": "direct",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169717",
+      "sourceSha256": "c31965c242de1df18c50e84fdd123e04b3c0c0e130e7e6f20ff7489d9801199b",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F05%2F01&meetingDateE=115%2F05%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "0a69eb4b8867ae2653a272d9a6d8960756b3485e5841e287e252d10ad13ade73",
+        "row": 631,
+        "rowSha256": "ecd861b52e53e3bb653727d636fea1196ae8d943e4fb1dd9612e900ec08751d2"
+      },
+      "localSourceBinding": "c6de0cf532c44b1889383959663423803d74434c1a02bb5b9977b0b439c49559",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 18,
+          "to": 41
+        },
+        {
+          "from": 47,
+          "to": 49
+        },
+        {
+          "from": 54,
+          "to": 60
+        },
+        {
+          "from": 63,
+          "to": 66
+        },
+        {
+          "from": 75,
+          "to": 77
+        }
+      ],
+      "summaryZh": "要求調整新興運動補助申請與執行期限，補足街舞出國交流支持，並增加基層全民運動資源。",
+      "summaryEn": "Asked for adjusted application and implementation deadlines for emerging-sport subsidies, closing the support gap for overseas street dance exchanges, and increased grassroots sports resources.",
+      "responseZh": "運動部次長表示將持續改善新興運動的國際交流安排。",
+      "responseEn": "The deputy sports minister said the ministry would continue improving international exchange arrangements for emerging sports.",
+      "responseLineRanges": [
+        {
+          "from": 64,
+          "to": 65
+        }
+      ],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169917:26",
+      "ordinal": 26,
+      "clipId": "169917",
+      "eventId": "speech:169917",
+      "date": "2026-06-10",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169917",
+      "sourceSha256": "3755cf826de99a619a34001fc9a4adcf0b02ab4b57447bf16a391b9e5868a469",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F06%2F01&meetingDateE=115%2F06%2F30&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "44756f42512102f8d356025be11715368314bb1d4ef48ae514a0222a6f88ae87",
+        "row": 199,
+        "rowSha256": "3a6d74aacba1ceae0d80876875dd1ecab43db1582dd85eb0d02dd1b731416e68"
+      },
+      "localSourceBinding": "336eaa6a79636c6e2d922830592147426ac0cc36948b4004aaf3ace926a1bc81",
+      "priorOralLink": null,
+      "clockPrecision": "missing",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 5,
+          "to": 15
+        },
+        {
+          "from": 29,
+          "to": 41
+        },
+        {
+          "from": 42,
+          "to": 55
+        }
+      ],
+      "summaryZh": "要求運動部加速電競白皮書與輔導辦法，改善學生賽事及選手支持，並聽取校園、產業與選手意見。",
+      "summaryEn": "Asked the Ministry of Sports to accelerate its esports white paper and support measures, improve student competitions and player support, and hear from campuses, industry and players.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169948:26",
+      "ordinal": 26,
+      "clipId": "169948",
+      "eventId": "speech:169948",
+      "date": "2026-06-10",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169948",
+      "sourceSha256": "2256f42232c4d29b734eb384e10fea996c76f78b5d75c9f8e828f1ba6bee0eda",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F06%2F01&meetingDateE=115%2F06%2F30&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "44756f42512102f8d356025be11715368314bb1d4ef48ae514a0222a6f88ae87",
+        "row": 223,
+        "rowSha256": "e73f88af0061a4c08afa2d6120158eea2bdd9e7ea19a8c1bde28a457434b7ce9"
+      },
+      "localSourceBinding": "69a452d4e24ea03e96f11ed173b1c613fa5c46cbb885a6221ac7d324e3643da0",
+      "priorOralLink": null,
+      "clockPrecision": "hour",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 23,
+          "to": 40
+        },
+        {
+          "from": 44,
+          "to": 49
+        },
+        {
+          "from": 54,
+          "to": 67
+        },
+        {
+          "from": 73,
+          "to": 77
+        },
+        {
+          "from": 96,
+          "to": 105
+        }
+      ],
+      "summaryZh": "要求教育部追蹤電競人才培育與畢業流向，並請運動部研議穩定學生賽事、成績採認及政策資料建置。",
+      "summaryEn": "Asked the Ministry of Education to track esports talent development and graduate outcomes, and the Ministry of Sports to consider stable student competitions, recognition of results and policy data.",
+      "responseZh": "運動部長表示將電競納入全大運項目，並預計於年底提出產業白皮書。",
+      "responseEn": "The sports minister said esports would be included in the National Intercollegiate Athletic Games and an industry white paper was expected by year-end.",
+      "responseLineRanges": [
+        {
+          "from": 58,
+          "to": 61
+        },
+        {
+          "from": 102,
+          "to": 102
+        }
+      ],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:169961:28",
+      "ordinal": 28,
+      "clipId": "169961",
+      "eventId": "speech:169961",
+      "date": "2026-06-11",
+      "relation": "direct",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/169961",
+      "sourceSha256": "0cb82669381a1b7ddd8ca22683a8f254bea8348e4917d97ea354901250290cd6",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F06%2F01&meetingDateE=115%2F06%2F30&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "44756f42512102f8d356025be11715368314bb1d4ef48ae514a0222a6f88ae87",
+        "row": 236,
+        "rowSha256": "1bb063eb2a709243f66785acff87b534dd5b443be1e2dad76872556f3d83ecd0"
+      },
+      "localSourceBinding": "257294d82e06ae7621af5b0cfd8cb662f773ac7d3e5d83b14115549a2709762a",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 5,
+          "to": 13
+        },
+        {
+          "from": 18,
+          "to": 23
+        },
+        {
+          "from": 27,
+          "to": 37
+        },
+        {
+          "from": 39,
+          "to": 49
+        }
+      ],
+      "summaryZh": "要求教育部督促各校清查並拆除偽裝式攝影機，強化採購與裝設管理，保障學生隱私。",
+      "summaryEn": "Asked the Ministry of Education to have schools inspect for and remove disguised cameras, strengthen procurement and installation controls, and protect student privacy.",
+      "responseZh": "教育部次長表示已發文要求學校清查，確認兩週期限，並要求校方會同警方拆除偽裝式攝影機。",
+      "responseEn": "The education deputy minister said schools had been instructed to conduct inspections within two weeks and remove disguised cameras with police assistance.",
+      "responseLineRanges": [
+        {
+          "from": 32,
+          "to": 36
+        }
+      ],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:170075:27",
+      "ordinal": 27,
+      "clipId": "170075",
+      "eventId": "speech:170075",
+      "date": "2026-06-18",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/170075",
+      "sourceSha256": "064e946d7f312b3b4b77b3bc6716416a3885e4984b4f289694357bc563f12a10",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F06%2F01&meetingDateE=115%2F06%2F30&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "44756f42512102f8d356025be11715368314bb1d4ef48ae514a0222a6f88ae87",
+        "row": 349,
+        "rowSha256": "cfa05d25df682953e03ff50a6bfbcedfa8b4a383ee6c2b089ff4b1954ea1a159"
+      },
+      "localSourceBinding": "af5c301f07b4be5e40c39712bd276bc203aea1356a4f0cda8aee600f980358a8",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 73,
+          "to": 80
+        },
+        {
+          "from": 85,
+          "to": 85
+        },
+        {
+          "from": 88,
+          "to": 94
+        },
+        {
+          "from": 97,
+          "to": 97
+        }
+      ],
+      "summaryZh": "要求教育部調查校車性侵案件的資格查核、稽查及通報情形，並向委員會全體委員提出報告。",
+      "summaryEn": "Asked the Ministry of Education to investigate qualification checks, inspections and reporting in a school-bus sexual assault case and report to all committee members.",
+      "responseZh": "國教署長表示，取得相關身分資料後，將逐項詳查並於七天內回報委員會。",
+      "responseEn": "The K-12 Education Administration director said it would investigate item by item after receiving identity information and report to the committee within seven days.",
+      "responseLineRanges": [
+        {
+          "from": 95,
+          "to": 96
+        }
+      ],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:170173:18",
+      "ordinal": 18,
+      "clipId": "170173",
+      "eventId": "speech:170173",
+      "date": "2026-06-29",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/170173",
+      "sourceSha256": "e2f2ba8a10784ce9a4e9b8373629a80f30c83de947fe9dcbd591177bbf4ee215",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F06%2F01&meetingDateE=115%2F06%2F30&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "44756f42512102f8d356025be11715368314bb1d4ef48ae514a0222a6f88ae87",
+        "row": 444,
+        "rowSha256": "91d6650f27fb65aa9fec2c19f5b65adb500c48c2148eb069ebdedb7f23c8f3d3"
+      },
+      "localSourceBinding": "91f4d06b7ecf927e4325943bcdf21baed15989210d5d5543d9c7d0e5935854a2",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 9,
+          "to": 14
+        },
+        {
+          "from": 64,
+          "to": 64
+        },
+        {
+          "from": 66,
+          "to": 68
+        }
+      ],
+      "summaryZh": "要求教育部優先增設幼兒園兩歲專班，增加收托量能，為改善師生比創造條件。",
+      "summaryEn": "Asked the Ministry of Education to prioritize adding preschool classes for two-year-olds, expand capacity and create conditions for improving teacher-to-child ratios.",
+      "responseZh": "教育部次長表示目前政策朝增加兩歲專班的方向推動。",
+      "responseEn": "The education deputy minister said policy was moving toward increasing classes for two-year-olds.",
+      "responseLineRanges": [
+        {
+          "from": 65,
+          "to": 65
+        },
+        {
+          "from": 69,
+          "to": 70
+        }
+      ],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:170510:15",
+      "ordinal": 15,
+      "clipId": "170510",
+      "eventId": "speech:170510",
+      "date": "2026-07-16",
+      "relation": "direct",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/170510",
+      "sourceSha256": "9ccbfb94d58fc6a88a8faacaac7a8724288a74ceeed2cc4b0278ee5a0273b763",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F07%2F01&meetingDateE=115%2F07%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "02b9a09b7955155a6999a5d2b75d1cab1fab7e5b9ef79d9180f2c8c01a1f62bf",
+        "row": 340,
+        "rowSha256": "8e23ad02d78cd0b9baf27cd7431c9f9b87893c7f9795b5632b38f8a80ae86016"
+      },
+      "localSourceBinding": "ffe7b7624bb1751136f1994c955eb73116de333da0f0e85444a95943d039a486",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 4,
+          "to": 5
+        },
+        {
+          "from": 8,
+          "to": 12
+        },
+        {
+          "from": 17,
+          "to": 21
+        },
+        {
+          "from": 44,
+          "to": 59
+        },
+        {
+          "from": 71,
+          "to": 78
+        }
+      ],
+      "summaryZh": "重申提高國家文化預算的政見，要求持續支持地方文化補助、創作者及民間文化投資。",
+      "summaryEn": "Reiterated her pledge to raise the national cultural budget and called for continued support for local cultural subsidies, creators and private cultural investment.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:170510:16",
+      "ordinal": 16,
+      "clipId": "170510",
+      "eventId": "speech:170510",
+      "date": "2026-07-16",
+      "relation": "direct",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/170510",
+      "sourceSha256": "9ccbfb94d58fc6a88a8faacaac7a8724288a74ceeed2cc4b0278ee5a0273b763",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F07%2F01&meetingDateE=115%2F07%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "02b9a09b7955155a6999a5d2b75d1cab1fab7e5b9ef79d9180f2c8c01a1f62bf",
+        "row": 340,
+        "rowSha256": "8e23ad02d78cd0b9baf27cd7431c9f9b87893c7f9795b5632b38f8a80ae86016"
+      },
+      "localSourceBinding": "ffe7b7624bb1751136f1994c955eb73116de333da0f0e85444a95943d039a486",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 22,
+          "to": 24
+        },
+        {
+          "from": 44,
+          "to": 51
+        },
+        {
+          "from": 57,
+          "to": 59
+        },
+        {
+          "from": 66,
+          "to": 70
+        },
+        {
+          "from": 71,
+          "to": 78
+        }
+      ],
+      "summaryZh": "要求文策院檢討流行音樂與出版投資配置，持續推動 Taiwan Beats，並加強文創投資宣傳與輔導。",
+      "summaryEn": "Asked the Taiwan Creative Content Agency to review pop music and publishing investment allocations, continue Taiwan Beats, and strengthen creative-investment promotion and guidance.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:170558:8",
+      "ordinal": 8,
+      "clipId": "170558",
+      "eventId": "speech:170558",
+      "date": "2026-07-16",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/170558",
+      "sourceSha256": "49fcd592923430bf6559bb6fdb60f5a2964746e62152ff763b4b9c7c075bc803",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F07%2F01&meetingDateE=115%2F07%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "02b9a09b7955155a6999a5d2b75d1cab1fab7e5b9ef79d9180f2c8c01a1f62bf",
+        "row": 374,
+        "rowSha256": "4ecce03ac75593feba150dd637c0ebd8aec592a0791c8580400eee41a11252bd"
+      },
+      "localSourceBinding": "de28e7a647b9e87bdb962a03dfad19dc9eed2de2158f97b18da8ccfac68a3a75",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 16,
+          "to": 21
+        },
+        {
+          "from": 31,
+          "to": 37
+        },
+        {
+          "from": 42,
+          "to": 60
+        }
+      ],
+      "summaryZh": "詢問無人載具採購對沿海防禦的影響，主張由國防部負責相關戰力評估，並維持長期穩定的建軍規劃。",
+      "summaryEn": "Asked how procurement of unmanned vehicles would affect coastal defense, called for the Ministry of National Defense to assess the relevant capabilities, and advocated stable long-term defense planning.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:170954:8",
+      "ordinal": 8,
+      "clipId": "170954",
+      "eventId": "speech:170954",
+      "date": "2026-08-13",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/170954",
+      "sourceSha256": "fa16b01ec7caf5a559baba9caa389e7967812cdbc3cc866e58e26fbfce21ca3a",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F08%2F01&meetingDateE=115%2F08%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "8abe771cafdd53469390e142a4960bc36c5eccc28faf1bba5d0c7ed7ef79069c",
+        "row": 153,
+        "rowSha256": "74f7f698af32753606dd4667ea92bb285644f2d08e7f678bdc7e4932dcd26fe0"
+      },
+      "localSourceBinding": "a591d93fdf52cc8aed401ce5b731e152b0d9eb25ed628d2a7a2c1f7722f81fe4",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 8,
+          "to": 17
+        },
+        {
+          "from": 27,
+          "to": 31
+        },
+        {
+          "from": 47,
+          "to": 65
+        }
+      ],
+      "summaryZh": "詢問被提名人如何推動身障平權、納入民間意見，並關切心智障礙青年參與易讀資訊製作的經驗。",
+      "summaryEn": "Asked the nominee how to advance disability equality and incorporate civil-society input, and about the experience of young people with intellectual disabilities participating in the production of easy-to-read information.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    },
+    {
+      "id": "s5-written:170954:30",
+      "ordinal": 30,
+      "clipId": "170954",
+      "eventId": "speech:170954",
+      "date": "2026-08-13",
+      "relation": "partial",
+      "sourceKind": "official_written_transcript",
+      "sourceUrl": "https://ivod.ly.gov.tw/Demand/Speech/170954",
+      "sourceSha256": "fa16b01ec7caf5a559baba9caa389e7967812cdbc3cc866e58e26fbfce21ca3a",
+      "sourceIndex": {
+        "url": "https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=5&meetingDateS=115%2F08%2F01&meetingDateE=115%2F08%2F31&meetingTime=&legislatorName=&fileType=json",
+        "sha256": "8abe771cafdd53469390e142a4960bc36c5eccc28faf1bba5d0c7ed7ef79069c",
+        "row": 153,
+        "rowSha256": "74f7f698af32753606dd4667ea92bb285644f2d08e7f678bdc7e4932dcd26fe0"
+      },
+      "localSourceBinding": "a591d93fdf52cc8aed401ce5b731e152b0d9eb25ed628d2a7a2c1f7722f81fe4",
+      "priorOralLink": null,
+      "clockPrecision": "minute",
+      "clipAlignment": "unverified",
+      "lineRanges": [
+        {
+          "from": 52,
+          "to": 55
+        }
+      ],
+      "summaryZh": "指出人事權質詢及委員會議的手語服務不足，呼籲改善國會議事資訊的可及性。",
+      "summaryEn": "Highlighted insufficient sign-language interpretation at confirmation hearings and committee meetings and called for more accessible legislative information.",
+      "responseZh": null,
+      "responseEn": null,
+      "responseLineRanges": [],
+      "notFulfillment": true,
+      "noUniqueActionCount": true,
+      "page": null,
+      "printedPage": null
+    }
+  ],
+  "claimId": "0742aa7b-ad12-4a8c-975c-d8b725972e7c",
+  "expectedItemKeys": [
+    "8da48f9651d05da6dbd60815b66ce082ebf626ca20b5dad34b1ff5fb2f59cc63",
+    "92861733e87c9ab455309bec6718b2e5b35890cea9b273d96e924d050aa5ba81",
+    "a4fed4b8e953a29130466a1da497f53422a4c5004203eb2ede915f1e44410a38",
+    "d7dfd2d36348838e31a4691635931951d16bbdf89ce5b35c33eef15b9c41550b",
+    "40ca43561215dad9e427b1040b5df4b3f31a8f5460460b13c77473cc0ebce70e",
+    "43306a20504e3a3607fe43bdff474c2d16ff279df3effcf1499e4e1060668b4d",
+    "e5f548a234376f2709df20973cc176ccf2a509aa8cb1b2fe5cc9e3dada1c1b96",
+    "3b9709f29683744583285c7ee1f22fb2cee16b98f1b797dba3531a2793189152",
+    "f8fbe87d69e6393f6267e254d0e9c41163af2b228e8e9106e4113a72bcce7ef5",
+    "5218a5e8d2f5796cb47aeca02cecbe5ed7746f7aa5883dacb943304e30fbafc5",
+    "109a7646104fa968b5dc21d5bd2252916c42ee40ace5027f8c85ee72add1a31a",
+    "9df05e0fa7742f3e9c5dfadf81a33ce252961022d96e3786516dae33c9b2bac1",
+    "87c8b43bc5b5b47f4e41f21d8ce9a73073e2907081d725130bdc9661183358de",
+    "e914a715daad30f4788c5059295579778d20484282ee7794fc3e302873320b29",
+    "0f35a681a8f0cf9f96dae316f59dc3524adbff0f34364871b5d9c9c494bebd2d",
+    "f5a4d588e07736dafa851db3d0af7aac3bd98bc9287e36f5a18aca4a15a985fc",
+    "9ceaca925428dcac52b7b90e960610fc533936897d853c0edda227c145a5aa07",
+    "903ee42f26a57b2366961011fa7678ee950239f4872e44fcf59bb3ba1933de67",
+    "972662f9c429db173de9ecfa78a92c1d692fb7e6d65bb10671308b00cfe4a77d",
+    "c760a04afa65a67c772e35747f2eebbaa797a7abebb41931646d6857f6d1782a",
+    "a1ce4fa9cb19ee13890a54257c30e61a8cb2d98baaf6f6d6ddfc2ce2747cb416",
+    "136babbcc48544a63efce9e2a271b2995fb6148db3097ee516e8d20b4b01ae68",
+    "6e566c5d792a30302188a857c445fcbbe7b3ae992442eb5957afedf4017d7312",
+    "91f5bda9238dd653feb5401d52812df46a357b0bf00524b6963521559ba7e360",
+    "ee9530dabdb731e1eef103f84c6b61ca62ccbdf8b017ae4450e3092de402e155",
+    "dc347d0b6d9d0edd6fc3c73b656d4dfa16eda3dc9d2343349776cdb6ecdce604",
+    "6a84e257d71b219829945b154f3fc2a2d23236db5460d178a5bdf281c55d928a",
+    "0003aafdc759ae74f0d59f38397bb9023f08cee9842ee95cda05faefeeeb0b49",
+    "206aacfe78f4c47fcda4fbf3f112acbf5f03b1f7fa1bd60ae0a5cf4428a13896",
+    "597cdcc95b8d89a1e372e73d4825b36c38aa2ee4e5eb03ae91a083afad9ea52a"
+  ]
+}

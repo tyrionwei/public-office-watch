@@ -12,7 +12,7 @@ import { useI18n } from '../i18n';
 import { getCountyRegionLabel, isCurrentCountyRegion, isHistoricalCountyRegion } from '../lib/countyRegions';
 import { isDatedVoting, isPollingClosedPendingResults } from '../lib/electionTiming';
 import { publicDataProvider } from '../lib/publicData';
-import { electionsPath, homePath, peoplePath, racePath, regionPath } from '../routes/routePaths';
+import { electionsPath, peoplePath, racePath, regionPath } from '../routes/routePaths';
 import { useSelectedRegion } from '../selectedRegion';
 
 function getRegionHighlightKey(level: string) {
@@ -85,7 +85,7 @@ export function RegionPage() {
       {regionNode && regionSummary && loadStatus === 'loaded' ? (
         <div className="space-y-5">
           <header
-            className={`pixel-corners relative min-h-[330px] overflow-hidden border border-line/80 bg-panel ${highlightImage ? 'theme-dark-surface' : ''}`}
+            className={`archive-region-hero pixel-corners relative min-h-[330px] overflow-hidden border border-line/80 bg-panel ${highlightImage ? 'theme-dark-surface' : ''}`}
           >
             {highlightImage ? (
               <>
@@ -104,14 +104,14 @@ export function RegionPage() {
                 <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(5,10,22,0.96)_0%,rgba(5,10,22,0.78)_42%,rgba(5,10,22,0.2)_78%)]" />
               </>
             ) : null}
-            <div className="relative flex min-h-[330px] max-w-3xl flex-col justify-between p-5 sm:p-7">
+            <div className="archive-region-intro relative flex max-w-3xl flex-col justify-between p-5 sm:p-7">
               <div className="flex items-center gap-3 text-xs text-slate-400">
-                <Link to={homePath()} className="text-accent hover:text-white">{t('regionPage.guide')}</Link>
+                <Link to="/elections/explore" className="text-accent hover:text-white">{t('regionPage.guide')}</Link>
                 <span aria-hidden="true">/</span>
                 <span>{getCountyRegionLabel(regionNode, language)}</span>
               </div>
 
-              <div className="py-8">
+              <div className="py-5">
                 <p className="text-xs uppercase tracking-[0.22em] text-accent">{t(getRegionHighlightKey(regionNode.level))}</p>
                 <h1 className="mt-3 font-display text-4xl text-white sm:text-5xl">{getCountyRegionLabel(regionNode, language)}</h1>
                 {isHistoricalCountyRegion(regionNode) ? (
@@ -135,7 +135,7 @@ export function RegionPage() {
                   <p className="text-[11px] text-slate-500">{t('regionPage.voteDate')}</p>
                   <p className="mt-1 font-display text-sm text-accent">{nextCountyRace?.date ?? '—'}</p>
                 </div>
-                <div className="border-l-2 border-cyan-300 bg-bg/60 px-3 py-2">
+                <div className="border-l-2 border-accent/45 bg-bg/60 px-3 py-2">
                   <p className="text-[11px] text-slate-500">{t('regionPage.publicRaces')}</p>
                   <p className="mt-1 font-display text-sm text-white">{t('regionPage.raceCount', { count: nextCountyRaces.length })}</p>
                 </div>
@@ -144,7 +144,7 @@ export function RegionPage() {
           </header>
 
           <div className={'grid items-start gap-5' + (isHistoricalCountyRegion(regionNode) ? '' : ' xl:grid-cols-[minmax(0,1.2fr)_minmax(420px,0.8fr)]')}>
-            <main className="space-y-5">
+            <section className="space-y-5" aria-label={t('regionPage.relatedElections')}>
               <LegislativeByElectionNotice regionId={regionNode.id} regionLabel={getCountyRegionLabel(regionNode, language)} now={now} />
               <SectionPanel
                 title={t('regionPage.relatedElections')}
@@ -204,7 +204,7 @@ export function RegionPage() {
                   </div>
                 </SectionPanel>
               ) : null}
-            </main>
+            </section>
 
             {!isHistoricalCountyRegion(regionNode) ? (
               <aside className="min-w-0">
@@ -222,7 +222,7 @@ export function RegionPage() {
         <section className="border border-line/70 bg-panel p-6 text-sm text-slate-300">
           <h1 className="font-display text-2xl text-white">{t('regionPage.notFound')}</h1>
           <p className="mt-3">{t('regionPage.notFoundBody')}</p>
-          <Link to={homePath()} className="mt-5 inline-block text-accent hover:text-white">{t('regionPage.back')}</Link>
+          <Link to="/elections/explore" className="mt-5 inline-block text-accent hover:text-white">{t('regionPage.back')}</Link>
         </section>
       )}
     </AppShell>

@@ -128,6 +128,9 @@ export function GlobalSearch({ autoFocus = false, inlineResults = false, id = 'g
 
       {showPanel ? (
         <div data-testid="global-search-results" className={`pixel-corners overflow-auto border border-accent/60 bg-panel p-3 shadow-[0_20px_48px_rgba(0,0,0,0.36)] ${inlineResults ? 'mt-2 min-h-0 overscroll-contain' : 'absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 max-h-[420px]'}`}>
+          {query.trim().length>=2 ? <div className="flex flex-wrap gap-1 border-b border-line pb-2 mb-2">
+            {[['/pledges',language==='en'?'Search pledges':'查政見'],['/legislative-work',language==='en'?'Search work':'查工作'],['/justice',language==='en'?'Search judicial':'查司法']].map(([path,label])=><Link key={path} to={path+'?q='+encodeURIComponent(query.trim())} onClick={()=>{setQuery('');setIsFocused(false);onNavigate?.()}} className="rounded border border-line px-2 py-1 text-xs text-accent">{label}</Link>)}
+          </div>:null}
           {shortcuts.length > 0 ? <section aria-label={language === 'en' ? 'Site shortcuts' : '功能捷徑'} className="mb-2 grid gap-1 border-b border-line pb-2">
             <p className="px-2 text-[10px] tracking-widest text-accent">{language === 'en' ? 'Site shortcuts' : '功能捷徑'}</p>
             {shortcuts.map(({ href, title }) => <Link key={href} to={href} onClick={() => { setQuery(''); setIsFocused(false); onNavigate?.(); }} className="rounded border border-line px-3 py-2 text-sm text-white hover:border-accent focus:outline-none focus:ring-2 focus:ring-accent/50">{title[language]}</Link>)}

@@ -18,7 +18,7 @@ export function OenSupportPanel() {
           target="_blank"
           rel="noopener noreferrer"
           aria-describedby="oen-support-notice"
-          className="pixel-corners inline-flex min-h-12 items-center justify-center gap-2 border border-accent bg-accent px-5 py-3 text-center font-display text-sm text-bg hover:underline hover:decoration-2 hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-bg"
+          className="archive-support-cta pixel-corners inline-flex min-h-12 items-center justify-center gap-2 border border-accent bg-accent px-5 py-3 text-center font-display text-sm text-bg hover:underline hover:decoration-2 hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-bg"
         >
           <span>{t('support.oenAction')}</span>
           <span aria-hidden="true">↗</span>

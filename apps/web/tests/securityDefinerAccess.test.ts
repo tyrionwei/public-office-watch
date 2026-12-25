@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { X509Certificate } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync as readRawFile } from 'node:fs';
 import test from 'node:test';
+
+// Preserve every SQL/source assertion while accounting for the checkout's LF/CRLF convention.
+const readFileSync = (path: URL, encoding: 'utf8') => readRawFile(path, encoding).replace(/\r\n/g, '\n');
 
 const accessMigration = readFileSync(
   new URL('../../../supabase/migrations/20260812054704_restrict_security_definer_maintenance_functions.sql', import.meta.url),

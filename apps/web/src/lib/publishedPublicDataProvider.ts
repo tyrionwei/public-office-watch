@@ -481,6 +481,10 @@ export function createPublishedPublicDataProvider(
       return cached(`party-people:${partyName}`, pageDataStaleTimeMs, () => bridge.loadPartyPeopleStatistics(partyName));
     },
 
+    loadJudicialDirectory(query,page,pageSize) {
+      if(!bridge.loadJudicialDirectory)throw Error('Judicial directory unavailable');
+      return bridge.loadJudicialDirectory(query,page,pageSize);
+    },
     loadPartyLegalStatistics(partyName: string) {
       return cached(`party-legal:${partyName}`, pageDataStaleTimeMs, () => bridge.loadPartyLegalStatistics(partyName));
     },

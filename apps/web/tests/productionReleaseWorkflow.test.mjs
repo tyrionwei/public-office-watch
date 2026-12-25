@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const workflow = readFileSync(new URL('../../../.github/workflows/production-release.yml', import.meta.url), 'utf8');
+// The workflow's YAML semantics do not depend on Windows checkout line endings.
+const workflow = readFileSync(new URL('../../../.github/workflows/production-release.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 test('starts production deployment only after a successful main Web CI run', () => {
   assert.match(workflow, /workflow_run:/);

@@ -173,7 +173,7 @@ export function ArchiveJusticePage() {
         chosen.recordCount !== refs.length || chosen.recordCount !== recordCount
         || (matchedCount !== null && chosen.matchedCount > matchedCount)
         // A case search needs a fresh projection even if an independent
-        // reference read has the same total count and the profile is pending.
+        // reference read has the same total count and the profile has not loaded.
         || (matchedCount === null && scope.query !== '')
       );
       if (!stale && !differs) return;

@@ -3,6 +3,9 @@ import { useI18n, type TranslationKey } from '../i18n';
 import { platformItemsForClaim } from '../lib/candidatePlatform';
 import { buildPolicyShareUrl, matchingPolicyShareAnchor, policyShareAnchorId } from '../lib/socialSharing';
 import { ShareButton } from './ShareButton';
+import { ReviewedPledgeEvidence, ReviewedPledgeEvidenceNote } from './ReviewedPledgeEvidence';
+import { reviewedPledgeClaimMatches, reviewedPledgeDisplayMatches } from './reviewedPledgeEvidenceGate';
+import {writtenLoadedShareBindingsMatch} from './reviewedPledgeWrittenSession5Gate';
 import {
   fulfillmentPercent,
   loadPlatformFulfillment,
@@ -95,8 +98,12 @@ function StaticPlatformItems({
   targetId,
   shareContext,
   sharedAnchor,
+  reviewedEvidence = false,
+  reviewedWrittenEvidence = false,
 }: {
   items: string[];
+  reviewedEvidence?: boolean;
+  reviewedWrittenEvidence?: boolean;
   sharedAnchor: string | null;
   targetId: string;
   shareContext?: PolicyShareContext;
@@ -115,7 +122,7 @@ function StaticPlatformItems({
             className={`scroll-mt-24 ${selected ? 'bg-accent/10 ring-1 ring-inset ring-accent/60' : ''}`}
           >
             <div className="flex items-start justify-between gap-3">
-              <span>{item}</span>
+              <span data-testid="platform-promise" className="min-w-0 break-words">{item}</span>
               {shareContext ? (
                 <PolicyShareButton
                   targetId={targetId}
@@ -125,6 +132,7 @@ function StaticPlatformItems({
                 />
               ) : null}
             </div>
+            {reviewedEvidence ? <ReviewedPledgeEvidence ordinal={index + 1} includeWritten={reviewedWrittenEvidence} /> : null}
           </li>
         );
       })}
@@ -294,6 +302,7 @@ function formatEligibilityDate(value: string | null, locale: string) {
 
 type PlatformFulfillmentListProps = {
   claim: PublicPersonClaim;
+  viewedPersonId?: string;
   title: string;
   shareContext?: PolicyShareContext;
 } | {
@@ -316,6 +325,9 @@ function TargetPlatformFulfillmentList(props: PlatformFulfillmentListProps) {
   const staticItems = 'targetId' in props
     ? props.staticItems ?? []
     : platformItemsForClaim(props.claim);
+  const reviewedEvidence = 'claim' in props && reviewedPledgeClaimMatches(props.claim, staticItems)
+    && (!shareContext || shareContext.personId === props.claim.person_id);
+  const reviewedWrittenEvidence = reviewedEvidence && !('targetId' in props) && 'claim' in props && props.viewedPersonId === props.claim.person_id && shareContext?.personId === props.viewedPersonId;
   const claimHasOriginalText = 'claim' in props && Boolean((
     typeof props.claim.claim_json.platformText === 'string'
       ? props.claim.claim_json.platformText
@@ -396,6 +408,9 @@ function TargetPlatformFulfillmentList(props: PlatformFulfillmentListProps) {
 
   const items = useMemo(() => participation?.items ?? [], [participation]);
   const overallSummary = useMemo(() => summarizePlatformFulfillment(items), [items]);
+  const reviewedLoadedEvidence = !loading && reviewedEvidence && participation?.claimId === targetId
+    && reviewedPledgeDisplayMatches(items.map(item => item.promiseText));
+  const reviewedLoadedWrittenEvidence = reviewedLoadedEvidence && reviewedWrittenEvidence && writtenLoadedShareBindingsMatch(targetId,items);
   const votingIsOpen = participation?.votingIsOpen === true && !votingBlockedReason;
   const overallResult: PlatformFulfillmentItem = {
     itemKey: 'overall',
@@ -488,13 +503,16 @@ function TargetPlatformFulfillmentList(props: PlatformFulfillmentListProps) {
   if (!participation?.available) {
     return (
       <>
-        <h3 className="text-sm font-semibold text-white">{title}</h3>
+        <h3 data-platform-target={targetId} data-platform-state={loading ? 'loading' : loadFailed ? 'error' : 'unavailable'} className="text-sm font-semibold text-white">{title}</h3>
         <StaticPlatformItems
           items={staticItems}
           targetId={targetId}
           sharedAnchor={sharedAnchor}
           shareContext={loading ? undefined : shareContext}
+          reviewedEvidence={!loading && reviewedEvidence}
+          reviewedWrittenEvidence={!loading && reviewedWrittenEvidence}
         />
+        {!loading && reviewedEvidence ? <ReviewedPledgeEvidenceNote includeWritten={reviewedWrittenEvidence} /> : null}
         {loading ? <p className="mt-2 text-[10px] text-slate-500">{t('person.fulfillment.loading')}</p> : null}
         {!loading && !loadFailed && 'claim' in props ? (
           <p className="mt-3 text-sm leading-6 text-slate-400" data-testid="platform-content-state">
@@ -518,7 +536,7 @@ function TargetPlatformFulfillmentList(props: PlatformFulfillmentListProps) {
   return (
     <>
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-sm font-semibold text-white">{title}</h3>
+        <h3 data-platform-target={targetId} data-platform-state={loading ? 'loading' : 'available'} className="text-sm font-semibold text-white">{title}</h3>
         {votingIsOpen ? (
           <div className="flex flex-col items-end gap-2">
             <button
@@ -585,8 +603,9 @@ function TargetPlatformFulfillmentList(props: PlatformFulfillmentListProps) {
           )}
         </div>
       </div>
+      {reviewedLoadedEvidence ? <ReviewedPledgeEvidenceNote includeWritten={reviewedLoadedWrittenEvidence} /> : null}
       <ol className="mt-2 max-h-[34rem] list-decimal divide-y divide-line/50 overflow-auto pl-5 pr-2 text-sm text-slate-200">
-        {items.map((item) => {
+        {items.map((item, index) => {
           const ownVote = participation.ownVotes[item.itemKey];
           const itemSavingVote = savingVote?.itemKey === item.itemKey
             ? savingVote.status
@@ -642,6 +661,7 @@ function TargetPlatformFulfillmentList(props: PlatformFulfillmentListProps) {
                   </div>
                 ) : null}
               </div>
+              {reviewedLoadedEvidence ? <ReviewedPledgeEvidence ordinal={index + 1} includeWritten={reviewedLoadedWrittenEvidence} /> : null}
               {error?.itemKey === item.itemKey ? (
                 <p className="mt-1 text-xs text-rose-300" role="alert">
                   {t(error.kind === 'withdraw'

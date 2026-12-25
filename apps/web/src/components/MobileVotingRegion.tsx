@@ -500,7 +500,7 @@ export function MobileVotingRegion({ editorOpen, onOpenEditor, onCloseEditor }: 
   const preferenceLabel = preference
     ? [preference.county.name, preference.district?.name, preference.village?.name].filter(Boolean).join(' ')
     : '';
-  const showOnboarding = pathname === '/' && !preference && !onboardingDismissed;
+  const showOnboarding = /^\/elections\/explore\/?$/.test(pathname) && !preference && !onboardingDismissed;
   const selectedVillage = villages.find((village) => village.id === villageId);
   const selectedCounty = counties.find((county) => county.id === countyId);
   const selectedDistrict = districts.find((district) => district.id === districtId);

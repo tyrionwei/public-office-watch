@@ -7,7 +7,7 @@ for (const county of [
   test(`${county.name}正常設定流程保留缺地址公告及原民查詢界線`, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-11-28T02:00:00Z'));
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
+    await page.goto('/elections/explore');
     await page.locator('[data-voting-region-onboarding]').getByRole('button', { name: '手動設定戶籍投票地區' }).click();
     const dialog = page.getByRole('dialog', { name: '我的投票地區' });
     await dialog.locator('[data-voting-county]').selectOption({ label: county.name });

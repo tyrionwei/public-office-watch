@@ -76,11 +76,11 @@ export function PartiesPage() {
   return (
     <AppShell>
       <div className="space-y-3">
-        <PixelFrame title={t('parties.frameTitle')}>
+        <PixelFrame className="archive-parties-frame" title={t('parties.frameTitle')}>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
             <div>
               <p className="text-xs uppercase tracking-[0.22em] text-accent">{t('parties.eyebrow')}</p>
-              <h2 className="mt-2 font-display text-3xl text-white sm:text-4xl">{t('parties.heading')}</h2>
+              <h1 className="mt-2 font-display text-3xl text-white sm:text-4xl">{t('parties.heading')}</h1>
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">{t('parties.description')}</p>
             </div>
             <dl className="grid gap-3">

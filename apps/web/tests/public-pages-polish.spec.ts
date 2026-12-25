@@ -4,7 +4,7 @@ test('mobile home does not request the desktop map, desktop still does', async (
   const requests: string[] = [];
   page.on('request', request => requests.push(request.url()));
   await page.setViewportSize({ width: 390, height: 860 });
-  await page.goto('/');
+  await page.goto('/elections/explore');
   await expect(page.locator('[data-mobile-region-browser]')).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(requests.filter(url => /TaiwanCountyMap|taiwanCountyMap/.test(url))).toEqual([]);
@@ -61,10 +61,11 @@ test('Yunlin corrected votes and their source do not leak to other races', async
 test('mobile explore gives people and elections distinct labeled icons', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const explore = page.getByRole('button', { name: '探索', exact: true });
+  const explore = page.locator('[data-mobile-bottom-nav] button[aria-expanded]');
   await expect(explore).toHaveAttribute('aria-expanded', 'false');
   await explore.click();
   await expect(explore).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: '探索', exact: true })).toHaveCount(0);
   const menu = page.getByRole('dialog');
   const people = menu.locator('a[href="/people"]');
   const elections = menu.locator('a[href="/elections"]');

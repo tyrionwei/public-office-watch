@@ -2,15 +2,12 @@ import { useCallback, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import {
-  aboutPath,
   dataGuidancePath,
   electionsPath,
   homePath,
   partiesPath,
   peoplePath,
   propertyDisclosuresPath,
-  supportPath,
-  updatesPath,
 } from '../routes/routePaths';
 import { openGlobalChatEvent } from './GlobalChatWidget';
 import { GlobalSearch } from './GlobalSearch';
@@ -45,10 +42,7 @@ const exploreItems = [
 ] as const;
 
 const moreItems = [
-  { labelKey: 'nav.updates', to: updatesPath() },
   { labelKey: 'nav.dataGuidance', to: dataGuidancePath() },
-  { labelKey: 'nav.about', to: aboutPath() },
-  { labelKey: 'nav.support', to: supportPath() },
 ] as const;
 
 export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: MobileNavigationProps) {
@@ -70,7 +64,7 @@ export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: Mobile
     || pathname.startsWith('/elections')
     || pathname.startsWith('/parties')
     || pathname.startsWith('/regions')
-    || pathname === assetDisclosuresPath;
+    || pathname === assetDisclosuresPath || ['/pledges','/legislative-work','/justice'].includes(pathname);
 
   useEffect(() => {
     if (!panel && restoreFocusRef.current) {
@@ -113,13 +107,14 @@ export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: Mobile
       <nav
         data-mobile-bottom-nav
         aria-label={t('nav.mobileAria')}
+        aria-hidden={panel!==null?true:undefined} ref={node=>{if(node)node.inert=panel!==null}}
         className="fixed inset-x-0 bottom-0 z-[65] flex border-t border-accent/35 bg-panel/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_rgba(0,0,0,0.38)] backdrop-blur md:hidden"
       >
         <NavLink to={homePath()} end className={({ isActive }) => itemClass(isActive)}>
           {({ isActive }) => (
             <>
               <span aria-hidden="true" className={isActive ? 'text-signal' : 'text-slate-500'}>⌂</span>
-              <span className="truncate text-[10px] leading-tight">{t('nav.mobileMyElection')}</span>
+              <span className="truncate text-[10px] leading-tight">{language==='en'?'Home':'首頁'}</span>
             </>
           )}
         </NavLink>
@@ -176,9 +171,11 @@ export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: Mobile
               <GlobalSearch id="mobile-global-search" autoFocus inlineResults onNavigate={() => setPanel(null)} />
             ) : panel === 'explore' ? (
               <nav className="grid gap-2" aria-label={t('nav.mobileExploreTitle')}>
+                <NavLink to="/elections/explore" onClick={()=>setPanel(null)} className="pixel-corners flex min-h-12 items-center gap-3 border border-line bg-bg/45 px-4"><span className="text-accent"><NavIcon name="ballot"/></span>{language==='en'?'My election & area':'我的選舉／選區'}</NavLink>
                 {assetDisclosuresPath && <NavLink to={assetDisclosuresPath} onClick={() => setPanel(null)} className="pixel-corners flex min-h-14 items-center gap-3 border border-accent/60 bg-accent/10 px-4 text-fg focus:outline-none focus:ring-2 focus:ring-accent/40">
                   <span className="text-accent"><NavIcon name="assets" /></span>{language === 'en' ? 'Asset disclosures' : '財產申報'}
                 </NavLink>}
+                {[{to:'/pledges',zh:'政見追蹤',en:'Pledges'},{to:'/legislative-work',zh:'公職工作紀錄',en:'Public office records'},{to:'/justice',zh:'司法紀錄',en:'Judicial records'}].map(item=><NavLink key={item.to} to={item.to} onClick={()=>setPanel(null)} className="rounded border border-line bg-bg/45 px-4 py-3 text-sm">{language==='en'?item.en:item.zh}</NavLink>)}
                 {exploreItems.map((item) => (
                   <NavLink
                     key={item.labelKey}
@@ -204,6 +201,7 @@ export function MobileNavigation({ panel, setPanel, onOpenVotingRegion }: Mobile
                   >
                     {t('nav.mobileVotingRegion')}
                   </button>
+                  <NavLink to="/elections/explore" onClick={()=>setPanel(null)} className="rounded border border-line px-4 py-3 text-sm">{language==='en'?'My area':'我的選區'}</NavLink>
                   {moreItems.map((item) => (
                     <NavLink
                       key={item.labelKey}

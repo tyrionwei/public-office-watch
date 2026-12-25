@@ -661,6 +661,7 @@ export function PartyPage() {
   return (
     <AppShell>
       <PixelFrame
+        className="archive-party-frame"
         title={t('partyDetail.frameTitle')}
         action={
           <Link to={partiesPath()} className="text-[11px] uppercase tracking-[0.22em] text-accent">
@@ -670,7 +671,7 @@ export function PartyPage() {
       >
         {party ? (
           <div className="space-y-6">
-            <section data-party-profile-hero className="pixel-corners border border-line/70 p-4 [background:var(--theme-panel-gradient)] sm:p-5">
+            <section data-party-profile-hero className="archive-party-hero pixel-corners border border-line/70 p-4 [background:var(--theme-panel-gradient)] sm:p-5">
               <div
                 className="mb-5 h-2 w-full"
                 style={{ background: `linear-gradient(90deg, ${theme.primary}, ${theme.accent})` }}
@@ -679,7 +680,7 @@ export function PartyPage() {
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <p className="text-xs uppercase tracking-[0.22em] text-slate-500">{t('partyDetail.eyebrow')}</p>
-                  <h2 className="mt-2 font-display text-3xl text-white sm:text-4xl">{party.name}</h2>
+                  <h1 className="mt-2 font-display text-3xl text-white sm:text-4xl">{party.name}</h1>
                   <p className="mt-2 text-sm text-slate-400">
                     {party.short_name ? t('partyDetail.shortName', { name: party.short_name }) : ''}
                     {t('partyDetail.description')}

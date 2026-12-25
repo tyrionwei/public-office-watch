@@ -110,7 +110,7 @@ function isNationalUpcomingRace(race: (typeof upcomingRaces)[number]) {
 }
 
 function includesQuery(value: string | null | undefined, normalizedQuery: string) {
-  return value?.toLowerCase().includes(normalizedQuery) ?? false;
+  return value ? normalizePublishedSearchQuery(value).includes(normalizedQuery) : false;
 }
 
 function takeResults(results: PublicSearchResult[]) {
@@ -491,7 +491,7 @@ export const mockPublicDataProvider: PublicDataProvider = {
   },
 
   async searchPublicRecords(query: string) {
-    const normalizedQuery = query.trim().toLowerCase();
+    const normalizedQuery = normalizePublishedSearchQuery(query);
 
     if (normalizedQuery.length < 2) {
       return [];
@@ -552,6 +552,8 @@ export const mockPublicDataProvider: PublicDataProvider = {
 
     const regionResults: PublicSearchResult[] = taiwanStageRegionNodes
       .filter((region) => [region.label, region.stageLabel, region.note].some((value) => includesQuery(value, normalizedQuery)))
+      .sort((a,b) => Number(b.level === 'county_city' && normalizePublishedSearchQuery(b.label).startsWith(normalizedQuery)) - Number(a.level === 'county_city' && normalizePublishedSearchQuery(a.label).startsWith(normalizedQuery)))
+      .slice(0,4)
       .map((region) => ({
         id: region.id,
         type: 'region',

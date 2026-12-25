@@ -114,6 +114,7 @@ export type PublishedPublicDataBridge = Pick<
   | 'loadPersonFamilyLinks'
   | 'loadPartyPlatformHistory'
   | 'loadPartyPeopleStatistics'
+  | 'loadJudicialDirectory'
   | 'loadPartyLegalStatistics'
   | 'searchPublicRecords'
 > & {
@@ -563,6 +564,10 @@ export function createPublishedPublicDataBridge(
       return adapter.loadPartyPeopleStatistics(partyName);
     },
 
+    loadJudicialDirectory(query,page,pageSize) {
+      if(!adapter.loadJudicialDirectory)throw Error('Judicial directory unavailable');
+      return adapter.loadJudicialDirectory(query,page,pageSize);
+    },
     loadPartyLegalStatistics(partyName) {
       return adapter.loadPartyLegalStatistics(partyName);
     },

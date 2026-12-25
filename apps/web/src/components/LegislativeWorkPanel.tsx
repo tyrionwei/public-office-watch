@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { SectionPanel } from './SectionPanel';
+import { CommitteeEvidencePanel } from './CommitteeEvidencePanel';
+import { LegislativeActionEvidencePanel } from './LegislativeActionEvidencePanel';
+import { PlenaryFullVideoLinks } from './PlenaryFullVideoLinks';
 import { useI18n } from '../i18n';
 import { legislativeProfileBase, readLegislativeProfileIds } from '../lib/legislativeProfiles';
 
@@ -15,6 +19,7 @@ type RecordRow = {
   decisionAxis?: 'maintain_resolution';
   video?: string;
   reply?: string;
+  voteEventId?: string;
 };
 
 const categories = ['attendance', 'votes', 'consentVotes', 'oral', 'written'] as const;
@@ -29,6 +34,7 @@ type LegislativeProfile = {
   tenure: { start: string; end: string | null; source?: string };
   sessions: Record<string, Session>;
   preparatory?: RecordRow[];
+  attendanceThroughSitting?: number;
 };
 type ProfileState = { kind: 'ready'; profile: LegislativeProfile } | { kind: 'absent' | 'loading' | 'failed' };
 
@@ -36,7 +42,7 @@ const PAGE_SIZE = 12;
 function isRow(value: unknown): value is RecordRow {
   if (!value || typeof value !== 'object') return false;
   const row = value as Partial<RecordRow>;
-  const optionalText = [row.date, row.time, row.status, row.choice, row.video, row.reply];
+  const optionalText = [row.date, row.time, row.status, row.choice, row.video, row.reply, row.voteEventId];
   return typeof row.title === 'string' && typeof row.source === 'string'
     && optionalText.every((item) => item == null || typeof item === 'string')
     && (row.decisionAxis == null || row.decisionAxis === 'maintain_resolution')
@@ -51,6 +57,7 @@ function isProfile(value: unknown, personId: string): value is LegislativeProfil
     && !!profile.tenure && typeof profile.tenure.start === 'string'
     && (profile.tenure.end == null || typeof profile.tenure.end === 'string')
     && (profile.tenure.source == null || typeof profile.tenure.source === 'string')
+    && (profile.attendanceThroughSitting == null || (Number.isSafeInteger(profile.attendanceThroughSitting) && profile.attendanceThroughSitting > 0))
     && !!profile.sessions && typeof profile.sessions === 'object' && !Array.isArray(profile.sessions)
     && Object.entries(profile.sessions).every(([key, session]) =>
       /^[1-6]$/.test(key) && !!session
@@ -73,7 +80,7 @@ const zh = {
   attendance: '出席與請假', votes: '一般記名表決', consentVotes: '同意權投票',
   oral: '口頭質詢', written: '書面質詢', preparatory: '預備會議',
   preface: '預備會議另列，不納入一般院會統計。',
-  currentScope: '第 6 會期目前只收錄第 1–8 次院會。',
+  currentScope: (through?: number) => through ? '第 6 會期出席名冊、院會質詢登記已核至第 1–' + through + ' 次院會。' : '第 6 會期資料持續核對中。',
   metricUnits: '出席按會次、記名表決按案次、同意權按提名人次；質詢只計已收錄院會。',
   consentIncomplete: '同意權資料未齊，暫不顯示比率。',
   recordedCount: '已收錄', notComplete: '未完整盤點',
@@ -90,7 +97,7 @@ const en: typeof zh = {
   attendance: 'Attendance and leave', votes: 'Ordinary roll calls', consentVotes: 'Confirmation votes',
   oral: 'Oral questions', written: 'Written questions', preparatory: 'Preparatory meeting',
   preface: 'Preparatory meeting records are separate from regular plenary counts.',
-  currentScope: 'Session 6 currently covers plenary sittings 1–8 only.',
+  currentScope: (through?: number) => through ? 'Session 6 attendance and question registrations verified through plenary sittings 1–' + through + '.' : 'Session 6 source coverage is still under review.',
   metricUnits: 'Attendance counts sittings, roll calls count motions, confirmation votes count nominees, and questions cover recorded plenary sittings only.',
   consentIncomplete: 'Confirmation vote coverage is incomplete. No rate is shown.',
   recordedCount: 'Recorded', notComplete: 'Not fully checked',
@@ -158,7 +165,7 @@ function RecordGroup({ group, labels, english }: { group: Group; labels: typeof 
               {group.rows.slice(0, limit).map(({ session, row }, index) => {
                 const dateText = row.date
                   ? [row.date, row.time].filter(Boolean).join(' ')
-                  : row.dates?.length ? row.dates.join(' / ') : labels.noDate;
+                  : row.dates?.length ? (group.key === 'votes' ? (english ? 'Date unverified; possible dates: ' : '日期未明；可能日期：') : '') + row.dates.join(' / ') : labels.noDate;
                 const tag = row.decisionAxis === 'maintain_resolution' && (row.choice === 'yes' || row.choice === 'no')
                   ? row.choice === 'yes'
                     ? english ? 'Uphold the original decision (oppose reconsideration)' : '維持原決議（反對覆議）'
@@ -183,6 +190,8 @@ function RecordGroup({ group, labels, english }: { group: Group; labels: typeof 
                     <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs sm:justify-end">
                       <OfficialLink url={row.source} label={labels.source} />
                       <OfficialLink url={row.video} label={labels.video} />
+                      {row.voteEventId?<Link className="text-accent underline underline-offset-2" to={'/legislative-work/votes?vote='+encodeURIComponent(row.voteEventId)}>{english?'Full roll call':'完整表決'} →</Link>:null}
+                      {group.key==='attendance'?<PlenaryFullVideoLinks session={session} meeting={row.meeting} dates={row.dates??(row.date?[row.date]:[])} english={english}/>:null}
                       <OfficialLink url={row.reply} label={labels.reply} />
                     </div>
                   </li>
@@ -238,7 +247,7 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
               {labels.tenure}：{profile.tenure.start} · {profile.tenure.end ? labels.end + ' ' + profile.tenure.end : labels.present}
               {' ' }<OfficialLink url={profile.tenure.source} label={labels.source} />
             </p>
-            {selectedSessions.includes('6') ? <p data-legislative-session-scope>{labels.currentScope}</p> : null}
+            {selectedSessions.includes('6') ? <p data-legislative-session-scope>{labels.currentScope(profile.attendanceThroughSitting)}</p> : null}
             <details>
               <summary className="cursor-pointer text-accent">{english ? 'How these counts are calculated' : '統計怎麼算？'}</summary>
               <p className="mt-1">{labels.scope} {labels.metricUnits}</p>
@@ -275,6 +284,8 @@ function ProfileRecords({ profile, english, labels }: { profile: LegislativeProf
           {groups.filter((group) => sessions.length || group.key === 'preparatory')
             .map((group) => <RecordGroup key={selected + ':' + group.key} group={group} labels={labels} english={english} />)}
         </div>
+        <CommitteeEvidencePanel key={profile.personId} personId={profile.personId} english={english} />
+        <LegislativeActionEvidencePanel key={'actions:'+profile.personId} personId={profile.personId} english={english} />
       </div>
     </SectionPanel>
   );

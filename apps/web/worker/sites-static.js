@@ -7,7 +7,7 @@ const englishSiteName = 'Public Office Watch';
 const defaultDescription = '查詢臺灣公職人物、政黨、選舉、候選人政見、政治獻金與公開資料來源。';
 const canonicalSiteOrigin = 'https://pow4vote.org';
 const contentSecurityPolicy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; upgrade-insecure-requests";
-const staticSitemapPaths = ['/', '/people', '/elections', '/elections/2026-results', '/parties', '/updates', '/data-guidance', '/about', '/support'];
+const staticSitemapPaths = ['/', '/people', '/elections', '/elections/2026-results', '/elections/explore', '/pledges', '/legislative-work', '/justice', '/parties', '/updates', '/data-guidance', '/about', '/support'];
 const dynamicSitemapGroups = ['people', 'parties', 'regions', 'elections', 'events', 'races'];
 const internalDocumentPaths = new Set([
   '/internal/chat-admin',
@@ -178,6 +178,10 @@ function documentMetadata(pathname, catalog = emptySeoCatalog, publicAssetDisclo
   const staticMetadata = {
     '/': { title: siteName, description: defaultDescription, home: true },
     '/people': { title: '人物', description: '瀏覽臺灣公職人物的經歷、黨籍、參選紀錄、政見與公開資料來源。' },
+    '/elections/explore': { title: '我的選區', description: '查看臺灣選區、選務與投票資訊。' },
+    '/pledges': { title: '政見追蹤', description: '依姓名、選區與政見文字比較公報原文及官方資料來源。' },
+    '/legislative-work': { title: '公職工作紀錄', description: '查看立委任內出席、記名表決與質詢紀錄及官方來源。' },
+    '/justice': { title: '司法紀錄', description: '查詢本站已審核公開的法院來源與案件程序。' },
     '/elections/2026-results': { title: '2026 正式當選與公報政見', description: '查閱 2026 地方選舉正式當選名單與官方公報。' },
     '/elections': { title: '選舉', description: '瀏覽臺灣歷屆選舉、選區、候選人、當選結果與政見比較。' },
     '/parties': { title: '政黨與政治獻金', description: '比較臺灣政黨、現任人員、候選人、政治獻金與公開資料統計。' },

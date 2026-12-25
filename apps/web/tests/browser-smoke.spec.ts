@@ -398,9 +398,8 @@ test('mobile shell provides compact navigation, search, and overflow-safe contro
   });
   await page.goto('/');
 
-  const mobileHeader = page.locator('[data-mobile-header]');
+  const mobileHeader = page.locator('[data-archive-header]');
   await expect(mobileHeader).toBeVisible();
-  await expect(page.locator('[data-desktop-header]')).toBeHidden();
   await expect(mobileHeader.getByRole('button', { name: '搜尋' })).toHaveCount(0);
   await expect(mobileHeader.getByRole('button', { name: '更多' })).toHaveCount(0);
   await expect(mobileHeader.locator('[data-mobile-support]')).toHaveAttribute('href', '/support');
@@ -408,6 +407,9 @@ test('mobile shell provides compact navigation, search, and overflow-safe contro
   await expectNoHorizontalOverflow(page);
   await page.setViewportSize({ width: 375, height: 812 });
 
+  const themeIndex=mobileHeader.locator('summary[aria-label="主題索引"]');
+  await expect(themeIndex).toBeVisible();
+  await themeIndex.click();
   const languageToggle = mobileHeader.locator('[data-language-toggle]');
   const themeToggle = mobileHeader.locator('[data-theme-toggle]');
   await expect(languageToggle).toHaveText('EN');
@@ -422,10 +424,11 @@ test('mobile shell provides compact navigation, search, and overflow-safe contro
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem('public-office-watch-theme'))).toBe('light');
   await themeToggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await themeIndex.click();
 
   const bottomNav = page.locator('[data-mobile-bottom-nav]');
   await expect(bottomNav).toBeVisible();
-  await expect(bottomNav.getByText('我的選舉', { exact: true })).toBeVisible();
+  await expect(bottomNav.getByText('首頁', { exact: true })).toBeVisible();
   await expect(bottomNav.getByText('探索', { exact: true })).toBeVisible();
   await expect(bottomNav.getByText('搜尋', { exact: true })).toBeVisible();
   await expect(bottomNav.getByText('討論', { exact: true })).toBeVisible();
@@ -447,16 +450,16 @@ test('mobile shell provides compact navigation, search, and overflow-safe contro
 
   await bottomNav.getByRole('button', { name: '更多' }).click();
   const moreDialog = page.getByRole('dialog', { name: '更多功能' });
-  await expect(moreDialog.getByRole('link', { name: '資料更新紀錄' })).toBeVisible();
-  await expect(moreDialog.getByRole('link', { name: '支持本站' })).toBeVisible();
+  await expect(moreDialog.getByRole('link', { name: '資料更新紀錄' })).toHaveCount(0);
+  await expect(page.locator('[data-mobile-support]')).toHaveAttribute('href','/support');
+  await expect(moreDialog.getByRole('link', { name: '我的選區' })).toHaveAttribute('href','/elections/explore');
   await expect(moreDialog.locator('[data-language-toggle]')).toHaveCount(0);
   await expect(moreDialog.locator('[data-theme-toggle]')).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 
   await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(page.locator('[data-mobile-header]')).toBeHidden();
+  await expect(page.locator('[data-archive-header]')).toBeVisible();
   await expect(page.locator('[data-mobile-bottom-nav]')).toBeHidden();
-  await expect(page.locator('[data-desktop-header]')).toBeVisible();
   await expect.poll(() => page.locator('body').evaluate((element) => element.style.overflow)).toBe('');
 });
 
@@ -504,7 +507,7 @@ test('mobile voting area persists only confirmed choices and treats location as 
       },
     });
   });
-  await page.goto('/');
+  await page.goto('/elections/explore');
   await page.evaluate((key) => window.localStorage.removeItem(key), storageKey);
   await page.reload();
 
@@ -589,7 +592,7 @@ test('mobile voting area onboarding dismissal survives reloads', { tag: '@mobile
   await page.addInitScript(() => {
     window.localStorage.setItem('public-office-watch-chat-nudge-seen-at-v1', String(Date.now()));
   });
-  await page.goto('/');
+  await page.goto('/elections/explore');
 
   const onboarding = page.locator('[data-voting-region-onboarding]');
   await expect(onboarding).toBeVisible();
@@ -1826,7 +1829,7 @@ test('mobile post-election homepage separates pending results from voting day', 
       ballotCategory: 'general', source: 'manual', confirmedAt: '2026-12-03T00:00:00Z',
     }));
   });
-  await page.goto('/');
+  await page.goto('/elections/explore');
   const results = page.locator('[data-mobile-official-results]');
   await expect(results.getByRole('heading', { level: 1, name: '我的選區誰當選？' })).toBeVisible();
   await expect(results.getByText('本站尚未收錄可核驗的正式當選公告。', { exact: true })).toHaveCount(2);
@@ -1839,7 +1842,7 @@ test('mobile post-election homepage separates pending results from voting day', 
 test('regional by-election links the CEC schedule without changing the national homepage @mobile-ci', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.setFixedTime(new Date('2026-12-25T09:30:00Z'));
-  await page.goto('/');
+  await page.goto('/elections/explore');
   const notice = page.getByRole('region', { name: '區域立委補選' });
   await expect(page.locator('[data-national-overview]')).toBeVisible();
   await expect(notice).toHaveCount(0);

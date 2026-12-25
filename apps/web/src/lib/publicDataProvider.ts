@@ -130,7 +130,10 @@ export type PublicRaceQueryFilters = {
   query?: string;
 };
 
+export type PublicJudicialDirectoryRow = {claim_id:string;person_id:string;person_name:string;source_url:string;case_number:string|null;judgment_date:string|null;case_stage:string|null;observed_at:string|null};
 export interface PublicDataProvider {
+  loadJudicialDirectory?(query:string,page:number,pageSize:number):Promise<PublicJudicialDirectoryRow[]>;
+
   loadHomePageData(regionId?: string | null): Promise<HomePageData>;
   loadRegionDirectory(): Promise<StageRegionNode[]>;
   getHomeTicker(): HomeTicker;

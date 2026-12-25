@@ -206,6 +206,9 @@ export function GlobalSearch({ autoFocus = false, inlineResults = false, id = 'g
           ) : (
             shortcuts.length === 0 ? <p className="px-2 py-3 text-xs text-slate-400">{t('search.noResults')}</p> : null
           )}
+          {query.trim().length >= 2 && !loading && !loadError ? <div className="flex flex-wrap gap-1 mt-2 border-t border-line pt-2">
+            {[['/pledges',language==='en'?'Search pledges':'查政見'],['/legislative-work',language==='en'?'Search work':'查工作'],['/justice',language==='en'?'Search judicial':'查司法']].map(([path,label])=><Link key={path} to={path+'?q='+encodeURIComponent(query.trim())} onClick={()=>{setQuery('');setIsFocused(false);onNavigate?.()}} className="rounded border border-line px-2 py-1 text-xs text-accent">{label}</Link>)}
+          </div>:null}
         </div>
       ) : null}
     </div>

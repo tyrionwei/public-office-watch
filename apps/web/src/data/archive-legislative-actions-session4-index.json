@@ -1,0 +1,1128 @@
+{
+  "term": 11,
+  "session": 4,
+  "sourceInputSha256": "E84D10D50A47BE32CA13467AEF46E49E8A5A152A8B0F11800DD7501330D06EB6",
+  "profileProofSha256": "14D6830371C7DDC6D1AD14A730FF698335A395044DB399D4DCAA7852C67AE114",
+  "roleProofSha256": "A6ADE2DD8957367330E2B19390D0FF9A125536ADD9F97B48551DCF8219BFB31C",
+  "coverage": {
+    "from": "2025-09-19",
+    "to": "2026-01-30",
+    "indexedMeetingMax": 20,
+    "exactAdditionalCoverageAvailable": true,
+    "additionalCoverage": 3462
+  },
+  "people": [
+    "02826491-4272-4be2-96aa-84bbdd7dbce6",
+    "0349788f-0413-44f7-9285-c56f952618ec",
+    "03cf4239-bb35-41bb-858c-368e925f4d15",
+    "04050593-ddbd-4a45-88e8-304315d074ce",
+    "0569f998-6212-4a5d-b2d2-9f5a00dc1d06",
+    "06b67557-c358-4388-b297-7be1a8059bb6",
+    "08091156-0022-4f74-a986-ac14dc75558a",
+    "0a760f5e-1d19-4bae-bac0-6e0eb35c0097",
+    "0a84707d-e1f2-4db6-8be9-e585fb3617f8",
+    "0d11b964-eecc-4e99-af33-4d5e513cd357",
+    "0d6c109d-412c-461f-a366-aff5814564ef",
+    "0ecf679c-cff2-4e3b-88b6-f6ec68f6d563",
+    "0ee1d8d0-b836-47ee-aebc-97ca91294694",
+    "0fda2b34-a35f-4749-9eaf-34dbfab25e4a",
+    "0ff1030c-d527-4a1e-b27c-8bd7929dfdeb",
+    "10196fc9-0997-4974-83cb-57b7ed3047b1",
+    "103e1cad-947f-4046-b3a4-dbf91cbbc89e",
+    "1167ee73-e3bb-4cc7-94a6-39726ee8efc3",
+    "12f10170-8df8-4de9-81ad-17235225d0aa",
+    "13039c92-43b8-4f0d-af44-9895f1c8500f",
+    "13f7d7d5-55fd-4cbb-bad5-6ae608b64b71",
+    "14c9ab4b-3a41-46ef-993c-1771c9957b7a",
+    "15c24543-3dce-4ab6-8043-8d1a26a184a1",
+    "170e047f-8ea5-4e62-aa31-ea60a26fbf35",
+    "19ab2b72-7a81-4800-9da0-b40c6821ab4d",
+    "1ae34474-85b8-40b0-94dd-6a7ef1e9b777",
+    "1bdf1b69-8e6d-4bed-921c-64479a54213f",
+    "1c0a3096-71d6-4584-81ef-19ce06c0b3ac",
+    "1d1cb511-1198-4d6c-a888-4771c90d4d42",
+    "1e26ebc7-76c5-4f28-9612-d084094dd504",
+    "1e7539af-cd23-4664-8ce7-502af58bfc22",
+    "20915299-0469-47b7-ae81-cf499a806a1a",
+    "2839aac5-b194-4411-a75c-f153e76b1e9c",
+    "29a12ba6-45e8-424f-a3d8-449f97e362b4",
+    "2bdf77fb-29a2-497d-bea1-a5af4dd89eaa",
+    "2ddedfab-1640-49e6-86fe-97f4ffa90a53",
+    "2ebb787e-5abb-45fe-9dd0-364e5418e046",
+    "2efdb57d-4e66-4330-aad5-f15ac0f56a7d",
+    "3028bba8-3232-4d8f-8081-ab41503c9409",
+    "311c8081-3eaf-4e14-82b9-5ba34aace587",
+    "320c38ea-48a7-4cfb-a77b-5842abcda5ac",
+    "36defbff-0205-4687-bc82-8416184cab3e",
+    "36fd1ae0-76a8-46ac-81fd-f0952558a536",
+    "3776d7cf-e27d-4089-8cf3-a06f14a41d95",
+    "384a2330-b65c-4fec-a17d-8bd13fcb7e57",
+    "390bd9cf-96bf-4b0b-ad74-92ddb408225d",
+    "39aeb075-764b-41e9-bc7d-972da3e8a73b",
+    "3a3a3826-cdb7-4155-b968-e58547054102",
+    "3b8d4038-5280-4932-a2b3-58d2b500df76",
+    "3c91d0c0-c4a2-4884-92e3-69f902cf5dc0",
+    "3d4cb2ae-cedf-4ffe-8f06-897ec2600d08",
+    "3d5d019d-b7b1-4e32-9d2f-1a2019c879cf",
+    "4002bf66-c18a-4648-92a2-005890fe5b5d",
+    "42d7c648-1004-4eae-9374-294d73280791",
+    "457aa1a0-618b-464b-8b41-691994a9f3cd",
+    "4b8056aa-46b1-4718-a612-04de238cb375",
+    "4d9c2a64-7c6f-4d70-a142-a4a639abab50",
+    "4e4600e8-3551-4e62-8388-7380cc608303",
+    "4f0164a6-9054-483c-8d7e-17d814c76428",
+    "4f25892a-b0c5-484e-bb26-88f1e7aea483",
+    "4f75873b-c72c-4d30-8c45-b9a14affc86a",
+    "4f7db982-15de-44ee-8db1-6989bc8b6e77",
+    "52fe5599-4ed3-4292-a2a9-8702c171bc95",
+    "5521e9af-f988-486e-a05c-9eb694d4af57",
+    "56b5139b-1f17-4568-a929-f642aa380b67",
+    "574f1edd-001d-49ad-b9c5-44da5c545056",
+    "6114098b-c9d9-4b38-9dab-7b4cea0a36c3",
+    "65326294-d60a-4635-aaad-1f5c16e5aa6f",
+    "667b9d83-0cca-4ec3-b229-ea6edbc4feb8",
+    "689b6c05-476e-4b5f-9df6-8e931d0efa14",
+    "68f0fa8f-9dd5-4fa6-a409-4379cda28f0d",
+    "73be528c-f68f-4306-b601-5de4a5d49247",
+    "7c5ebbd2-91e6-4af0-b890-36ac7e5d556c",
+    "893d181f-73ae-4280-8f8b-6e77034774c5",
+    "8a38e77a-8237-40b1-ab8e-c8eea1a13baf",
+    "8bd0900a-154a-4d3d-9cd6-ff67fefa39f4",
+    "96463cfd-9ecf-4ebc-a0b4-bd2c688cd827",
+    "9830c592-827f-4ac9-9d52-e35f0578e067",
+    "9a0262e1-f5c7-4f08-8acf-4378d5991cd1",
+    "9a63a142-bc4b-4140-9ac7-a60c6b31075f",
+    "9cfd5105-2b78-421e-af86-c15111eefe99",
+    "9e164e6f-04de-49ec-9d52-da48fca607ac",
+    "a058edf9-9aeb-4ebb-a490-848178441ce5",
+    "a09267b3-fe84-4434-a703-1f58786184a0",
+    "a124949a-d42c-42af-8b34-607da91d5f54",
+    "a14805bb-dbb0-44d6-b7bf-77479658a7e0",
+    "a4fa8334-5190-447e-ba0f-ecc4ff34e835",
+    "a5e1ff30-0d62-40c1-a380-f71028950511",
+    "a6981b25-a402-4b05-95cf-00717f1d984d",
+    "ab778a16-5dd2-4e98-9874-5a3453b811d4",
+    "ad75b12d-33df-42f4-9e28-2028a685bcc0",
+    "ae7ba3fd-c884-404f-a5d1-4bb587c9ca5a",
+    "b02e3e2c-2e01-4910-866b-7da8a70bc839",
+    "b32b5ba4-3ef4-4cf4-b32c-5ab7d5acee13",
+    "b46d510a-7c0c-4e1f-a4bb-a624d5b39544",
+    "b66354e3-30f5-4936-83d3-e5ac12f289a0",
+    "b702e15b-2575-4c7c-bfd4-0545a78385b3",
+    "b8195626-09b2-4293-b950-30d1db2a29e5",
+    "bf45ed00-c27d-4f79-a88b-3c0add5e5a6c",
+    "c5c725d0-e383-4ee7-b0c1-f8f40262bb69",
+    "c97b365d-6112-4bd6-8038-bfc9dc5c0304",
+    "cf930cc4-febd-4bb7-969b-5b473b7bf588",
+    "d3bde701-9238-4f22-8231-49d6f4f8771c",
+    "d888dcb7-abda-48fd-8cd0-b973e0cf43e0",
+    "dc3976be-8829-4f0b-a13b-8ef697238c14",
+    "de2668ba-8834-427c-ae45-d1f8d0f21e49",
+    "e49fc435-3609-4abb-beb5-ff5790687c3d",
+    "e6fecff0-169b-46ee-ae6e-888179d54342",
+    "f6a370ba-f798-4af3-81de-b1416e52865c",
+    "fffb87ed-c28b-4c4a-9d54-022faefa8c1c"
+  ],
+  "countsByPerson": {
+    "02826491-4272-4be2-96aa-84bbdd7dbce6": {
+      "speeches": 33,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 13,
+      "cosignatory": 74
+    },
+    "0349788f-0413-44f7-9285-c56f952618ec": {
+      "speeches": 17,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 7,
+      "cosignatory": 114
+    },
+    "03cf4239-bb35-41bb-858c-368e925f4d15": {
+      "speeches": 25,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 7,
+      "cosignatory": 254
+    },
+    "04050593-ddbd-4a45-88e8-304315d074ce": {
+      "speeches": 28,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 11,
+      "cosignatory": 146
+    },
+    "0569f998-6212-4a5d-b2d2-9f5a00dc1d06": {
+      "speeches": 32,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 6,
+      "cosignatory": 102
+    },
+    "06b67557-c358-4388-b297-7be1a8059bb6": {
+      "speeches": 43,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 55,
+      "cosignatory": 251
+    },
+    "08091156-0022-4f74-a986-ac14dc75558a": {
+      "speeches": 27,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 13,
+      "cosignatory": 229
+    },
+    "0a760f5e-1d19-4bae-bac0-6e0eb35c0097": {
+      "speeches": 56,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 108,
+      "cosignatory": 206
+    },
+    "0a84707d-e1f2-4db6-8be9-e585fb3617f8": {
+      "speeches": 17,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 10,
+      "cosignatory": 157
+    },
+    "0d11b964-eecc-4e99-af33-4d5e513cd357": {
+      "speeches": 26,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 99,
+      "cosignatory": 95
+    },
+    "0d6c109d-412c-461f-a366-aff5814564ef": {
+      "speeches": 23,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 4,
+      "cosignatory": 259
+    },
+    "0ecf679c-cff2-4e3b-88b6-f6ec68f6d563": {
+      "speeches": 25,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 27,
+      "cosignatory": 169
+    },
+    "0ee1d8d0-b836-47ee-aebc-97ca91294694": {
+      "speeches": 27,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 6,
+      "cosignatory": 28
+    },
+    "0fda2b34-a35f-4749-9eaf-34dbfab25e4a": {
+      "speeches": 21,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 10,
+      "cosignatory": 385
+    },
+    "0ff1030c-d527-4a1e-b27c-8bd7929dfdeb": {
+      "speeches": 75,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 20,
+      "cosignatory": 128
+    },
+    "10196fc9-0997-4974-83cb-57b7ed3047b1": {
+      "speeches": 22,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 4,
+      "cosignatory": 187
+    },
+    "103e1cad-947f-4046-b3a4-dbf91cbbc89e": {
+      "speeches": 27,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 13,
+      "cosignatory": 139
+    },
+    "1167ee73-e3bb-4cc7-94a6-39726ee8efc3": {
+      "speeches": 21,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 14,
+      "cosignatory": 162
+    },
+    "12f10170-8df8-4de9-81ad-17235225d0aa": {
+      "speeches": 47,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 0,
+      "cosignatory": 16
+    },
+    "13039c92-43b8-4f0d-af44-9895f1c8500f": {
+      "speeches": 16,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 14,
+      "cosignatory": 246
+    },
+    "13f7d7d5-55fd-4cbb-bad5-6ae608b64b71": {
+      "speeches": 41,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 49,
+      "cosignatory": 101
+    },
+    "14c9ab4b-3a41-46ef-993c-1771c9957b7a": {
+      "speeches": 29,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 0,
+      "cosignatory": 31
+    },
+    "15c24543-3dce-4ab6-8043-8d1a26a184a1": {
+      "speeches": 37,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 12,
+      "cosignatory": 187
+    },
+    "170e047f-8ea5-4e62-aa31-ea60a26fbf35": {
+      "speeches": 22,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 28,
+      "cosignatory": 396
+    },
+    "19ab2b72-7a81-4800-9da0-b40c6821ab4d": {
+      "speeches": 19,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 12,
+      "cosignatory": 272
+    },
+    "1ae34474-85b8-40b0-94dd-6a7ef1e9b777": {
+      "speeches": 31,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 13,
+      "cosignatory": 230
+    },
+    "1bdf1b69-8e6d-4bed-921c-64479a54213f": {
+      "speeches": 26,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 20,
+      "cosignatory": 241
+    },
+    "1c0a3096-71d6-4584-81ef-19ce06c0b3ac": {
+      "speeches": 24,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 43,
+      "cosignatory": 103
+    },
+    "1d1cb511-1198-4d6c-a888-4771c90d4d42": {
+      "speeches": 28,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 21,
+      "cosignatory": 66
+    },
+    "1e26ebc7-76c5-4f28-9612-d084094dd504": {
+      "speeches": 72,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 11,
+      "cosignatory": 183
+    },
+    "1e7539af-cd23-4664-8ce7-502af58bfc22": {
+      "speeches": 23,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 4,
+      "cosignatory": 86
+    },
+    "20915299-0469-47b7-ae81-cf499a806a1a": {
+      "speeches": 44,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 14,
+      "cosignatory": 285
+    },
+    "2839aac5-b194-4411-a75c-f153e76b1e9c": {
+      "speeches": 19,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 3,
+      "cosignatory": 126
+    },
+    "29a12ba6-45e8-424f-a3d8-449f97e362b4": {
+      "speeches": 20,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 16,
+      "cosignatory": 89
+    },
+    "2bdf77fb-29a2-497d-bea1-a5af4dd89eaa": {
+      "speeches": 69,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 51,
+      "cosignatory": 139
+    },
+    "2ddedfab-1640-49e6-86fe-97f4ffa90a53": {
+      "speeches": 36,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 27,
+      "cosignatory": 197
+    },
+    "2ebb787e-5abb-45fe-9dd0-364e5418e046": {
+      "speeches": 13,
+      "exactOral": 0,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 2,
+      "cosignatory": 64
+    },
+    "2efdb57d-4e66-4330-aad5-f15ac0f56a7d": {
+      "speeches": 35,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 56,
+      "cosignatory": 212
+    },
+    "3028bba8-3232-4d8f-8081-ab41503c9409": {
+      "speeches": 49,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 0,
+      "cosignatory": 26
+    },
+    "311c8081-3eaf-4e14-82b9-5ba34aace587": {
+      "speeches": 40,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 78,
+      "cosignatory": 304
+    },
+    "320c38ea-48a7-4cfb-a77b-5842abcda5ac": {
+      "speeches": 35,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 55,
+      "cosignatory": 258
+    },
+    "36defbff-0205-4687-bc82-8416184cab3e": {
+      "speeches": 27,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 0,
+      "cosignatory": 16
+    },
+    "36fd1ae0-76a8-46ac-81fd-f0952558a536": {
+      "speeches": 18,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 22,
+      "cosignatory": 91
+    },
+    "3776d7cf-e27d-4089-8cf3-a06f14a41d95": {
+      "speeches": 59,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 26,
+      "cosignatory": 144
+    },
+    "384a2330-b65c-4fec-a17d-8bd13fcb7e57": {
+      "speeches": 17,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 12,
+      "cosignatory": 154
+    },
+    "390bd9cf-96bf-4b0b-ad74-92ddb408225d": {
+      "speeches": 14,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 182,
+      "cosignatory": 153
+    },
+    "39aeb075-764b-41e9-bc7d-972da3e8a73b": {
+      "speeches": 24,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 23,
+      "cosignatory": 223
+    },
+    "3a3a3826-cdb7-4155-b968-e58547054102": {
+      "speeches": 26,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 11,
+      "cosignatory": 163
+    },
+    "3b8d4038-5280-4932-a2b3-58d2b500df76": {
+      "speeches": 86,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 38,
+      "cosignatory": 309
+    },
+    "3c91d0c0-c4a2-4884-92e3-69f902cf5dc0": {
+      "speeches": 15,
+      "exactOral": 0,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 5,
+      "cosignatory": 101
+    },
+    "3d4cb2ae-cedf-4ffe-8f06-897ec2600d08": {
+      "speeches": 23,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 10,
+      "cosignatory": 135
+    },
+    "3d5d019d-b7b1-4e32-9d2f-1a2019c879cf": {
+      "speeches": 55,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 31,
+      "cosignatory": 285
+    },
+    "4002bf66-c18a-4648-92a2-005890fe5b5d": {
+      "speeches": 34,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 2,
+      "cosignatory": 223
+    },
+    "42d7c648-1004-4eae-9374-294d73280791": {
+      "speeches": 44,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 0,
+      "cosignatory": 19
+    },
+    "457aa1a0-618b-464b-8b41-691994a9f3cd": {
+      "speeches": 18,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 6,
+      "cosignatory": 145
+    },
+    "4b8056aa-46b1-4718-a612-04de238cb375": {
+      "speeches": 19,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 16,
+      "cosignatory": 137
+    },
+    "4d9c2a64-7c6f-4d70-a142-a4a639abab50": {
+      "speeches": 19,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 38,
+      "cosignatory": 162
+    },
+    "4e4600e8-3551-4e62-8388-7380cc608303": {
+      "speeches": 36,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 46,
+      "cosignatory": 325
+    },
+    "4f0164a6-9054-483c-8d7e-17d814c76428": {
+      "speeches": 40,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 26,
+      "cosignatory": 300
+    },
+    "4f25892a-b0c5-484e-bb26-88f1e7aea483": {
+      "speeches": 21,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 13,
+      "cosignatory": 134
+    },
+    "4f75873b-c72c-4d30-8c45-b9a14affc86a": {
+      "speeches": 35,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 10,
+      "cosignatory": 26
+    },
+    "4f7db982-15de-44ee-8db1-6989bc8b6e77": {
+      "speeches": 22,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 64,
+      "cosignatory": 366
+    },
+    "52fe5599-4ed3-4292-a2a9-8702c171bc95": {
+      "speeches": 28,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 14,
+      "cosignatory": 108
+    },
+    "5521e9af-f988-486e-a05c-9eb694d4af57": {
+      "speeches": 16,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 15,
+      "cosignatory": 99
+    },
+    "56b5139b-1f17-4568-a929-f642aa380b67": {
+      "speeches": 42,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 23,
+      "cosignatory": 212
+    },
+    "574f1edd-001d-49ad-b9c5-44da5c545056": {
+      "speeches": 22,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 35,
+      "cosignatory": 185
+    },
+    "6114098b-c9d9-4b38-9dab-7b4cea0a36c3": {
+      "speeches": 30,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 50,
+      "cosignatory": 169
+    },
+    "65326294-d60a-4635-aaad-1f5c16e5aa6f": {
+      "speeches": 20,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 32,
+      "cosignatory": 225
+    },
+    "667b9d83-0cca-4ec3-b229-ea6edbc4feb8": {
+      "speeches": 32,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 39,
+      "cosignatory": 314
+    },
+    "689b6c05-476e-4b5f-9df6-8e931d0efa14": {
+      "speeches": 26,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 19,
+      "cosignatory": 300
+    },
+    "68f0fa8f-9dd5-4fa6-a409-4379cda28f0d": {
+      "speeches": 33,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 17,
+      "cosignatory": 341
+    },
+    "73be528c-f68f-4306-b601-5de4a5d49247": {
+      "speeches": 42,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 21,
+      "cosignatory": 229
+    },
+    "7c5ebbd2-91e6-4af0-b890-36ac7e5d556c": {
+      "speeches": 15,
+      "exactOral": 0,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 15,
+      "cosignatory": 39
+    },
+    "893d181f-73ae-4280-8f8b-6e77034774c5": {
+      "speeches": 28,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 10,
+      "cosignatory": 136
+    },
+    "8a38e77a-8237-40b1-ab8e-c8eea1a13baf": {
+      "speeches": 43,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 6,
+      "cosignatory": 173
+    },
+    "8bd0900a-154a-4d3d-9cd6-ff67fefa39f4": {
+      "speeches": 16,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 11,
+      "cosignatory": 321
+    },
+    "96463cfd-9ecf-4ebc-a0b4-bd2c688cd827": {
+      "speeches": 34,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 19,
+      "cosignatory": 51
+    },
+    "9830c592-827f-4ac9-9d52-e35f0578e067": {
+      "speeches": 40,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 18,
+      "cosignatory": 356
+    },
+    "9a0262e1-f5c7-4f08-8acf-4378d5991cd1": {
+      "speeches": 35,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 13,
+      "cosignatory": 228
+    },
+    "9a63a142-bc4b-4140-9ac7-a60c6b31075f": {
+      "speeches": 24,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 23,
+      "cosignatory": 226
+    },
+    "9cfd5105-2b78-421e-af86-c15111eefe99": {
+      "speeches": 38,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 16,
+      "cosignatory": 354
+    },
+    "9e164e6f-04de-49ec-9d52-da48fca607ac": {
+      "speeches": 40,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 30,
+      "cosignatory": 217
+    },
+    "a058edf9-9aeb-4ebb-a490-848178441ce5": {
+      "speeches": 15,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 9,
+      "cosignatory": 128
+    },
+    "a09267b3-fe84-4434-a703-1f58786184a0": {
+      "speeches": 25,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 11,
+      "cosignatory": 104
+    },
+    "a124949a-d42c-42af-8b34-607da91d5f54": {
+      "speeches": 29,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 37,
+      "cosignatory": 155
+    },
+    "a14805bb-dbb0-44d6-b7bf-77479658a7e0": {
+      "speeches": 65,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 42,
+      "cosignatory": 267
+    },
+    "a4fa8334-5190-447e-ba0f-ecc4ff34e835": {
+      "speeches": 44,
+      "exactOral": 0,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 32,
+      "cosignatory": 271
+    },
+    "a5e1ff30-0d62-40c1-a380-f71028950511": {
+      "speeches": 9,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 8,
+      "cosignatory": 157
+    },
+    "a6981b25-a402-4b05-95cf-00717f1d984d": {
+      "speeches": 11,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 15,
+      "cosignatory": 172
+    },
+    "ab778a16-5dd2-4e98-9874-5a3453b811d4": {
+      "speeches": 20,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 0,
+      "cosignatory": 15
+    },
+    "ad75b12d-33df-42f4-9e28-2028a685bcc0": {
+      "speeches": 19,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 6,
+      "cosignatory": 141
+    },
+    "ae7ba3fd-c884-404f-a5d1-4bb587c9ca5a": {
+      "speeches": 44,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 75,
+      "cosignatory": 186
+    },
+    "b02e3e2c-2e01-4910-866b-7da8a70bc839": {
+      "speeches": 27,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 159,
+      "cosignatory": 105
+    },
+    "b32b5ba4-3ef4-4cf4-b32c-5ab7d5acee13": {
+      "speeches": 25,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 112,
+      "cosignatory": 170
+    },
+    "b46d510a-7c0c-4e1f-a4bb-a624d5b39544": {
+      "speeches": 44,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 55,
+      "cosignatory": 201
+    },
+    "b66354e3-30f5-4936-83d3-e5ac12f289a0": {
+      "speeches": 19,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 25,
+      "cosignatory": 255
+    },
+    "b702e15b-2575-4c7c-bfd4-0545a78385b3": {
+      "speeches": 65,
+      "exactOral": 0,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 62,
+      "cosignatory": 348
+    },
+    "b8195626-09b2-4293-b950-30d1db2a29e5": {
+      "speeches": 48,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 20,
+      "cosignatory": 347
+    },
+    "bf45ed00-c27d-4f79-a88b-3c0add5e5a6c": {
+      "speeches": 54,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 38,
+      "cosignatory": 109
+    },
+    "c5c725d0-e383-4ee7-b0c1-f8f40262bb69": {
+      "speeches": 15,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 44,
+      "cosignatory": 139
+    },
+    "c97b365d-6112-4bd6-8038-bfc9dc5c0304": {
+      "speeches": 84,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 13,
+      "cosignatory": 74
+    },
+    "cf930cc4-febd-4bb7-969b-5b473b7bf588": {
+      "speeches": 74,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 0,
+      "cosignatory": 3
+    },
+    "d3bde701-9238-4f22-8231-49d6f4f8771c": {
+      "speeches": 33,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 25,
+      "cosignatory": 149
+    },
+    "d888dcb7-abda-48fd-8cd0-b973e0cf43e0": {
+      "speeches": 18,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 10,
+      "cosignatory": 134
+    },
+    "dc3976be-8829-4f0b-a13b-8ef697238c14": {
+      "speeches": 33,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 28,
+      "cosignatory": 167
+    },
+    "de2668ba-8834-427c-ae45-d1f8d0f21e49": {
+      "speeches": 36,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 4,
+      "cosignatory": 36
+    },
+    "e49fc435-3609-4abb-beb5-ff5790687c3d": {
+      "speeches": 40,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 24,
+      "cosignatory": 314
+    },
+    "e6fecff0-169b-46ee-ae6e-888179d54342": {
+      "speeches": 13,
+      "exactOral": 2,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 10,
+      "cosignatory": 205
+    },
+    "f6a370ba-f798-4af3-81de-b1416e52865c": {
+      "speeches": 57,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 8,
+      "cosignatory": 197
+    },
+    "fffb87ed-c28b-4c4a-9d54-022faefa8c1c": {
+      "speeches": 43,
+      "exactOral": 1,
+      "semanticCandidates": 0,
+      "legacyReview": 0,
+      "proposer": 0,
+      "cosignatory": 29
+    }
+  },
+  "approvedPayloadHashes": {
+    "02826491-4272-4be2-96aa-84bbdd7dbce6": "27a9bf8238cb05b2da59d3894e603319d487a2f8b47b13c72d1e62a13eedee6a",
+    "0349788f-0413-44f7-9285-c56f952618ec": "11314a29a788066e8c47ac356c630b37e921e21ea490fd22a514556958282051",
+    "03cf4239-bb35-41bb-858c-368e925f4d15": "6b1fa96df6ada9ee5094166c3f3776f3d4b007538ce98890de2c6b7cfbcc1b42",
+    "04050593-ddbd-4a45-88e8-304315d074ce": "f41a646835593c2d747cacee70669ddf024af3ccb62310fe89338f80414a10a6",
+    "0569f998-6212-4a5d-b2d2-9f5a00dc1d06": "9b5ed24e0815eeddc22dae3f036a9435aade781f4568c9d5fafa6bd869c80627",
+    "06b67557-c358-4388-b297-7be1a8059bb6": "51b8963b7586392e808e9deb74ad75eedd44b68e95af73940fef6cd5749c06bc",
+    "08091156-0022-4f74-a986-ac14dc75558a": "738b80c08e72b19a6d6c3604598a3ee37f743feea1cdc7d164c8982d903ef3f7",
+    "0a760f5e-1d19-4bae-bac0-6e0eb35c0097": "954001ca54a41c8f14c2cd8afdfa9a70c4b63fd76464e074236566d7b953ba09",
+    "0a84707d-e1f2-4db6-8be9-e585fb3617f8": "5a35672577ba76c23e26d203c28f4c6fc59eee3c306a4b3df79dea00eaee4dd6",
+    "0d11b964-eecc-4e99-af33-4d5e513cd357": "eca4d6e2a2be1077234b253a7a9a53498bf347519249b621e360aca6770db55b",
+    "0d6c109d-412c-461f-a366-aff5814564ef": "dcd7426908b4c5b177742f2e5709809c8b63fbcb614e9098a6fc82d007c9d0c2",
+    "0ecf679c-cff2-4e3b-88b6-f6ec68f6d563": "8bfbbaadefb95b5eaa2e60d01cc3b5411923eb71d1ca15f48387abdbabde8d27",
+    "0ee1d8d0-b836-47ee-aebc-97ca91294694": "047db65db5622adbe6f1f92bcf51e3d7bd3764bf8afeece6ac85def8af345bb0",
+    "0fda2b34-a35f-4749-9eaf-34dbfab25e4a": "15ec8bbcad5cddc88eb453738469f65891a731d4eca1d73c00b733bb28af3b26",
+    "0ff1030c-d527-4a1e-b27c-8bd7929dfdeb": "b90dfb1258d16eae598a39a4f0225c0815dbe96d9f6bd1049174faad11aa082d",
+    "10196fc9-0997-4974-83cb-57b7ed3047b1": "f4573e5443da0de4313c50617ecc54524a01c563c5771486304d7af39aa00c7a",
+    "103e1cad-947f-4046-b3a4-dbf91cbbc89e": "2991ea165f1870cdbb72c3f5d93f8f375b317e60e310c8ca61e7646a47965185",
+    "1167ee73-e3bb-4cc7-94a6-39726ee8efc3": "8bc8cb7fc9286da7203ef6cfd93ee678cf8406d9a356e7a3170dad44271cbea9",
+    "12f10170-8df8-4de9-81ad-17235225d0aa": "a159888b74852419a81f42d645aeacc785d718f8c1f4d8db8c08a9f3c9661cbb",
+    "13039c92-43b8-4f0d-af44-9895f1c8500f": "b0d39e77393f0b2553351c48e81a13ba753e72dc7715f631aa43ad8d76e73347",
+    "13f7d7d5-55fd-4cbb-bad5-6ae608b64b71": "b7948f4e019a60bf2c63178571fbed7ff595e34dbc3a1868d55e4b803e570bf5",
+    "14c9ab4b-3a41-46ef-993c-1771c9957b7a": "67acbca81fa8b2929982ce605a426ec9cc31a010f16e59a1b565b93dec3ab124",
+    "15c24543-3dce-4ab6-8043-8d1a26a184a1": "250284059716d415957875c24e26ad9a0d86c9a0c7f39129cf011762a1bea4b3",
+    "170e047f-8ea5-4e62-aa31-ea60a26fbf35": "4ec4d68bb5222292c8eccbb74e9e124831cee091bb9ae3b70437e5ce502c9795",
+    "19ab2b72-7a81-4800-9da0-b40c6821ab4d": "880d83f243eae36c0dcd3d6dfe7974b3e5a07fdb763b845e6dccccdfdb9926d3",
+    "1ae34474-85b8-40b0-94dd-6a7ef1e9b777": "20d2e75317a710f6b68d16264661cccea6edf94c0f864f00fce9ece23925eae4",
+    "1bdf1b69-8e6d-4bed-921c-64479a54213f": "1a08c4245d31828a687d53fca6f7b3d558c366e1d7e1f9149afbfb08f7aefc01",
+    "1c0a3096-71d6-4584-81ef-19ce06c0b3ac": "0b47d1290a8a4e4bda210f8078cdc846574215998302ddd29f0f9c7c971e99bc",
+    "1d1cb511-1198-4d6c-a888-4771c90d4d42": "8df32b4932b0ba9e2947c8dee3364064b20027fe0637e28bee1f0b7255d66b3b",
+    "1e26ebc7-76c5-4f28-9612-d084094dd504": "fca24f1616c0f02895d4de7ca41b8945ad60c583b3b9c1c5102739549b35fd29",
+    "1e7539af-cd23-4664-8ce7-502af58bfc22": "1e20f597d510bd3554205d3b21cbbc933fb080a7723b48922cd83ce47fbec22b",
+    "20915299-0469-47b7-ae81-cf499a806a1a": "e5c5c78800bc0e5c9b296dfeb6d1d2423df60ba1527825545221a32bd7a1396d",
+    "2839aac5-b194-4411-a75c-f153e76b1e9c": "2bed6ed8a630a7ba16728f139a1af230f63cbbd9af54b7ff575d5edd7fbba2f0",
+    "29a12ba6-45e8-424f-a3d8-449f97e362b4": "21ab34e2010870fcafc6f68ccc0d0d38f7f9c066ad9e914ab15856bca99f964f",
+    "2bdf77fb-29a2-497d-bea1-a5af4dd89eaa": "a3805c62c95b3145c7c0b93fd3eb51808a1c0de2e6b8f1c22da3bed7ba068b90",
+    "2ddedfab-1640-49e6-86fe-97f4ffa90a53": "568cf45b374dd24738a4e7be3efa7c4790ed6525e25207beda0a64772dc09222",
+    "2ebb787e-5abb-45fe-9dd0-364e5418e046": "c6b42f0d10050147e05ab826adebb9f058d9a32c2bb6bdfd9f9fd3dbdc8f6e33",
+    "2efdb57d-4e66-4330-aad5-f15ac0f56a7d": "e544f4ef32cee7d05e46561627561b46f8c5370791c8e0169cff2bb8a10f22f1",
+    "3028bba8-3232-4d8f-8081-ab41503c9409": "25fa680875aaa18046ce49167c2cb6456d7b86481ac96b916154c8642d102d8c",
+    "311c8081-3eaf-4e14-82b9-5ba34aace587": "e4b5c129272591a2800834bb55b101560ec2757366fb44b6747147975f8becd2",
+    "320c38ea-48a7-4cfb-a77b-5842abcda5ac": "21313d332b9020b9e0537879fef6e8dd1c4c40281fd234c223702308241485f3",
+    "36defbff-0205-4687-bc82-8416184cab3e": "a3d1aa9420c0c66de122ccca7247305cde911a85bc857dab4838f1e64d254c1d",
+    "36fd1ae0-76a8-46ac-81fd-f0952558a536": "989f577a974078a09204321bbcb861ae932dc3b4178dd25107264d31d9d7b107",
+    "3776d7cf-e27d-4089-8cf3-a06f14a41d95": "916eea7ad8de8bd71627c0caec30737df8011ff40adf209dc651101c751b7ece",
+    "384a2330-b65c-4fec-a17d-8bd13fcb7e57": "6af2dabb0de2e8221a36ae167cd2ef2c4f37e0862c1ca6282541faa394ae769e",
+    "390bd9cf-96bf-4b0b-ad74-92ddb408225d": "1b31c3fc46e00e72d690ca09d4d656c31dc052a9ad45431d69de838f3eafe624",
+    "39aeb075-764b-41e9-bc7d-972da3e8a73b": "7fe03d331f7ab5bf2a39795e0ecba2f31d1091e6fe8f82a667b5515757fb74cf",
+    "3a3a3826-cdb7-4155-b968-e58547054102": "0c64cd433201aca51f222197f1a5a87406cf005b30195dd5365b48dc2487fc16",
+    "3b8d4038-5280-4932-a2b3-58d2b500df76": "14472a01edc2dca5e824fa8addca2c8835ff6f60c4660431d62d8b9b72d2c55f",
+    "3c91d0c0-c4a2-4884-92e3-69f902cf5dc0": "21d69fc91c647347d3b263aea815a3b0f0cb0b6e4f2894811bee36b5843482b7",
+    "3d4cb2ae-cedf-4ffe-8f06-897ec2600d08": "9b6e2b1a94205818cf3c1a2af04829cb4f4ea2b4f0d8d72416961a2cfdb4deb5",
+    "3d5d019d-b7b1-4e32-9d2f-1a2019c879cf": "1ae982ce3e0801b382b5876e1a45043b9a3d35050440e90570d09848c5869102",
+    "4002bf66-c18a-4648-92a2-005890fe5b5d": "2e61a627d38d4dcea2da3f38087ce01b880b81285090a1d575069eb104846c96",
+    "42d7c648-1004-4eae-9374-294d73280791": "dc9f1cc03250289bebe201c5974eae9ab3af274a881934bc70b0ffc671e88736",
+    "457aa1a0-618b-464b-8b41-691994a9f3cd": "453270951a0cbcb8886e46fbf90bb3e80b9fc83d5ea40e1de5662eba3b71203a",
+    "4b8056aa-46b1-4718-a612-04de238cb375": "663bb1f0abd45208f38093ce10f08d531670b710db69ed7b6c205586d27def76",
+    "4d9c2a64-7c6f-4d70-a142-a4a639abab50": "340e9b5f6b4a4ced8654447303211ac08a38642842a2e541d1ee733fc5751482",
+    "4e4600e8-3551-4e62-8388-7380cc608303": "36dd6387689fbaf5aa47332a6225d212615ea83bda723e5221d724d4b440e805",
+    "4f0164a6-9054-483c-8d7e-17d814c76428": "45d0090f2d6941489b96a4f6c9f23f1974714b3ee2c108532043054897a43ec6",
+    "4f25892a-b0c5-484e-bb26-88f1e7aea483": "f9b5362f2052c9a73aed89975ecfa9d1ec1bc5a37869f9c5ec1f430712a3da88",
+    "4f75873b-c72c-4d30-8c45-b9a14affc86a": "644d8bf27990cdfdb9495ba60de160f2579b7c7d84ad453e7d51975f0535c3bb",
+    "4f7db982-15de-44ee-8db1-6989bc8b6e77": "8b13a05a130a8052ddd3ea972f28571990ec2e50fed08a0a265df5c2a5ddb4e4",
+    "52fe5599-4ed3-4292-a2a9-8702c171bc95": "9577f68f13d78d2c8a50cd5eaa993bf85ce062fce588b6f07114b93c7b8f5834",
+    "5521e9af-f988-486e-a05c-9eb694d4af57": "0bbd4832c8643d69864cd89c805382b6430d8c9838d3ae87b7f58eaf7a11d5a2",
+    "56b5139b-1f17-4568-a929-f642aa380b67": "e1cce7471bf86ae54fde030c45de1ec35c607698eaed16df3a7282153c24c785",
+    "574f1edd-001d-49ad-b9c5-44da5c545056": "b935dae8cc8442b39bc3928e278a97adb83e671527366af99e5e51bd14a90da4",
+    "6114098b-c9d9-4b38-9dab-7b4cea0a36c3": "828462a2f2c8555785be0629f1c1267fa19137d7ac5d90eb8ce86077b7ca40ea",
+    "65326294-d60a-4635-aaad-1f5c16e5aa6f": "24eeffa278a7ec2f45acb24c2416b2cd874a989a1efec25642a31253dec1d4f0",
+    "667b9d83-0cca-4ec3-b229-ea6edbc4feb8": "85b8c44e92e0cf39909bdfec5cdbb46e69289e4ec822a2ee633b61105209ffec",
+    "689b6c05-476e-4b5f-9df6-8e931d0efa14": "3bd0c269fa38da2fdb33fab7b4169667ca7eb764600af35f5200991c4d4b59dd",
+    "68f0fa8f-9dd5-4fa6-a409-4379cda28f0d": "a7bea50ff625db69906aa6c722d4643ec08e2044286892b2ea2506e7c973d43f",
+    "73be528c-f68f-4306-b601-5de4a5d49247": "483ddb2da9f611c6bdb7e5a08d089667b89b60766a632464d96836110b96c57a",
+    "7c5ebbd2-91e6-4af0-b890-36ac7e5d556c": "e9238608c40d561ceb78df5378cd67e5f9df6c0a00d50d232d77afb25cd792fc",
+    "893d181f-73ae-4280-8f8b-6e77034774c5": "34ab0517f85394bbae9848b8350771d8f58c6b2365451d71cec97b97330904cc",
+    "8a38e77a-8237-40b1-ab8e-c8eea1a13baf": "bb00202b747d5ea0520adbd97220ba10dd07a5d662d3fe56d28f7c288ef71953",
+    "8bd0900a-154a-4d3d-9cd6-ff67fefa39f4": "7aefb763d84925177b894db487cafe9153c53cc91dcf4c491d139ec7db9018ff",
+    "96463cfd-9ecf-4ebc-a0b4-bd2c688cd827": "63b3a0613907862d76953258c5db42dc600b76c8e9e7097e7ef3b13db06390ae",
+    "9830c592-827f-4ac9-9d52-e35f0578e067": "ee0701a03b04a362f32d4977b6c394413133ea210312564b80ef0b5dff11db9c",
+    "9a0262e1-f5c7-4f08-8acf-4378d5991cd1": "8ac7b5fe009c7e5dce7afe9ce0210e6a02f27eb026c902c870d79125ba70aae8",
+    "9a63a142-bc4b-4140-9ac7-a60c6b31075f": "20e319909f01baeb303d8822c170ea6008a61f8f02b930c18c59b64e5b1987b3",
+    "9cfd5105-2b78-421e-af86-c15111eefe99": "32b388613258a0bb0379d168bbe179756cd4f601389a5cdeb4f96c9f2280eac0",
+    "9e164e6f-04de-49ec-9d52-da48fca607ac": "1349f6ad8a2e7035d40a9e5ceee2cae8ffe82e39d73a385739006dddd11d29d2",
+    "a058edf9-9aeb-4ebb-a490-848178441ce5": "606eb0eb559f1562648ef456cbea8cf00c30776c07e9f61a99b1d2f69b80cab3",
+    "a09267b3-fe84-4434-a703-1f58786184a0": "e75743950e5dacc34b6daee90ebd7d52738e358b986cd4e1dcd6f9d5ec18a8e2",
+    "a124949a-d42c-42af-8b34-607da91d5f54": "e913b548dd173acf9a80af9034237a359940ed2676c096195a57feff026386d3",
+    "a14805bb-dbb0-44d6-b7bf-77479658a7e0": "696384e1f11e07d92cd3ffd6843f9f967523ac2cb8095b9b7dcea4b78e7ee317",
+    "a4fa8334-5190-447e-ba0f-ecc4ff34e835": "e28e5ae9e479baa058bfd90afafef398431fb613bd4585a455e31e2b32397b76",
+    "a5e1ff30-0d62-40c1-a380-f71028950511": "bee5ab0fa34bfe8d38040ed8aa28bfb86a2a784d4d0e388f1969843369b3cdb6",
+    "a6981b25-a402-4b05-95cf-00717f1d984d": "b7b747da79d093a8431e94a9f2167b63c7fdd707f14147d83a86147983d824d8",
+    "ab778a16-5dd2-4e98-9874-5a3453b811d4": "9375b4ed71b1ec3a96ae03c84d8b3bb1f25a831f2ac2e85652f763ea6f22347c",
+    "ad75b12d-33df-42f4-9e28-2028a685bcc0": "78787238a768a652b5c2fcd7d33bcfc47dae722472acdc1ba96e1c01a80e040c",
+    "ae7ba3fd-c884-404f-a5d1-4bb587c9ca5a": "fed8f7536893c34be9fcc802ef01cfdd3cf639e5c53ead7bb0985343f2ef1275",
+    "b02e3e2c-2e01-4910-866b-7da8a70bc839": "3cd456e6b04dd8683682daf3f2e0e03374606f4293af5fd9cc0d1d134c41127c",
+    "b32b5ba4-3ef4-4cf4-b32c-5ab7d5acee13": "f04ff115bf21fd2883f22b5d59b815de555f7cfcd2ad7d564aca2fa16e6f9ed2",
+    "b46d510a-7c0c-4e1f-a4bb-a624d5b39544": "800167e8ba750e5d2c9c9d329307ce0a8705209883c525f28657b20c73b184a9",
+    "b66354e3-30f5-4936-83d3-e5ac12f289a0": "eac1faa922f34af985f2e4db650d93989dab6dd22c7e0499547b56c8f055c797",
+    "b702e15b-2575-4c7c-bfd4-0545a78385b3": "e589249b37eebc54647e8e22c517de805bdb62bfb9b48fc2a4e8f93fcef80fb1",
+    "b8195626-09b2-4293-b950-30d1db2a29e5": "5eb511b36f4c3c9a6fac3220cb63a62a7fa336a7bb260f178fd8c9d7c0d188a7",
+    "bf45ed00-c27d-4f79-a88b-3c0add5e5a6c": "5981488f6e3bd277755b3554a4a673a6101f94e540b557035d67e92c99fa982c",
+    "c5c725d0-e383-4ee7-b0c1-f8f40262bb69": "06c68cd21a66cd9a52382eac8497b7bd2a03db8e651a02ba2b3f31379487eb80",
+    "c97b365d-6112-4bd6-8038-bfc9dc5c0304": "c13b711aaf203a5117bf3da55d9488befa73047c0581bbbd3bd9a8bed8f2f33b",
+    "cf930cc4-febd-4bb7-969b-5b473b7bf588": "637127677ed9feca3e362b54362ec7877e0c17e48c985a4563fe04c06b219ad8",
+    "d3bde701-9238-4f22-8231-49d6f4f8771c": "7adb27be9ab63e76872c00fea6181806703726d574f6389d72b25f264ea0b446",
+    "d888dcb7-abda-48fd-8cd0-b973e0cf43e0": "8216aacbd6d80e8678953efb84f76763973cbdf689b66c7c17ee4132128b13e1",
+    "dc3976be-8829-4f0b-a13b-8ef697238c14": "30c6f931f17b6c0201b0701fbdf7887e0afd84848745a03aa557e259a038ed98",
+    "de2668ba-8834-427c-ae45-d1f8d0f21e49": "1f97e96d62eca14cece28c9fa80e3d76dd3282d2246450905a9400e96ee69942",
+    "e49fc435-3609-4abb-beb5-ff5790687c3d": "a18abca69db333494f3ba47b7e5009768b9bcdf94d04a991f0f0a19df0fd870f",
+    "e6fecff0-169b-46ee-ae6e-888179d54342": "b9fc0225cec5f843438fd4765139b587980bfd9a0e39880038e051c1a201267a",
+    "f6a370ba-f798-4af3-81de-b1416e52865c": "7f9362c4429da8fdf236f5ede2bf0333b063141d97699c98988a19a7f3a379b2",
+    "fffb87ed-c28b-4c4a-9d54-022faefa8c1c": "dec160def2e98b1cf2dbf3153c105569c576abb004a3e447aaeda2f8406774ae"
+  },
+  "counts": {
+    "speeches": 3585,
+    "exactOral": 123,
+    "semanticCandidates": 0,
+    "legacyReview": 0,
+    "proposer": 2835,
+    "cosignatory": 19415
+  }
+}

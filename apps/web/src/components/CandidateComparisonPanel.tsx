@@ -12,6 +12,8 @@ import { personPath } from '../routes/routePaths';
 import { partyTheme } from '../styles/partyThemes';
 import type { PublicCandidate, PublicPersonClaim, PublicPersonProfile } from '../types/publicViews';
 import { SectionPanel } from './SectionPanel';
+import { ArchivePortrait } from './ArchiveDirectory';
+import { CandidateSpriteCreditLink } from './CandidateSpriteCreditLink';
 import { ShareButton } from './ShareButton';
 
 type CandidateComparisonPanelProps = {
@@ -176,7 +178,7 @@ export function CandidateComparisonPanel({
     : null;
 
   return (
-    <div id={comparisonAnchorId} data-candidate-comparison className="scroll-mt-24">
+    <div id={comparisonAnchorId} data-candidate-comparison className="archive-race-comparison scroll-mt-24">
       <SectionPanel
         title={t('race.compareTitle')}
         eyebrow={t('race.compareEyebrow')}
@@ -224,7 +226,8 @@ export function CandidateComparisonPanel({
                 );
                 const theme = partyTheme[toPartyThemeKey(partyLabel)];
                 return (
-                  <header key={candidate.person_id} data-comparison-candidate className="min-w-0 border-l-2 pl-1.5 md:pl-4" style={{ borderColor: theme.accent }}>
+                  <header key={candidate.person_id} data-comparison-candidate className="archive-compare-card min-w-0 border-l-2 pl-1.5 md:pl-4" style={{ borderInlineStartColor: theme.accent }}>
+                    <ArchivePortrait personId={candidate.person_id} name={candidate.person_name}/>
                     <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-3">
                       <div className="min-w-0">
                         <p className="text-xs text-slate-500">{candidate.candidate_no ? `${t('race.number')} ${candidate.candidate_no}` : t('race.number')}</p>
@@ -245,6 +248,7 @@ export function CandidateComparisonPanel({
                     <Link to={personPath(candidate.person_id)} className="inline-flex min-h-11 items-center text-xs text-accent md:text-sm hover:text-white md:mt-3 md:min-h-0">
                       {t('race.compareOpenPerson')}
                     </Link>
+                    <div><CandidateSpriteCreditLink personId={candidate.person_id}/></div>
                   </header>
                 );
               })}
@@ -259,6 +263,38 @@ export function CandidateComparisonPanel({
                     <p className="text-slate-500">{profile?.person.region_name ?? profile?.person.district}</p>
                   </div>
                 );
+              }}
+            </ComparisonRow>
+
+            <ComparisonRow label={t('race.comparePlatform')} candidates={candidates}>
+              {(candidate) => {
+                const selection = platformByCandidateId.get(candidate.candidate_id);
+                const release = selection?.release;
+                if (release) return (
+                  <div data-compare-release-gazette={release.kind} className="space-y-2 text-sm">
+                    <a href={release.sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">
+                      {t(release.kind === 'source' ? 'race.compareGazetteSourceOnly' : 'race.compareBulletinSource')}
+                    </a>
+                    {release.kind === 'summary' && <p className="text-slate-400">{t('race.compareReviewedGazetteSummary')}</p>}
+                    {release.items.length > 0 && <TextList values={release.items} emptyLabel={t('race.compareNoData')} />}
+                    {release.text && <details data-compare-bulletin-text className="text-sm leading-6 text-slate-200">
+                      <summary className="cursor-pointer text-accent">{t(release.kind === 'text' ? 'race.compareBulletinText' : 'race.compareGazetteFullSourceText')}</summary>
+                      <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{release.text}</p>
+                    </details>}
+                  </div>
+                );
+                const { items = [], bulletin, sourceUrl, versionConflict } = selection?.profile ?? {};
+                if (bulletin) return (
+                  <details data-compare-bulletin-text className="text-sm leading-6 text-slate-200">
+                    <summary className="cursor-pointer text-accent">{t('race.compareBulletinText')}</summary>
+                    <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{bulletin.text}</p>
+                    <a href={bulletin.sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">{t('race.compareBulletinSource')}</a>
+                  </details>
+                );
+                return <>
+                  <TextList values={items} emptyLabel={versionConflict ? t('race.comparePlatformVersionConflict') : (gazetteStatusLabel ?? t('race.compareNoData'))} />
+                  {items.length > 0 && sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">{t('race.compareBulletinSource')}</a>}
+                </>;
               }}
             </ComparisonRow>
 
@@ -295,38 +331,6 @@ export function CandidateComparisonPanel({
                     ))}
                   </div>
                 );
-              }}
-            </ComparisonRow>
-
-            <ComparisonRow label={t('race.comparePlatform')} candidates={candidates}>
-              {(candidate) => {
-                const selection = platformByCandidateId.get(candidate.candidate_id);
-                const release = selection?.release;
-                if (release) return (
-                  <div data-compare-release-gazette={release.kind} className="space-y-2 text-sm">
-                    <a href={release.sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">
-                      {t(release.kind === 'source' ? 'race.compareGazetteSourceOnly' : 'race.compareBulletinSource')}
-                    </a>
-                    {release.kind === 'summary' && <p className="text-slate-400">{t('race.compareReviewedGazetteSummary')}</p>}
-                    {release.items.length > 0 && <TextList values={release.items} emptyLabel={t('race.compareNoData')} />}
-                    {release.text && <details data-compare-bulletin-text className="text-sm leading-6 text-slate-200">
-                      <summary className="cursor-pointer text-accent">{t(release.kind === 'text' ? 'race.compareBulletinText' : 'race.compareGazetteFullSourceText')}</summary>
-                      <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{release.text}</p>
-                    </details>}
-                  </div>
-                );
-                const { items = [], bulletin, sourceUrl, versionConflict } = selection?.profile ?? {};
-                if (bulletin) return (
-                  <details data-compare-bulletin-text className="text-sm leading-6 text-slate-200">
-                    <summary className="cursor-pointer text-accent">{t('race.compareBulletinText')}</summary>
-                    <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{bulletin.text}</p>
-                    <a href={bulletin.sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">{t('race.compareBulletinSource')}</a>
-                  </details>
-                );
-                return <>
-                  <TextList values={items} emptyLabel={versionConflict ? t('race.comparePlatformVersionConflict') : (gazetteStatusLabel ?? t('race.compareNoData'))} />
-                  {items.length > 0 && sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline">{t('race.compareBulletinSource')}</a>}
-                </>;
               }}
             </ComparisonRow>
 

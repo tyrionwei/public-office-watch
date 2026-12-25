@@ -6,6 +6,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: './tests',
   projects: [
+    { name: 'archive-integration', testMatch: ['archive-integration.spec.ts','archive-justice.spec.ts'] },
     { name: 'support', testMatch: 'oenSupport.spec.ts' },
     { name: 'sharing', testMatch: 'sharingCi.pw.ts' },
     { name: 'release-data', testMatch: 'releaseDataCi.pw.ts' },

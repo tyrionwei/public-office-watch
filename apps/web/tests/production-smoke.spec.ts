@@ -63,6 +63,10 @@ test('production routes load real public data without application failures', asy
     }
   });
 
+  const landingResponse=await page.goto('/');
+  expect(landingResponse?.ok()).toBe(true);
+  await expect(page.getByRole('heading',{name:'深夜檔案室'})).toBeVisible();
+  await expect(page.locator('.archive-hotspot')).toHaveCount(5);
   const homeApiResponsePromise = page.waitForResponse((response) => {
     const url = new URL(response.url());
     return (
@@ -70,7 +74,7 @@ test('production routes load real public data without application failures', asy
       url.pathname.endsWith('/rpc/home_page_for')
     );
   });
-  const homeResponse = await page.goto('/');
+  const homeResponse = await page.goto('/elections/explore');
   expect(homeResponse).not.toBeNull();
   const homeHeaders = homeResponse?.headers() ?? {};
   expect(homeHeaders['content-security-policy']).toContain("default-src 'self'");

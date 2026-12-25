@@ -10,7 +10,12 @@ import { SelectedRegionProvider } from './selectedRegion';
 import { ThemeProvider } from './theme';
 import { VotingRegionProvider } from './votingRegion';
 
-const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
+const HomePage = lazy(() => import('./pages/ArchiveHomePage').then((module) => ({ default: module.ArchiveHomePage })));
+const ElectionExplorePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
+const ArchivePledgesPage = lazy(() => import('./pages/ArchivePledgesPage').then(module => ({default:module.ArchivePledgesPage})));
+const ArchiveWorkPage = lazy(() => import('./pages/ArchiveWorkPage').then(module => ({default:module.ArchiveWorkPage})));
+const ArchiveLegislativeVotesPage = lazy(() => import('./pages/ArchiveLegislativeVotesPage').then(module => ({default:module.ArchiveLegislativeVotesPage})));
+const ArchiveJusticePage = lazy(() => import('./pages/ArchiveJusticePage').then(module => ({default:module.ArchiveJusticePage})));
 const PeoplePage = lazy(() => import('./pages/PeoplePage').then((module) => ({ default: module.PeoplePage })));
 const PersonPage = lazy(() => import('./pages/PersonPage').then((module) => ({ default: module.PersonPage })));
 const ElectionsPage = lazy(() => import('./pages/ElectionsPage').then((module) => ({ default: module.ElectionsPage })));
@@ -146,6 +151,11 @@ function AppRoutes({
           <Route path={peoplePath()} element={<PeoplePage />} />
           <Route path="/people/:personId" element={<PersonPage />} />
           <Route path={electionsPath()} element={<ElectionsPage />} />
+          <Route path="/elections/explore" element={<ElectionExplorePage />} />
+          <Route path="/pledges" element={<ArchivePledgesPage />} />
+          <Route path="/legislative-work" element={<ArchiveWorkPage />} />
+          <Route path="/legislative-work/votes" element={<ArchiveLegislativeVotesPage />} />
+          <Route path="/justice" element={<ArchiveJusticePage />} />
           <Route path="/elections/events/:eventKey" element={<ElectionEventPage />} />
           {PublicPropertyDisclosuresPage ? <Route path={propertyDisclosuresPath()} element={<PublicPropertyDisclosuresPage />} /> : null}
           <Route path="/elections/races/:raceId" element={<CanonicalRaceRoute />} />

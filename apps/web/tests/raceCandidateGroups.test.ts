@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Translate } from '../src/i18n.tsx';
 import { isActiveCandidacy, isCandidateElected, translateCandidateStatus } from '../src/data/electionI18n.ts';
-import { getCandidateIncumbencyBadge, groupRaceCandidates } from '../src/lib/raceCandidateGroups.ts';
+import { getCandidateIncumbencyBadge, groupRaceCandidates, sortRaceCandidateGroupsByVotes } from '../src/lib/raceCandidateGroups.ts';
 import type { PublicCandidate } from '../src/types/publicViews.ts';
 
 function candidate(overrides: Partial<PublicCandidate>): PublicCandidate {
@@ -199,4 +199,16 @@ test('deduplicates identical incumbency badges on presidential tickets', () => {
   assert.deepEqual(groups[0].incumbencyBadges, [
     { kind: 'seeking_reelection', office: null },
   ]);
+});
+
+test('vote sorting keeps tied ballot order, zero votes before missing and leaves original unchanged',()=>{
+ const groups=groupRaceCandidates([
+  candidate({candidate_id:'missing',person_id:'p1',candidate_no:'1',vote_count:null}),
+  candidate({candidate_id:'tie-a',person_id:'p2',candidate_no:'2',vote_count:12}),
+  candidate({candidate_id:'zero',person_id:'p3',candidate_no:'3',vote_count:0}),
+  candidate({candidate_id:'tie-b',person_id:'p4',candidate_no:'4',vote_count:12}),
+  candidate({candidate_id:'highest',person_id:'p5',candidate_no:'5',vote_count:20}),
+ ],'範例選區');
+ assert.deepEqual(sortRaceCandidateGroupsByVotes(groups).map(g=>g.representative.candidate_id),['highest','tie-a','tie-b','zero','missing']);
+ assert.deepEqual(groups.map(g=>g.representative.candidate_id),['missing','tie-a','zero','tie-b','highest']);
 });

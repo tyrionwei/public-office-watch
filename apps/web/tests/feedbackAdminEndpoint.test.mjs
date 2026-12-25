@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 function fixture({ user = { id: 'verified-admin', is_anonymous: false, app_metadata: { chat_admin: true } }, rpcError = null } = {}) {
   const calls = []; let handler;
-  const source = readFileSync(new URL('../../../supabase/functions/feedback-admin/index.ts', import.meta.url), 'utf8').replace(/^import .*;\n/gmu, '');
+  const source = readFileSync(new URL('../../../supabase/functions/feedback-admin/index.ts', import.meta.url), 'utf8').replace(/^import .*;\r?\n/gmu, '');
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText, {
     Response, Deno: { env: { get: name => name }, serve: value => { handler = value; } },
     createClient(_url, key) { if (key === 'SUPABASE_ANON_KEY') return { auth: { getUser: async () => ({ data: { user }, error: null }) } };

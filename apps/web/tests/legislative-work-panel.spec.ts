@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { startPersonClaimFixture } from './fixtures/person-claim-isolation/server.mjs';
 
+// Each fixture cold-starts an isolated Vite process; keep assertions unchanged.
+test.describe.configure({ timeout: 120_000 });
 let fixture: Awaited<ReturnType<typeof startPersonClaimFixture>>;
 const personId = 'person-example-a';
 const source = 'https://ppg.ly.gov.tw/ppg/sittings/2026111842/details';
 const vote = (title: string) => ({ title, source, choice: 'yes', meeting: 8 });
 const empty = { attendance: [], votes: [], consentVotes: [], oral: [], written: [] };
-const profile = {
+const profile = { attendanceThroughSitting: 8,
   term: 11, personId, name: '測試人物',
   tenure: { start: '2024-02-01', end: null, source },
   sessions: {

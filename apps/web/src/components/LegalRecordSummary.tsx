@@ -26,8 +26,8 @@ export function LegalRecordSummary({ legal, classification, documentStatus }: Pr
           <dd className="mt-1 text-sm text-white">{t(legal.action === 'revised' ? 'person.legal.revised' : 'person.legal.dismissed')}</dd>
         </div> : null}
         {display.showResult && classification ? <div className="sm:col-span-2">
-          <dt className="text-xs text-slate-400">{t('person.legal.result')}</dt>
-          <dd className="mt-1 text-sm font-semibold text-white">{t(`person.legal.result.${classification.result}`)}</dd>
+          <dt className="text-xs text-slate-400">{t(legal.historical ? 'person.legal.historicalResult' : 'person.legal.result')}</dt>
+          <dd className="mt-1 text-sm font-semibold text-white">{legal.historicalFirstInstance && classification.result === 'guilty' ? t('person.legal.historicalFirstGuilty') : legal.scopedHistoricalResult === 'mixed' && legal.historicalFinalityConfirmed ? t('person.legal.historicalMixedFinal') : t(`person.legal.result.${classification.result}`)}</dd>
         </div> : null}
         {display.showSentence ? <div className="sm:col-span-2">
           <dt className="text-xs text-slate-400">{t('person.legal.sentence')}</dt>
@@ -37,7 +37,7 @@ export function LegalRecordSummary({ legal, classification, documentStatus }: Pr
         </div> : null}
       </dl>
       {display.notice ? <p data-legal-summary-notice className="text-xs leading-6 text-slate-400">
-        {t(display.notice === 'legacy' ? 'person.legal.mainPending' : 'person.legal.linkPending')}
+        {t(display.notice === 'historicalFinal' ? 'person.legal.historicalFinalScope' : display.notice === 'historical' ? 'person.legal.historicalScope' : display.notice === 'legacy' ? 'person.legal.mainPending' : 'person.legal.linkPending')}
       </p> : null}
       {legal.basis ? <div data-legal-prior-basis className="space-y-2 border-l-2 border-line pl-3 text-xs leading-6 text-slate-300">
         <p>{t('person.legal.upheldBasis')}</p>
@@ -48,7 +48,7 @@ export function LegalRecordSummary({ legal, classification, documentStatus }: Pr
       </div> : null}
       {legal.notes.length ? <p className="text-sm leading-6 text-slate-300">{legal.notes.join('；')}</p> : null}
       {display.showDate ? <p className="text-xs text-slate-400">{t('person.legal.judgmentDate')}：{legal.judgmentDate}</p> : null}
-      {legal.showNarrative ? <p className="whitespace-pre-line text-sm leading-6 text-slate-200">{legal.narrative || t('person.noContent')}</p> : null}
+      {legal.showNarrative ? <div>{legal.historical ? <p className="text-xs text-slate-400">{t('person.legal.historicalSummary')}</p> : null}<p className="whitespace-pre-line text-sm leading-6 text-slate-200">{legal.narrative || t('person.noContent')}</p></div> : null}
       {legal.basis ? <p className="text-xs leading-6 text-slate-400">{t('person.legal.recordScope')}</p> : null}
     </div>
   );

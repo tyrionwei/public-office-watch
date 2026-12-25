@@ -38,7 +38,7 @@ test('mobile personal view keeps the saved district, 2026 archive, and a distinc
     localStorage.setItem('public-office-watch-language', 'en');
   }, preferredArea);
   await page.clock.setFixedTime(new Date('2026-11-28T07:59:00Z'));
-  await page.goto('/');
+  await page.goto('/elections/explore');
   await expect(page.locator('[data-mobile-my-election]').getByText('NEXT VOTE', { exact: true })).toBeVisible();
   await page.clock.setFixedTime(new Date('2026-11-28T08:00:00Z'));
   await page.reload();

@@ -56,6 +56,9 @@ function routeMetadata(pathname: string, language: 'zh-TW' | 'en', t: ReturnType
   const segments = pathname.split('/').filter(Boolean);
   const isEnglish = language === 'en';
 
+  const archiveTitles:Record<string,[string,string,string,string]> = {pledges:['政見追蹤','Campaign pledges','比較官方公報政見與原始資料。','Compare official campaign pledges and sources.'],'legislative-work':['公職工作紀錄','Public office work','查看立委出席、表決及質詢。','Review legislative attendance, votes and questions.'],justice:['司法紀錄','Judicial records','查詢已審核公開法院紀錄。','Explore reviewed public court records.'],'elections/explore':['我的選區','My electoral area','查看選區與投票資訊。','Explore electoral districts and voting information.']};
+  const archive=archiveTitles[segments.join('/')];
+  if(archive)return {title:isEnglish?archive[1]:archive[0],description:isEnglish?archive[3]:archive[2]};
   if (segments.length === 1 && segments[0] === 'asset-disclosures' && import.meta.env.VITE_ENABLE_PUBLIC_ASSET_DISCLOSURES === 'true') {
     return {
       title: isEnglish ? 'Candidate asset disclosures' : '候選人財產申報',

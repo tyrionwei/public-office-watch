@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
@@ -72,7 +73,7 @@ test('malformed UTF-8, stream errors and invalid JSON remain controlled client e
 
 function devFixture() {
   const env = Object.fromEntries(['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'TURNSTILE_SECRET_KEY', 'PARTICIPATION_CLEARANCE_KEY', 'PARTICIPATION_PROXY_HMAC_KEY', 'PARTICIPATION_IP_HMAC_KEY'].map((key) => [key, 'fixture-only']));
-  const file = new URL('../build/participationDevProxy.ts', import.meta.url).pathname;
+  const file = fileURLToPath(new URL('../build/participationDevProxy.ts', import.meta.url));
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true } }).outputText;
   const module = { exports: {} };
   vm.runInNewContext(code, {

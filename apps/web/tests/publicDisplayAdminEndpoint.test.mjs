@@ -14,7 +14,7 @@ function fixture({ user = { id: 'actual-admin', is_anonymous: false, app_metadat
     rpc(name, args) { calls.push({ name, args }); return { single: async () => ({ data: row, error: rpcError }) }; },
   };
   const source = readFileSync(new URL('../../../supabase/functions/update-admin/index.ts', import.meta.url), 'utf8')
-    .replace(/^import .*;\n/gmu, '');
+    .replace(/^import .*;\r?\n/gmu, '');
   vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText,
     { ...validators, Response, console, Deno: { env: { get: name => name }, serve: value => { handler = value; } },
       createClient(_url, key) {

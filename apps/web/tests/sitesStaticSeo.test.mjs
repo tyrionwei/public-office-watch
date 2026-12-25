@@ -446,3 +446,5 @@ test('asset disclosure direct route is served only for the validated build marke
     else assert.match(body, /noindex/);
   }
 });
+
+test('archive routes return HTTP 200 with canonical topic metadata and sitemap entries',()=>{for(const [route,title] of [['/pledges','政見追蹤'],['/legislative-work','公職工作紀錄'],['/justice','司法紀錄'],['/elections/explore','我的選區']]){assert.equal(documentResponseStatus(route),200);assert.equal(documentMetadata(route).title,title);assert.ok(sitemapXml('https://pow4vote.org').includes('https://pow4vote.org'+route));}assert.equal(documentResponseStatus('/justice/nonexistent'),404);});

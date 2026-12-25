@@ -276,7 +276,7 @@ function visibleMessageBody(message: ChatMessage, text: ChatCopy) {
   return message.body ?? text.hiddenMessage;
 }
 
-export function GlobalChatWidget() {
+export function GlobalChatWidget({ suppressAutoNudge = false }: { suppressAutoNudge?: boolean }) {
   const { language } = useI18n();
   const text = copy[language];
   const [status, setStatus] = useState<ChatStatus | null | undefined>(undefined);
@@ -373,6 +373,10 @@ export function GlobalChatWidget() {
   }, []);
 
   useEffect(() => {
+    if (suppressAutoNudge) {
+      setIsNudgeVisible(false);
+      return undefined;
+    }
     if (isOpen || wasChatNudgeSeenRecently()) return undefined;
     let active = true;
     const timer = window.setTimeout(() => {
@@ -384,16 +388,16 @@ export function GlobalChatWidget() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [ensureChatStatus, isOpen]);
+  }, [ensureChatStatus, isOpen, suppressAutoNudge]);
 
   useEffect(() => {
-    if (!isNudgeVisible || isNudgePaused || isOpen) return undefined;
+    if (suppressAutoNudge || !isNudgeVisible || isNudgePaused || isOpen) return undefined;
     const timer = window.setTimeout(() => {
       rememberChatNudge();
       setIsNudgeVisible(false);
     }, chatNudgeDurationMs);
     return () => window.clearTimeout(timer);
-  }, [isNudgePaused, isNudgeVisible, isOpen]);
+  }, [isNudgePaused, isNudgeVisible, isOpen, suppressAutoNudge]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -808,7 +812,7 @@ export function GlobalChatWidget() {
           }}
           data-chat-launcher
         >
-          {isNudgeVisible ? (
+          {isNudgeVisible && !suppressAutoNudge ? (
             <aside
               className="pixel-corners absolute bottom-full right-0 mb-3 w-[min(18rem,calc(100vw-2rem))] border border-accent/60 bg-panel p-4 pr-10 text-left shadow-[5px_5px_0_rgba(34,211,238,0.16)]"
               aria-live="polite"

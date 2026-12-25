@@ -1,6 +1,6 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { PixelFrame } from '../components/PixelFrame';
 import { pickPersonCandidateSprite } from '../data/defaultCharacterAssets';
@@ -175,6 +175,15 @@ function KeywordFilter({
 export function PeoplePage() {
   const { t, language } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
+  const feedbackMode = searchParams.get('feedback') === '1';
+  const navigationType = useNavigationType();
+  const { state, key: locationKey } = useLocation();
+  const feedbackHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (feedbackMode && state?.openFeedbackPicker === true && navigationType !== 'POP') {
+      feedbackHeading.current?.focus({ preventScroll: true });
+    }
+  }, [feedbackMode, navigationType, state, locationKey]);
   const filters = getFilters(searchParams);
   const { party, query, regionId, role, status } = filters;
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
@@ -299,7 +308,14 @@ export function PeoplePage() {
 
   return (
     <AppShell>
-      <header className="archive-page-heading archive-secondary-heading"><p className="text-xs text-accent">ARCHIVE / PEOPLE</p><h1>{t('people.title')}</h1></header>
+      <header className="archive-page-heading archive-secondary-heading"><p className="text-xs text-accent">ARCHIVE / PEOPLE</p><h1 ref={feedbackHeading} tabIndex={feedbackMode ? -1 : undefined}>{feedbackMode ? (language === 'en' ? 'Feedback' : '回饋') : t('people.title')}</h1></header>
+      {feedbackMode && (
+        <section data-feedback-person-picker aria-label={language === 'en' ? 'Choose a person for feedback' : '選擇回饋人物'} className="mb-3 rounded border border-accent/50 bg-panel/70 px-4 py-3 text-sm text-fg">
+          <p className="font-semibold">{language === 'en' ? 'Choose the person whose information you want to add or correct.' : '請選擇要補充資料或回報問題的人物。'}</p>
+          <p className="mt-1 text-slate-300">{language === 'en' ? 'Search by name, then select a result to open the existing feedback form.' : '可先搜尋姓名，點選人物後即可開啟原本的回饋表單。'}</p>
+          <p className="mt-2 text-xs text-slate-400">{language === 'en' ? 'Other questions about the site: ' : '其他站務問題：'}<a className="text-accent underline" href="mailto:support@pow4vote.org">{language === 'en' ? 'email support' : '電子郵件聯絡'}</a></p>
+        </section>
+      )}
       <div className="archive-people-directory grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="space-y-3">
           <PixelFrame className="max-lg:p-3">
@@ -327,7 +343,7 @@ export function PeoplePage() {
               </div>
 
               <Link
-                to={peoplePath()}
+                to={feedbackMode ? peoplePath({ feedback: '1' }) : peoplePath()}
                 className={`pixel-corners border border-line/70 bg-bg/35 px-3 py-2 text-center text-sm text-slate-300 hover:border-accent/55 hover:text-white ${advancedFiltersOpen || activeFilterItems.length > 0 ? 'block' : 'hidden lg:block'}`}
               >
                 {t('common.clearFilters')}
@@ -409,7 +425,7 @@ export function PeoplePage() {
                   return (
                     <Link
                       key={person.person_id}
-                      to={personPath(person.person_id)}
+                      to={personPath(person.person_id) + (feedbackMode ? '#person-feedback' : '')}
                       className="archive-person-row grid grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 transition hover:bg-accent/8 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent/35 lg:grid-cols-[56px_minmax(140px,1fr)_minmax(110px,0.7fr)_minmax(105px,0.75fr)_minmax(120px,0.8fr)_80px] lg:items-center lg:py-3"
                     >
                       <div aria-hidden="true" className="archive-people-portrait relative grid h-[4rem] w-[3.5rem] place-items-center rounded bg-panelAlt/35">

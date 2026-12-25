@@ -176,7 +176,7 @@ function AppRoutes({
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
-      {publicDataStatus === 'ready' && !isInternalAdminRoute ? <GlobalChatWidget /> : null}
+      {publicDataStatus === 'ready' && !isInternalAdminRoute ? <GlobalChatWidget suppressAutoNudge={location.pathname === homePath()} /> : null}
     </>
   );
 }

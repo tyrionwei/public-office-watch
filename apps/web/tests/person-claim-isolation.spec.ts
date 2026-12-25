@@ -3,7 +3,8 @@ import { FIXTURE_STARTUP_TIMEOUT_MS } from './fixtures/fixture-startup.mjs';
 import { gotoFixturePage } from './fixtures/fixture-navigation';
 import { startPersonClaimFixture } from './fixtures/person-claim-isolation/server.mjs';
 let fixture: Awaited<ReturnType<typeof startPersonClaimFixture>>;
-test.beforeAll(async ({}, testInfo) => {
+test.beforeAll(async ({ browserName }, testInfo) => {
+  console.info(`[fixture-startup] browser ${browserName}`);
   testInfo.setTimeout(FIXTURE_STARTUP_TIMEOUT_MS); // This hook only, not the individual test budget.
   const started = performance.now();
   fixture = await startPersonClaimFixture();

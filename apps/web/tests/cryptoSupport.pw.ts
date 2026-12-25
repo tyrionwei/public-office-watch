@@ -8,7 +8,8 @@ let fixture: Awaited<ReturnType<typeof startCryptoSupportFixture>>;
 let externalRequests: string[];
 let pageErrors: string[];
 
-test.beforeAll(async ({}, testInfo) => {
+test.beforeAll(async ({ browserName }, testInfo) => {
+  console.info(`[fixture-startup] browser ${browserName}`);
   testInfo.setTimeout(FIXTURE_STARTUP_TIMEOUT_MS); // This hook only, not the individual test budget.
   const started = performance.now();
   fixture = await startCryptoSupportFixture();

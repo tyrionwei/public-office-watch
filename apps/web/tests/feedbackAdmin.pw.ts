@@ -4,7 +4,8 @@ import { gotoFixturePage } from './fixtures/fixture-navigation';
 import { startFeedbackFixture } from './fixtures/feedback-admin/server.mjs';
 let fixture: Awaited<ReturnType<typeof startFeedbackFixture>>;
 const base = { id: 'test-feedback', person_id: 'person', person_name: '合成測試人物', feedback_kind: 'problem_report', section_key: 'resume', problem_type: 'inaccurate', message: '這是合成測試資料：任職期間可能有誤，附來源請核對。', evidence_url: 'https://example.test/evidence', decision: 'pending', priority: 'normal', work_status: 'pending', management_summary: '', review_note: '', reviewed_by: null, reviewed_at: null, revision: 1, content_version: 1, previous_decision: null, submission_count: 1, created_at: '2026-09-01T00:00:00Z', updated_at: '2026-09-01T00:00:00Z', waiting_since: '2026-09-01T00:00:00Z' };
-test.beforeAll(async ({}, testInfo) => {
+test.beforeAll(async ({ browserName }, testInfo) => {
+  console.info(`[fixture-startup] browser ${browserName}`);
   testInfo.setTimeout(FIXTURE_STARTUP_TIMEOUT_MS); // This hook only, not the individual test budget.
   const started = performance.now();
   fixture = await startFeedbackFixture();

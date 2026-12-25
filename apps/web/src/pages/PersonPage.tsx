@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { CandidateSpriteCreditLink } from '../components/CandidateSpriteCreditLink';
 import { CandidateLifecycle } from '../components/CandidateLifecycle';
 import { AppShell } from '../components/AppShell';
@@ -524,6 +524,7 @@ export function PersonPage() {
   const { language, t } = useI18n();
   const birthDateYearOnly = useBirthDateDisplay();
   const { personId } = useParams();
+  const { hash, key: locationKey } = useLocation();
   const safePersonId = personId ?? '';
   const [loadedPersonId, setLoadedPersonId] = useState<string | null>(null);
   const [failedPersonId, setFailedPersonId] = useState<string | null>(null);
@@ -593,6 +594,16 @@ export function PersonPage() {
   const familyLinksFailed = familyLinkResult?.personId === safePersonId && familyLinkResult.failed;
   const profile = loading ? null : publicDataProvider.getPersonProfile(safePersonId);
   const person = profile?.person ?? null;
+  const feedbackPersonId = person?.person_id;
+  useEffect(() => {
+    if (!feedbackPersonId || hash !== '#person-feedback') return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById('person-feedback');
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [feedbackPersonId, hash, locationKey]);
   const partyOffices = profile?.party_affiliations.filter((affiliation) => affiliation.role_context === 'party_officer' && affiliation.is_current) ?? [];
   const partyAffiliations = profile ? getPartyChangeAffiliations(profile.party_affiliations, person?.party) : [];
   const theme = partyTheme[toPartyThemeKey(person?.party)];
@@ -676,7 +687,7 @@ export function PersonPage() {
   }
 
   return (
-    <AppShell>
+    <AppShell feedbackPersonId={feedbackPersonId}>
       <PixelFrame
         className="archive-profile-frame"
         title={t('person.frameTitle')}

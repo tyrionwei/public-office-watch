@@ -9,13 +9,14 @@ import { useVotingRegion } from '../votingRegion';
 
 type AppShellProps = PropsWithChildren<{
   headerRight?: ReactNode;
+  feedbackPersonId?: string;
   archiveLanding?: boolean;
   ticker?: ComponentProps<typeof NextEventTicker>;
   tickerMobileHidden?: boolean;
   showDesktopVotingRegion?: boolean;
 }>;
 
-export function AppShell({ headerRight, ticker, tickerMobileHidden = false, showDesktopVotingRegion = false, archiveLanding = false, children }: AppShellProps) {
+export function AppShell({ headerRight, feedbackPersonId, ticker, tickerMobileHidden = false, showDesktopVotingRegion = false, archiveLanding = false, children }: AppShellProps) {
   const [mobilePanel, setMobilePanel] = useState<MobilePanel>(null);
   const {pathname}=useLocation();
   const { editorOpen: votingRegionEditorOpen, setEditorOpen: setVotingRegionEditorOpen, openPanel, panel } = useVotingRegion();
@@ -29,7 +30,7 @@ export function AppShell({ headerRight, ticker, tickerMobileHidden = false, show
       </div>
 
       <div aria-hidden={mobilePanel!==null?true:undefined} ref={node=>{if(node)node.inert=mobilePanel!==null}} className={archiveLanding ? "relative w-full pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : "relative w-full pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-4"}>
-        <AppHeader rightSlot={headerRight} />
+        <AppHeader rightSlot={headerRight} feedbackPersonId={feedbackPersonId} />
 
         {(/^\/elections\/explore\/?$/.test(pathname) || votingRegionEditorOpen) && <MobileVotingRegion
           editorOpen={votingRegionEditorOpen}

@@ -144,7 +144,7 @@ export function PersonFeedbackPanel({
   }
 
   return (
-    <div id="person-feedback" className="scroll-mt-4">
+    <div id="person-feedback" tabIndex={-1} className="scroll-mt-4">
       <SectionPanel title={t('personFeedback.title')} eyebrow={t('personFeedback.eyebrow')}>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 pb-4">

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveCurrentPledgeCandidate} from '../src/lib/archivePledgeCurrentCandidate.ts';
+import {resolveCurrentPledgeCandidate,resolvePledgeProfileLink} from '../src/lib/archivePledgeCurrentCandidate.ts';
 import type {PublicCandidate} from '../src/types/publicViews';
 const race='test-race',person='12345678-1234-1234-1234-123456789abc',row={name:'甲乙',ballot:2};
 const base={race_id:race,person_id:person,person_name:'甲乙',candidate_no:'2',election_year:2026,vote_count:5000,is_elected:true,election_result:'elected',candidacy_status:'qualified'} as PublicCandidate;
@@ -27,4 +27,16 @@ test('fails closed on malformed official vote/identity or duplicate ballot',()=>
  assert.equal(resolveCurrentPledgeCandidate(row,race,[base],{...actual,rows:[actual.rows[0],actual.rows[0]]}),null);
  assert.equal(resolveCurrentPledgeCandidate({...row,name:''},race,[{...base,person_name:' '}],{...actual,rows:[[2,'\t',5000,10,true]]}),null);
  assert.equal(resolveCurrentPledgeCandidate({...row,name:'',personId:person},race,[{...base,person_name:' '}],{...actual,rows:[[2,'\t',5000,10,true]]}),null);
+});
+test('published pledge links never claim a current candidacy from a static map alone',()=>{
+ const current={mode:'published' as const,staticPersonId:person,staticSynced:true,verifiedCurrentPersonId:null};
+ assert.deepEqual(resolvePledgeProfileLink(current),{personId:null,currentCandidacy:false});
+ assert.deepEqual(resolvePledgeProfileLink({...current,verifiedCurrentPersonId:person}),{personId:person,currentCandidacy:true});
+ assert.deepEqual(resolvePledgeProfileLink({...current,verifiedCurrentPersonId:'99999999-1234-1234-1234-123456789abc'}),{personId:null,currentCandidacy:false});
+ const historical={...current,staticSynced:false,historicalPersonId:person};
+ assert.deepEqual(resolvePledgeProfileLink(historical),{personId:person,currentCandidacy:false});
+ assert.deepEqual(resolvePledgeProfileLink({...historical,verifiedCurrentPersonId:person}),{personId:person,currentCandidacy:true});
+ assert.deepEqual(resolvePledgeProfileLink({...historical,verifiedCurrentPersonId:'99999999-1234-1234-1234-123456789abc'}),{personId:person,currentCandidacy:false});
+ assert.deepEqual(resolvePledgeProfileLink({...current,mode:'mock'}),{personId:person,currentCandidacy:true});
+ assert.deepEqual(resolvePledgeProfileLink({mode:'published',staticSynced:false,verifiedCurrentPersonId:person}),{personId:person,currentCandidacy:true});
 });

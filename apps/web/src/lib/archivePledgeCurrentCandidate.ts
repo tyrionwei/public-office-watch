@@ -18,3 +18,14 @@ export function resolveCurrentPledgeCandidate(row:ExpectedPledge,raceId:string,c
  if(row.personId&&c.person_id!==row.personId)return null;
  return c.person_id;
 }
+/** Static source maps are identity evidence, not proof that a candidacy
+ * already exists in the current published database. Only a live verified
+ * public candidacy may receive the current-election link in published mode. */
+export function resolvePledgeProfileLink(input:{
+ mode:'mock'|'published';staticPersonId?:string;historicalPersonId?:string;
+ staticSynced:boolean;verifiedCurrentPersonId:string|null;
+}):{personId:string|null;currentCandidacy:boolean} {
+ if(input.mode==='mock')return {personId:input.staticPersonId??null,currentCandidacy:input.staticSynced&&Boolean(input.staticPersonId)};
+ if(input.verifiedCurrentPersonId&&(!input.staticPersonId||input.verifiedCurrentPersonId===input.staticPersonId))return {personId:input.verifiedCurrentPersonId,currentCandidacy:true};
+ return {personId:input.historicalPersonId??null,currentCandidacy:false};
+}

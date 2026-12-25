@@ -24,6 +24,7 @@ test.beforeEach(async ({ page }) => { fixture.reset(); errors = []; external = [
 test.afterEach(() => { expect(errors).toEqual([]); expect(external).toEqual([]); });
 
 test('admin keyboard toggle persists across browsers and restores full date without changing claims', async ({ page, browser }, testInfo) => {
+  test.setTimeout(120_000); // Multiple cold Vite pages and the separate browser context must finish within this bounded test.
   await page.goto(fixture.origin + '/?page=admin');
   const toggle = page.getByRole('switch', { name: '僅顯示出生年份' });
   await expect(toggle).not.toBeChecked();

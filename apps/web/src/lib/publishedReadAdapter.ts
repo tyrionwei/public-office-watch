@@ -1,4 +1,4 @@
-import type { PublicJudicialDirectoryRow } from './publicDataProvider';
+import type { PublicJudicialDirectoryRow, PublicJudicialPersonDirectoryRow, PublicJudicialPersonRecordRef } from './publicDataProvider';
 import type { PollingPlace } from '../types/pollingPlace';
 import type { CandidateLifecycleEvent } from '../types/candidateLifecycle';
 import type { PublicCandidateAssetDocument, PublicPersonFamilyLink } from '../types/publicViews';
@@ -776,6 +776,8 @@ export type PublishedReadAdapter = {
   loadPartyPeopleStatistics(partyName: string): Promise<PublicPartyPeopleStatisticRow[]>;
   loadPartyLegalStatistics(partyName: string): Promise<PublicPartyLegalStatistics>;
   loadJudicialDirectory?(query:string,page:number,pageSize:number):Promise<PublicJudicialDirectoryRow[]>;
+  loadJudicialPeopleDirectory?(query:string,page:number,pageSize:number):Promise<PublicJudicialPersonDirectoryRow[]>;
+  loadJudicialPersonRecords?(personId:string):Promise<PublicJudicialPersonRecordRef[]>;
   loadPersonProfiles(personIds: string[]): Promise<PublishedPersonProfileRows>;
   search(query: string): Promise<PublishedSearchResultRow[]>;
 };
@@ -1534,6 +1536,39 @@ export function createPublishedReadAdapter(client: PublishedSchemaClient): Publi
       const response=await client.schema('published').rpc<PublicJudicialDirectoryRow>('judicial_directory_page',{p_query:query.slice(0,120),p_page:page,p_page_size:size});
       const rows=getBoundedRowsOrThrow(response,'Published judicial directory',size+1);
       for(const row of rows){if(!/^[a-f0-9-]{36}$/i.test(row.person_id)||!/^[a-f0-9-]{36}$/i.test(row.claim_id)||typeof row.person_name!=='string'||!/^https:\/\/(?:[a-z0-9-]+\.)*judicial\.gov\.tw(?:[/?#]|$)/i.test(row.source_url))throw Error('Invalid public judicial directory response');}
+      return rows;
+    },
+    async loadJudicialPeopleDirectory(query,page,pageSize) {
+      const size=Math.max(1,Math.min(48,Math.trunc(pageSize)));
+      const queryText=Array.from(query.trim()).slice(0,120).join('');
+      const response=await client.schema('published').rpc<PublicJudicialPersonDirectoryRow>('judicial_people_directory_page',{p_query:queryText,p_page:Math.max(1,Math.min(400,Math.trunc(page)||1)),p_page_size:size});
+      const rows=getBoundedRowsOrThrow(response,'Published judicial people directory',size+1);
+      const ids=new Set<string>();
+      const first=rows[0];
+      const validDate=(value:unknown)=>{
+        if(value===null)return true;
+        if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+        const [year,month,day]=value.split('-').map(Number);
+        if(year<1||month<1||month>12||day<1)return false;
+        const days=[31,year%400===0||year%4===0&&year%100!==0?29:28,31,30,31,30,31,31,30,31,30,31];
+        return day<=days[month-1];
+      };
+      for(const row of rows){
+        if(typeof row.person_id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(row.person_id)||typeof row.person_name!=='string'||!row.person_name.trim()||!Number.isSafeInteger(row.record_count)||row.record_count<1||row.record_count>PERSON_CLAIM_LIMIT||!Number.isSafeInteger(row.matched_count)||row.matched_count<1||row.matched_count>row.record_count||!Number.isSafeInteger(row.total_people)||row.total_people<rows.length||!Number.isSafeInteger(row.total_matching_records)||row.total_matching_records<row.total_people||row.total_people!==first.total_people||row.total_matching_records!==first.total_matching_records||!validDate(row.latest_judgment_date)||row.matched_count>row.total_matching_records||(!queryText&&row.matched_count!==row.record_count)||ids.has(row.person_id.toLowerCase()))throw Error('Invalid public judicial people directory response');
+        ids.add(row.person_id.toLowerCase());
+      }
+      if(first&&rows.reduce((n,row)=>n+row.matched_count,0)+(first.total_people-rows.length)>first.total_matching_records)throw Error('Invalid public judicial people directory response');
+      return rows;
+    },
+    async loadJudicialPersonRecords(personId) {
+      if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(personId))throw Error('Invalid judicial person ID');
+      const response=await client.schema('published').rpc<PublicJudicialPersonRecordRef>('judicial_person_records_for',{p_person_id:personId});
+      const rows=getBoundedRowsOrThrow(response,'Published judicial person records',PERSON_CLAIM_LIMIT);
+      const ids=new Set<string>();
+      for(const row of rows){
+        if(typeof row.claim_id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(row.claim_id)||typeof row.person_id!=='string'||row.person_id.toLowerCase()!==personId.toLowerCase()||typeof row.source_url!=='string'||!/^https:\/\/(?:[a-z0-9-]+\.)*judicial\.gov\.tw(?:[/?#]|$)/i.test(row.source_url)||ids.has(row.claim_id.toLowerCase()))throw Error('Invalid judicial person record reference');
+        ids.add(row.claim_id.toLowerCase());
+      }
       return rows;
     },
     async loadPersonProfiles(rawPersonIds) {

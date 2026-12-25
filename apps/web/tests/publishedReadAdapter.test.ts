@@ -1393,3 +1393,42 @@ test('family link RPC errors and 401-row responses remain explicit failures', as
   } });
   await assert.rejects(() => createPublishedReadAdapter(excessive.client).loadPersonFamilyLinks(['person-1']), /Published person family links exceeded the 400-row batch limit/u);
 });
+
+test('judicial people directory uses bounded published RPC and accepts distinct same-name identities', async () => {
+  const row = { person_id:'00000000-0000-0000-0000-000000000001',person_name:'合成同名',record_count:2,matched_count:1,latest_judgment_date:'2026-01-01',total_people:2,total_matching_records:2 };
+  const other = {...row,person_id:'00000000-0000-0000-0000-000000000002',record_count:1,latest_judgment_date:null};
+  const fake=createFakeClient({'rpc:judicial_people_directory_page':{data:[row,other],error:null,count:null}});
+  const adapter=createPublishedReadAdapter(fake.client);
+  assert.deepEqual(await adapter.loadJudicialPeopleDirectory!('CASE-B',1,500),[row,other]);
+  assert.deepEqual(fake.calls,[['schema','published'],['rpc','judicial_people_directory_page',{p_query:'CASE-B',p_page:1,p_page_size:48}]]);
+});
+
+test('judicial people directory rejects invalid or duplicated person rows rather than showing partial counts', async () => {
+  const row={person_id:'00000000-0000-0000-0000-000000000001',person_name:'合成測試',record_count:1,matched_count:1,latest_judgment_date:null,total_people:2,total_matching_records:2};
+  for(const rows of [[row,row],[{...row,record_count:0}],[{...row,matched_count:3}],[{...row,matched_count:0}],[{...row,person_name:''}],[{...row,person_id:'invalid'}],[{...row,latest_judgment_date:'unknown'}],[row,{...row,person_id:'00000000-0000-0000-0000-000000000002',total_people:3}]]){
+    const fake=createFakeClient({'rpc:judicial_people_directory_page':{data:rows,error:null,count:null}});
+    const adapter=createPublishedReadAdapter(fake.client);
+    await assert.rejects(adapter.loadJudicialPeopleDirectory!('',1,24),/Invalid public judicial people directory response/);
+  }
+  const fake=createFakeClient({'rpc:judicial_people_directory_page':{data:null,error:{message:'fixture error'},count:null}});
+  await assert.rejects(createPublishedReadAdapter(fake.client).loadJudicialPeopleDirectory!('',1,24),/fixture error/);
+});
+
+test('judicial person record references reject mismatched person, source and duplicate claims',async()=>{
+ const personId='00000000-0000-0000-0000-000000000001',claimId='00000000-0000-0000-0000-000000000011';
+ const row={claim_id:claimId,person_id:personId,source_url:'https://judgment.judicial.gov.tw/fixture/one'};
+ const fake=createFakeClient({'rpc:judicial_person_records_for':{data:[row],error:null,count:null}});
+ assert.deepEqual(await createPublishedReadAdapter(fake.client).loadJudicialPersonRecords!(personId),[row]);
+ assert.deepEqual(fake.calls,[['schema','published'],['rpc','judicial_person_records_for',{p_person_id:personId}]]);
+ for(const rows of [[row,row],[{...row,person_id:'00000000-0000-0000-0000-000000000002'}],[{...row,source_url:'https://judgment.judicial.gov.tw:443/fixture/one'}],[{...row,source_url:'https://judicial.gov.tw.example.invalid/fixture'}],[{...row,claim_id:'not-a-uuid'}]]){
+  const invalid=createFakeClient({'rpc:judicial_person_records_for':{data:rows,error:null,count:null}});
+  await assert.rejects(createPublishedReadAdapter(invalid.client).loadJudicialPersonRecords!(personId),/Invalid judicial person record reference/);
+ }
+});
+test('judicial people directory rejects impossible totals and invalid calendar date',async()=>{
+ const row={person_id:'00000000-0000-0000-0000-000000000001',person_name:'合成',record_count:5,matched_count:5,latest_judgment_date:'2026-01-01',total_people:1,total_matching_records:1};
+ for(const candidate of [row,{...row,total_matching_records:5,latest_judgment_date:'2026-02-30'}]){
+  const invalid=createFakeClient({'rpc:judicial_people_directory_page':{data:[candidate],error:null,count:null}});
+  await assert.rejects(createPublishedReadAdapter(invalid.client).loadJudicialPeopleDirectory!('',1,24),/Invalid public judicial people directory response/);
+ }
+});

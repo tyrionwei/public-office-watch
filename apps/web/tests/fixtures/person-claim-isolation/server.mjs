@@ -4,6 +4,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import react from '@vitejs/plugin-react';
+import { warmFixtureTransforms } from '../fixture-startup.mjs';
 
 export async function startPersonClaimFixture(extraPlugins=[]) {
   const web = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -47,6 +48,7 @@ export async function startPersonClaimFixture(extraPlugins=[]) {
   }
   return {
     origin: `http://127.0.0.1:${server.httpServer.address().port}`,
+    warmup: () => warmFixtureTransforms(server, 'person-claim-isolation', ['/src/main.tsx', '/src/index.css', '/src/styles/archive.css', '/src/pages/ArchiveHomePage.tsx', '/src/pages/PersonPage.tsx']),
     async close() { await server.close(); await rm(out, { recursive: true, force: true }); },
   };
 }

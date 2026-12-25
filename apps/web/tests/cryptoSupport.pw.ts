@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { FIXTURE_STARTUP_TIMEOUT_MS } from './fixtures/fixture-startup.mjs';
+import { gotoFixturePage } from './fixtures/fixture-navigation';
 import jsQR from 'jsqr';
 import { startCryptoSupportFixture } from './fixtures/crypto-support/server.mjs';
 
@@ -6,7 +8,13 @@ let fixture: Awaited<ReturnType<typeof startCryptoSupportFixture>>;
 let externalRequests: string[];
 let pageErrors: string[];
 
-test.beforeAll(async () => { fixture = await startCryptoSupportFixture(); });
+test.beforeAll(async ({}, testInfo) => {
+  testInfo.setTimeout(FIXTURE_STARTUP_TIMEOUT_MS); // This hook only, not the individual test budget.
+  const started = performance.now();
+  fixture = await startCryptoSupportFixture();
+  console.info('[fixture-startup] crypto-support listen '+Math.round(performance.now()-started)+'ms');
+  await fixture.warmup();
+});
 test.afterAll(async () => { await fixture?.close(); });
 test.beforeEach(async ({ page }) => {
   externalRequests = [];
@@ -44,7 +52,7 @@ async function decodedQr(page: import('@playwright/test').Page) {
 }
 
 test('zero configured networks shows preparation only', async ({ page }) => {
-  await page.goto(fixture.origin + '/?networks=0');
+  await gotoFixturePage(page, fixture.origin + '/?networks=0');
   await expect(page.getByText('USDT 支持方式準備中，開放後會更新於本頁。', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '送出留言', exact: true })).toHaveCount(0);
   await expect(page.getByRole('textbox')).toHaveCount(0);
@@ -52,12 +60,12 @@ test('zero configured networks shows preparation only', async ({ page }) => {
 
 test('English empty state uses the translated copy', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('public-office-watch-language', 'en'));
-  await page.goto(fixture.origin + '/?networks=0');
+  await gotoFixturePage(page, fixture.origin + '/?networks=0');
   await expect(page.getByText('USDT support is being prepared. This page will be updated when it opens.', { exact: true })).toBeVisible();
 });
 
 test('one network selects its complete address, QR code, and copy action', async ({ page }) => {
-  await page.goto(fixture.origin + '/?networks=1');
+  await gotoFixturePage(page, fixture.origin + '/?networks=1');
   const address = '0x1234567890abcdef1234567890ABCDEF12345678';
   await expect(page.getByLabel('本站收款地址', { exact: true })).toHaveValue(address);
   await expect(page.getByLabel('轉帳網路', { exact: true })).toBeDisabled();
@@ -73,7 +81,7 @@ test('network switch replaces address, QR code, and form target', async ({ page 
     writes.push(route.request().postDataJSON());
     await route.fulfill({ json: { id: '4d4a9d0a-cd07-4fea-9240-3073d7e5c123' } });
   });
-  await page.goto(fixture.origin + '/?networks=2');
+  await gotoFixturePage(page, fixture.origin + '/?networks=2');
   await page.getByLabel('轉帳網路', { exact: true }).selectOption('tron');
   const address = 'TQ9e5fR5D5V3HhQGQxA8t2L9WZQJdo5y1A';
   await expect(page.getByLabel('本站收款地址', { exact: true })).toHaveValue(address);
@@ -89,7 +97,7 @@ test('network switch replaces address, QR code, and form target', async ({ page 
 test('rejects malformed and receiving-address references before sending', async ({ page }) => {
   let writes = 0;
   await page.route('**/api/participation/support', route => { writes += 1; return route.fulfill({ json: { id: '4d4a9d0a-cd07-4fea-9240-3073d7e5c123' } }); });
-  await page.goto(fixture.origin + '/?networks=1');
+  await gotoFixturePage(page, fixture.origin + '/?networks=1');
   const reference = page.getByLabel('交易編號或付款錢包地址', { exact: true });
   await reference.fill('0x1234');
   await page.getByRole('button', { name: '送出留言', exact: true }).click();
@@ -108,7 +116,7 @@ test('failed submission keeps fields and retry retains request ID', async ({ pag
     attempt += 1;
     await route.fulfill(attempt === 1 ? { status: 503, json: { error: 'SUPPORT_UNAVAILABLE' } } : { json: { id: '4d4a9d0a-cd07-4fea-9240-3073d7e5c123' } });
   });
-  await page.goto(fixture.origin + '/?networks=1');
+  await gotoFixturePage(page, fixture.origin + '/?networks=1');
   const reference = page.getByLabel('交易編號或付款錢包地址', { exact: true });
   await reference.fill('0x' + 'a'.repeat(64));
   await page.getByLabel('暱稱（選填）', { exact: true }).fill('測試暱稱');
@@ -123,7 +131,7 @@ test('failed submission keeps fields and retry retains request ID', async ({ pag
 
 test('a malformed 200 response keeps form data and never shows success', async ({ page }) => {
   await page.route('**/api/participation/support', route => route.fulfill({ json: { id: 'not-a-server-id' } }));
-  await page.goto(fixture.origin + '/?networks=1');
+  await gotoFixturePage(page, fixture.origin + '/?networks=1');
   const reference = page.getByLabel('交易編號或付款錢包地址', { exact: true });
   await reference.fill('0x' + 'b'.repeat(64));
   await page.getByRole('button', { name: '送出留言', exact: true }).click();
@@ -140,7 +148,7 @@ test('security challenge happens only after the server asks for it', async ({ pa
       ? { status: 403, json: { error: 'PARTICIPATION_CHALLENGE_REQUIRED' } }
       : { json: { id: '4d4a9d0a-cd07-4fea-9240-3073d7e5c123' } });
   });
-  await page.goto(fixture.origin + '/?networks=1');
+  await gotoFixturePage(page, fixture.origin + '/?networks=1');
   await page.getByLabel('交易編號或付款錢包地址', { exact: true }).fill('0x' + 'c'.repeat(64));
   await page.getByRole('button', { name: '送出留言', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('已收到你的留言，謝謝你支持本站！');
@@ -150,7 +158,7 @@ test('security challenge happens only after the server asks for it', async ({ pa
 
 test('clipboard failure leaves complete selectable address and keyboard form access', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('denied'); } } }));
-  await page.goto(fixture.origin + '/?networks=1');
+  await gotoFixturePage(page, fixture.origin + '/?networks=1');
   const address = page.getByLabel('本站收款地址', { exact: true });
   await page.getByRole('button', { name: '複製地址', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('手動');
@@ -172,7 +180,7 @@ test('pending submission disables editing and repeated click while a new message
     if (ids.length === 1) await held;
     await route.fulfill({ json: { id: '4d4a9d0a-cd07-4fea-9240-3073d7e5c123' } });
   });
-  await page.goto(fixture.origin);
+  await gotoFixturePage(page, fixture.origin);
   const reference = page.getByLabel('交易編號或付款錢包地址', { exact: true });
   await reference.fill('0x' + 'b'.repeat(40));
   await page.getByRole('button', { name: '送出留言', exact: true }).click();
@@ -188,7 +196,7 @@ test('pending submission disables editing and repeated click while a new message
 });
 
 for (const theme of ['light', 'dark']) test(`support address and controls remain usable in ${theme} theme`, async ({ page }) => {
-  await page.goto(fixture.origin + '/?networks=2');
+  await gotoFixturePage(page, fixture.origin + '/?networks=2');
   await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
   await expect(page.getByLabel('本站收款地址', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '送出留言', exact: true })).toBeVisible();

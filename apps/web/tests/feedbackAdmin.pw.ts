@@ -1,8 +1,16 @@
 import { expect, test } from '@playwright/test';
+import { FIXTURE_STARTUP_TIMEOUT_MS } from './fixtures/fixture-startup.mjs';
+import { gotoFixturePage } from './fixtures/fixture-navigation';
 import { startFeedbackFixture } from './fixtures/feedback-admin/server.mjs';
 let fixture: Awaited<ReturnType<typeof startFeedbackFixture>>;
 const base = { id: 'test-feedback', person_id: 'person', person_name: '合成測試人物', feedback_kind: 'problem_report', section_key: 'resume', problem_type: 'inaccurate', message: '這是合成測試資料：任職期間可能有誤，附來源請核對。', evidence_url: 'https://example.test/evidence', decision: 'pending', priority: 'normal', work_status: 'pending', management_summary: '', review_note: '', reviewed_by: null, reviewed_at: null, revision: 1, content_version: 1, previous_decision: null, submission_count: 1, created_at: '2026-09-01T00:00:00Z', updated_at: '2026-09-01T00:00:00Z', waiting_since: '2026-09-01T00:00:00Z' };
-test.beforeAll(async () => { fixture = await startFeedbackFixture(); });
+test.beforeAll(async ({}, testInfo) => {
+  testInfo.setTimeout(FIXTURE_STARTUP_TIMEOUT_MS); // This hook only, not the individual test budget.
+  const started = performance.now();
+  fixture = await startFeedbackFixture();
+  console.info('[fixture-startup] feedback-admin listen '+Math.round(performance.now()-started)+'ms');
+  await fixture.warmup();
+});
 test.afterAll(async () => { await fixture?.close(); });
 for (const width of [390, 1280]) test(`four sections, save, reopen, notes and conflicts at ${width}px`, async ({ page }, testInfo) => {
   await page.setViewportSize({ width, height: 900 });
@@ -23,7 +31,7 @@ for (const width of [390, 1280]) test(`four sections, save, reopen, notes and co
     const groups = Object.fromEntries(['pending','priority','normal','rejected'].map(key => [key, { total: key === bucket ? 1 : 0, completed: key === bucket && item.work_status === 'completed' ? 1 : 0, unfinished: key === bucket && item.work_status !== 'completed' ? 1 : 0, oldest_waiting_at: null, page: 1, page_size: 10, items: key === bucket ? [item] : [] }]));
     return route.fulfill({ json: { fetched_at: '2026-09-12T00:00:00Z', groups } });
   });
-  await page.goto(fixture.origin);
+  await gotoFixturePage(page, fixture.origin);
   for (const id of ['pending','priority','normal','rejected']) await expect(page.locator(`#feedback-${id}`)).toBeVisible();
   await page.getByRole('button', { name: '編輯處理', exact: true }).click();
   const dialog = page.getByRole('dialog');
@@ -69,7 +77,7 @@ for (const width of [390, 1280]) test(`four sections, save, reopen, notes and co
 });
 test('signed-out page shows login without feedback reads', async ({ page }) => {
   let requests = 0; await page.route('**/__feedback', route => { requests++; return route.abort(); });
-  await page.goto(fixture.origin + '/?auth=signed-out');
+  await gotoFixturePage(page, fixture.origin + '/?auth=signed-out');
   await expect(page.getByRole('button', { name: '寄送登入連結' })).toBeVisible();
   await expect(page.locator('#feedback-pending')).toHaveCount(0); expect(requests).toBe(0);
 });
@@ -92,7 +100,7 @@ for (const pendingAction of ['detail', 'save', 'conflict-detail', 'history']) te
     if (action === 'save') return route.fulfill({ json: { ...base, revision: 2 } });
     return route.fulfill({ json: { fetched_at: base.created_at, groups: Object.fromEntries(['pending', 'priority', 'normal', 'rejected'].map(key => [key, { total: key === 'pending' ? 1 : 0, completed: 0, unfinished: 1, page: 1, page_size: 10, items: key === 'pending' ? [base] : [] }])) } });
   });
-  await page.goto(fixture.origin);
+  await gotoFixturePage(page, fixture.origin);
   await expect(page.locator('#feedback-pending')).toBeVisible();
   if (pendingAction === 'detail') delay = true;
   await page.getByRole('button', { name: '編輯處理', exact: true }).click();
@@ -131,7 +139,7 @@ for (const [id, sid] of [['another-admin', 'another-session'], ['admin', 'new-se
     if (action === 'detail') { if (delay) { started(); await held; } return route.fulfill({ json: { item: base, history: [], history_total: 30, history_page: 1 } }); }
     return route.fulfill({ json: { fetched_at: base.created_at, groups: Object.fromEntries(['pending', 'priority', 'normal', 'rejected'].map(key => [key, { total: key === 'pending' ? 1 : 0, completed: 0, unfinished: 1, page: 1, page_size: 10, items: key === 'pending' ? [base] : [] }])) } });
   });
-  await page.goto(fixture.origin);
+  await gotoFixturePage(page, fixture.origin);
   await page.getByRole('button', { name: '編輯處理', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('處理備註', { exact: true }).fill('上一個登入的私人草稿');
@@ -158,7 +166,7 @@ test('private support messages render plain text and discard delayed response on
     }
     return route.fulfill({ json: { fetched_at: '2026-09-20T00:00:00Z', groups: Object.fromEntries(['pending','priority','normal','rejected'].map(key => [key, { total: 0, completed: 0, unfinished: 0, oldest_waiting_at: null, page: 1, page_size: 10, items: [] }])) } });
   });
-  await page.goto(fixture.origin);
+  await gotoFixturePage(page, fixture.origin);
   const panel = page.getByRole('region', { name: '支持留言', exact: true });
   await expect(panel.getByText('匿名', { exact: true })).toBeVisible();
   await expect(panel).toContainText('0x' + 'b'.repeat(64));

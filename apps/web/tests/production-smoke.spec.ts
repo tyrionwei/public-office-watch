@@ -80,7 +80,7 @@ test('production routes load real public data without application failures', asy
   expect(homeHeaders['content-security-policy']).toContain("default-src 'self'");
   expect(homeHeaders['strict-transport-security']).toBe('max-age=31536000');
   expect(homeHeaders['permissions-policy']).toBe('camera=(), geolocation=(self), microphone=(), payment=(), usb=()');
-  await expect(page.getByRole('heading', { name: '公職資料觀測站' })).toBeVisible();
+  await expect(page.locator('[data-national-overview]')).toBeVisible();
   const homeApiResponse = await homeApiResponsePromise;
   expect(homeApiResponse.ok()).toBe(true);
   for (let sample = 1; sample < 3; sample += 1) {
@@ -220,6 +220,11 @@ test('production mobile voting area maps a neighborhood without sending it to Su
     window.localStorage.setItem('public-office-watch-chat-nudge-seen-at-v1', String(Date.now()));
   });
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: '深夜檔案室' })).toBeVisible();
+  await page.getByRole('link', { name: '進入選舉與選區', exact: true }).click();
+  await expect(page).toHaveURL(/\/elections$/);
+  await page.getByRole('link', { name: '我的選區／地圖', exact: true }).click();
+  await expect(page).toHaveURL(/\/elections\/explore$/);
 
   const onboarding = page.locator('[data-voting-region-onboarding]');
   await onboarding.getByRole('button', { name: '手動設定戶籍投票地區' }).click();

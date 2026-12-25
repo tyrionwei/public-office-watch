@@ -8,14 +8,15 @@ RETURNS TABLE(payload jsonb)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $function$
 DECLARE
-  ids uuid[];
   result jsonb;
+  discovered_count integer;
   visible_count integer;
   distinct_claim_count integer;
 BEGIN
-  SELECT pg_catalog.array_agg(x.person_id ORDER BY x.person_id) INTO ids
-  FROM (
-    SELECT DISTINCT m.canonical_person_id AS person_id
+  -- One set-based canonical/raw-source lookup, not a global canonical-view scan
+  -- inside each person's judicial reference RPC. Same exact raw discovery gate.
+  WITH candidates AS MATERIALIZED (
+    SELECT DISTINCT c.id AS claim_id,m.canonical_person_id AS person_id,c.source_url
     FROM public.person_claims c
     JOIN public.person_canonical_map m ON m.person_id=c.person_id
     JOIN public.public_people_list_cached p ON p.person_id=m.canonical_person_id
@@ -24,31 +25,27 @@ BEGIN
       AND c.review_status='verified' AND c.visibility='public' AND c.is_public IS TRUE
       AND c.review_score>=70 AND c.confidence_level IN ('A','B')
       AND c.source_url ~* '^https://([a-z0-9-]+\.)*judicial\.gov\.tw([/?#]|$)'
-    ORDER BY m.canonical_person_id
-    LIMIT 501
-  ) x;
-  IF COALESCE(pg_catalog.cardinality(ids),0)>500 THEN
-    RAISE EXCEPTION 'Judicial summary capacity exceeded';
-  END IF;
-  -- Reuse exact reviewed public references and existing public claim projection.
-  -- A single statement snapshot, not independently paged results.
-  WITH requested AS MATERIALIZED (
-    SELECT id FROM pg_catalog.unnest(COALESCE(ids,ARRAY[]::uuid[])) x(id)
-  ), refs AS MATERIALIZED (
-    SELECT v.* FROM requested p CROSS JOIN LATERAL published.judicial_person_records_for(p.id) v
-    LIMIT 2001
-  ), visible_people AS MATERIALIZED (
-    SELECT DISTINCT person_id FROM refs
-    WHERE (SELECT pg_catalog.count(*) FROM refs)<=2000
-      AND NOT EXISTS (SELECT 1 FROM refs r GROUP BY r.person_id HAVING pg_catalog.count(*)>400)
-  ), claims AS MATERIALIZED (
-    SELECT DISTINCT v.claim_id,v.person_id,v.claim_type,v.claim_value,v.claim_json,
+  ), requested AS MATERIALIZED (
+    SELECT DISTINCT person_id AS id FROM candidates ORDER BY person_id LIMIT 501
+  ), discovery AS MATERIALIZED (
+    SELECT pg_catalog.count(*)::integer AS n FROM requested
+  ), bounded_people AS MATERIALIZED (
+    SELECT id FROM requested WHERE (SELECT n FROM discovery)<=500
+  ), public_claims AS MATERIALIZED (
+    -- Force exactly one singleton public profile projection per canonical person.
+    -- Preserve its per-person 401-row ceiling, ordering and public-profile policy.
+    SELECT v.claim_id,v.person_id,v.claim_type,v.claim_value,v.claim_json,
            v.source_url,v.review_score,v.confidence_level
-    FROM visible_people p CROSS JOIN LATERAL published.person_claims_for(ARRAY[p.person_id]) v
-    JOIN refs r ON r.claim_id=v.claim_id AND r.person_id=v.person_id AND r.source_url=v.source_url
-    WHERE v.claim_type='legal_case'
+    FROM bounded_people p CROSS JOIN LATERAL published.person_claims_for(ARRAY[p.id]) v
+    WHERE v.person_id=p.id AND v.claim_type='legal_case'
+      AND v.review_score>=70 AND v.confidence_level IN ('A','B')
+  ), claims AS MATERIALIZED (
+    -- Exact same raw claim ID / canonical person / source intersection.
+    SELECT DISTINCT v.* FROM public_claims v
+    JOIN candidates c ON c.claim_id=v.claim_id AND c.person_id=v.person_id AND c.source_url=v.source_url
+    LIMIT 2001
   ), claim_limits AS MATERIALIZED (
-    SELECT pg_catalog.count(*) AS n,
+    SELECT pg_catalog.count(*)::integer AS n,pg_catalog.count(DISTINCT claim_id)::integer AS distinct_n,
       COALESCE(pg_catalog.sum(pg_catalog.octet_length(claim_json::text)
         +pg_catalog.octet_length(COALESCE(pg_catalog.to_jsonb(claim_value)::text,'null'))
         +pg_catalog.octet_length(source_url)),0) AS minimum_bytes
@@ -64,6 +61,7 @@ BEGIN
     FROM claims c JOIN public.public_people_list_cached p ON p.person_id=c.person_id
     CROSS JOIN claim_limits bounds
     WHERE bounds.n<=2000 AND bounds.minimum_bytes<=8000000
+      AND NOT EXISTS (SELECT 1 FROM claims r GROUP BY r.person_id HAVING pg_catalog.count(*)>400)
     GROUP BY p.person_id,p.name,p.party,p.district
   )
   SELECT pg_catalog.jsonb_build_object(
@@ -73,11 +71,10 @@ BEGIN
     ) ORDER BY g.person_id),'[]'::jsonb),
     'total_people',pg_catalog.count(*)::integer,
     'total_records',COALESCE(pg_catalog.sum(g.record_count),0)::integer
-  ), (SELECT pg_catalog.count(*)::integer FROM refs),
-         (SELECT pg_catalog.count(DISTINCT claim_id)::integer FROM claims)
-  INTO result, visible_count, distinct_claim_count FROM grouped g;
-  IF visible_count<>distinct_claim_count OR visible_count<>(result->>'total_records')::integer
-     OR visible_count>2000
+  ), (SELECT n FROM discovery), (SELECT n FROM claim_limits), (SELECT distinct_n FROM claim_limits)
+  INTO result, discovered_count, visible_count, distinct_claim_count FROM grouped g;
+  IF discovered_count>500 OR visible_count<>distinct_claim_count
+     OR visible_count<>(result->>'total_records')::integer OR visible_count>2000
      OR EXISTS(SELECT 1 FROM pg_catalog.jsonb_array_elements(result->'people') p WHERE (p->>'record_count')::integer>400)
      OR pg_catalog.octet_length(result::text)>8000000 THEN
     RAISE EXCEPTION 'Judicial summary capacity or reference mismatch';

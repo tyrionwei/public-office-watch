@@ -18,7 +18,7 @@ const judicialPersonBrowserGrants = [
   'GRANT EXECUTE ON FUNCTION published.judicial_people_directory_page(text,integer,integer) TO anon,authenticated,service_role;',
   'GRANT EXECUTE ON FUNCTION published.judicial_person_records_for(uuid) TO anon,authenticated,service_role;',
 ];
-const judicialSummaryAccessMigration = 'supabase/migrations/20261225155054_judicial_people_summary_snapshot.sql';
+const judicialSummaryAccessMigration = 'supabase/migrations/20261225171358_judicial_people_summary_snapshot.sql';
 const judicialSummaryAccessSha256 = 'a2a5f209315378752de9118e726f2a654b7f9d6df8c8bb6f0d1a7396f5285947';
 const judicialSummaryBrowserGrant = 'GRANT EXECUTE ON FUNCTION published.judicial_people_summary_snapshot() TO anon,authenticated,service_role;';
 const judicialSummarySeedGrant = 'GRANT EXECUTE ON FUNCTION published.judicial_people_summary_snapshot() TO anon, authenticated;';

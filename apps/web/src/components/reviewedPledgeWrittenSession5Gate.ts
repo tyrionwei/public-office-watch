@@ -9,7 +9,7 @@ const ranges=(v:unknown)=>Array.isArray(v)&&v.every(r=>{const o=obj(r);return o&
 export type WrittenEvidenceEntry=(typeof data.entries)[number];
 export { data as writtenEvidenceData };
 const allowed=new Set(['168145:8','168252:7','168729:8','169257:16','169258:14','169258:15','169258:16','169258:30','169658:8','169717:8','169717:25','169717:26','169917:26','169948:26','169961:28','170075:27','170173:18','170510:15','170510:16','170558:8','170954:8','170954:30','169364:8','169364:14','169364:16','168312:26','168312:8']);
-const expectedEditorialHash='50e9d46203efbc2c221ce589116c96ac2e5f2295d2b2ddbbb1e00c706e3311ef';
+const expectedEditorialHash='49a285851b00cb7bd548d727e7c857395deff849a10605c303eac5ef0abb6105';
 const canonical=(v:unknown):unknown=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical((v as Record<string,unknown>)[k])])):v;
 export async function writtenEditorialDigestMatches(candidate:unknown=data):Promise<boolean>{try{if(!globalThis.crypto?.subtle)return false;const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(canonical(candidate)))))).map(n=>n.toString(16).padStart(2,'0')).join('');return hash===expectedEditorialHash;}catch{return false}}
 export const approvedWrittenProofHash=()=>Object.prototype.hasOwnProperty.call(index.approvedProofHashes,data.personId)&&(index.approvedProofHashes as Record<string,string>)[data.personId]===data.expectedProofHash;

@@ -4,7 +4,7 @@
   "term": 11,
   "session": 5,
   "packetSha256": "d52ee0762e5c5689a30411dfe36cc7323f0c29a54e27bfa6379b604bb49037a3",
-  "reviewSha256": "1eb9ef0b10215f98bbdf2e1448f7fb302c93d9d9c90d7b645c99bf6a034a5dde",
+  "reviewSha256": "b57ef8d6d90b9cdee19357af84fce2fc0448004e9f37ded3de03ae0756379584",
   "localProofSha256": "e298322940e628f9425525265e7beea370c5df3c06ca258039462f76eaf795e2",
   "expectedPersonHash": "696bdb63954f9ba999877af51763ccdf79b16616d7b7fd6e16a98e9e3bed5977",
   "expectedProofHash": "5b39a194908fdef2707d1107ddc9d5815e64915bc0239ec69a71754e991b6705",
@@ -295,6 +295,10 @@
       "lineRanges": [
         {
           "from": 67,
+          "to": 69
+        },
+        {
+          "from": 74,
           "to": 78
         },
         {
@@ -306,8 +310,8 @@
           "to": 88
         }
       ],
-      "summaryZh": "要求文化部盤點公私文化基地，促進民間場館串聯與文化路線發展，並加強臺北市文化觀光宣傳。",
-      "summaryEn": "Asked the Ministry of Culture to map public and private cultural venues, connect private venues and develop cultural routes, and strengthen Taipei cultural tourism promotion.",
+      "summaryZh": "以中正萬華選區及臺北市文化基地為例，要求文化部統計全國110個入選基地中地方政府所轄場館與民間基地各自的占比、盤點民間串聯及文化路徑，並盼觀光署提出更多觀光宣傳計畫。",
+      "summaryEn": "Using the Zhongzheng–Wanhua constituency and Taipei cultural sites as examples, asked the Ministry of Culture to calculate the respective shares of local-government venues and private-sector sites among the 110 selected cultural sites nationwide, review links among private sites and cultural routes, and expressed the hope that the Tourism Administration would propose more tourism promotion plans.",
       "responseZh": null,
       "responseEn": null,
       "responseLineRanges": [],
@@ -382,22 +386,30 @@
           "to": 15
         },
         {
-          "from": 30,
+          "from": 33,
           "to": 37
         },
         {
           "from": 60,
+          "to": 61
+        },
+        {
+          "from": 65,
           "to": 66
         },
         {
           "from": 89,
+          "to": 91
+        },
+        {
+          "from": 95,
           "to": 96
         }
       ],
-      "summaryZh": "要求文化部支持本土影視製作與人才培育，並加強音樂節、演唱會及國際觀光合作。",
-      "summaryEn": "Asked the Ministry of Culture to support local audiovisual production and talent development, and strengthen music festival, concert and international tourism cooperation.",
-      "responseZh": "影視局長表示，音樂節選出後可再與觀光署討論觀光地圖整合及海外宣傳。",
-      "responseEn": "The audiovisual bureau director said selected music festivals could be discussed with the Tourism Administration for tourism-map integration and overseas promotion.",
+      "summaryZh": "以公視既有本土影視製作及人才培育為背景，要求文化部支持影視音創作者，並盼文化部與觀光署加強音樂節、演唱會相關合作，表示將召開協調會討論工作事項。",
+      "summaryEn": "Cited existing Public Television Service productions and talent development as background, asked the Ministry of Culture to support film, television and music creators, urged greater collaboration with the Tourism Administration on music festivals and concerts, and said she would convene a coordination meeting to discuss the work.",
+      "responseZh": "影視局長王淑芳表示，音樂節選出後可再與觀光署討論，未來可能整合音樂地圖與觀光景點，並透過觀光署海外據點協助宣傳。",
+      "responseEn": "Bureau of Audiovisual and Music Industry Development Director-General Wang Shu-fang said discussions with the Tourism Administration could follow festival selection, potentially integrating music maps and tourist attractions and promoting them through overseas tourism offices.",
       "responseLineRanges": [
         {
           "from": 92,
@@ -899,24 +911,76 @@
         },
         {
           "from": 18,
+          "to": 19
+        },
+        {
+          "from": 21,
+          "to": 21
+        },
+        {
+          "from": 23,
           "to": 23
         },
         {
           "from": 27,
+          "to": 29
+        },
+        {
+          "from": 31,
+          "to": 31
+        },
+        {
+          "from": 33,
+          "to": 33
+        },
+        {
+          "from": 35,
+          "to": 35
+        },
+        {
+          "from": 37,
           "to": 37
         },
         {
           "from": 39,
+          "to": 39
+        },
+        {
+          "from": 42,
+          "to": 42
+        },
+        {
+          "from": 44,
+          "to": 44
+        },
+        {
+          "from": 46,
+          "to": 47
+        },
+        {
+          "from": 49,
           "to": 49
         }
       ],
-      "summaryZh": "要求教育部督促各校清查並拆除偽裝式攝影機，強化採購與裝設管理，保障學生隱私。",
-      "summaryEn": "Asked the Ministry of Education to have schools inspect for and remove disguised cameras, strengthen procurement and installation controls, and protect student privacy.",
-      "responseZh": "教育部次長表示已發文要求學校清查，確認兩週期限，並要求校方會同警方拆除偽裝式攝影機。",
-      "responseEn": "The education deputy minister said schools had been instructed to conduct inspections within two weeks and remove disguised cameras with police assistance.",
+      "summaryZh": "針對校園偷拍風險，追問教育部清查進度，要求拆除查獲的偽裝式攝影機，並防止學校再採購、裝設此類設備，以保障學生隱私。",
+      "summaryEn": "Asked the Ministry of Education for an update on school inspections concerning covert recording, requested removal of any disguised cameras discovered and prevention of further purchases or installation of such devices, to protect student privacy.",
+      "responseZh": "教育部次長朱俊彰表示，已發函要求各級學校兩週內全面清查，並要求學校會同警方拆除偽裝式攝影機。",
+      "responseEn": "Deputy Education Minister Chu Chun-chang said formal notices had required schools at all levels to complete inspections within two weeks and that schools were required to work with police to remove disguised cameras.",
       "responseLineRanges": [
         {
+          "from": 24,
+          "to": 26
+        },
+        {
           "from": 32,
+          "to": 32
+        },
+        {
+          "from": 34,
+          "to": 34
+        },
+        {
+          "from": 36,
           "to": 36
         }
       ],
@@ -1157,20 +1221,20 @@
       "clipAlignment": "unverified",
       "lineRanges": [
         {
-          "from": 16,
-          "to": 21
-        },
-        {
-          "from": 31,
-          "to": 37
-        },
-        {
           "from": 42,
+          "to": 45
+        },
+        {
+          "from": 50,
+          "to": 54
+        },
+        {
+          "from": 55,
           "to": 60
         }
       ],
-      "summaryZh": "詢問無人載具採購對沿海防禦的影響，主張由國防部負責相關戰力評估，並維持長期穩定的建軍規劃。",
-      "summaryEn": "Asked how procurement of unmanned vehicles would affect coastal defense, called for the Ministry of National Defense to assess the relevant capabilities, and advocated stable long-term defense planning.",
+      "summaryZh": "關切國防採購，反對由經濟部擔任相關條例主管機關，並以國民黨版草案要求主管機關委外進行整體戰力評估為例說明疑慮，另請國防部加強說明長期穩定建軍的需要。",
+      "summaryEn": "Raised concerns about defense procurement, opposed designating the Ministry of Economic Affairs as the competent authority under the proposed legislation, cited the Kuomintang draft’s requirement that the authority commission an overall defense capability assessment as a concern, and asked the Ministry of National Defense to better explain the need for stable long-term defense planning.",
       "responseZh": null,
       "responseEn": null,
       "responseLineRanges": [],

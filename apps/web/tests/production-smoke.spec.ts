@@ -340,3 +340,39 @@ test('production election cards fit a 360px viewport', async ({ page }) => {
   const maxRight = await cards.evaluateAll((links) => Math.max(...links.map((link) => link.getBoundingClientRect().right)));
   expect(maxRight).toBeLessThanOrEqual(361);
 });
+
+test('production judicial directory renders unique people and exact official record references', async ({ page }) => {
+  for (const width of [1440,390]) {
+    await page.setViewportSize({width,height:900});
+    const directoryRead=waitForPublicRead(page,'/rest/v1/rpc/judicial_people_directory_page');
+    await page.goto('/justice');
+    const response=await directoryRead;
+    expect(response.ok()).toBe(true);
+    const rows:Array<{person_id:string;record_count:number;total_people:number}>=await response.json();
+    expect(rows.length).toBeGreaterThan(0);
+    const visible=rows.slice(0,24);
+    expect(new Set(visible.map(row=>row.person_id)).size).toBe(visible.length);
+    const entries=page.locator('[data-judicial-person]');
+    await expect(entries).toHaveCount(visible.length);
+    await expect(entries.first()).toHaveAttribute('data-judicial-person',visible[0].person_id);
+    await expect(entries.first()).toContainText('收錄 '+visible[0].record_count+' 筆法院紀錄');
+    const detailRead=waitForPublicRead(page,'/rest/v1/rpc/judicial_person_records_for');
+    await entries.first().getByRole('button',{name:/查看司法紀錄/}).click();
+    const detailResponse=await detailRead;expect(detailResponse.ok()).toBe(true);
+    const refs:Array<{claim_id:string;person_id:string;source_url:string}>=await detailResponse.json();
+    expect(refs.length).toBeGreaterThan(0);
+    expect(refs.every(ref=>ref.person_id===visible[0].person_id)).toBe(true);
+    const panel=page.getByRole('region',{name:'人物司法紀錄查詢結果'});
+    const records=panel.locator('[data-judicial-claim]');
+    await expect(records).toHaveCount(refs.length);
+    const refIds=new Set(refs.map(ref=>ref.claim_id));
+    const shown=await records.evaluateAll(elements=>elements.map(el=>el.getAttribute('data-judicial-claim')));
+    expect(shown.every(id=>id!==null&&refIds.has(id))).toBe(true);
+    await records.first().locator('summary').click();
+    const id=await records.first().getAttribute('data-judicial-claim');
+    const firstRef=refs.find(ref=>ref.claim_id===id);
+    expect(firstRef).toBeTruthy();
+    await expect(records.first().getByRole('link',{name:/法院原始來源/})).toHaveAttribute('href',firstRef!.source_url);
+    await expectNoHorizontalOverflow(page);
+  }
+});

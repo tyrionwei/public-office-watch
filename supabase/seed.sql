@@ -134,3 +134,5 @@ GRANT EXECUTE ON FUNCTION published.polling_places_for_village(TEXT, TEXT) TO an
 GRANT EXECUTE ON FUNCTION published.registration_names_for(UUID[]) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION published.registration_name_ballots_for(UUID[]) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION published.judicial_directory_page(TEXT, INTEGER, INTEGER) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION published.judicial_people_directory_page(TEXT, INTEGER, INTEGER) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION published.judicial_person_records_for(UUID) TO anon, authenticated;

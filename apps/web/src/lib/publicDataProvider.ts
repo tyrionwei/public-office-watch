@@ -131,8 +131,12 @@ export type PublicRaceQueryFilters = {
 };
 
 export type PublicJudicialDirectoryRow = {claim_id:string;person_id:string;person_name:string;source_url:string;case_number:string|null;judgment_date:string|null;case_stage:string|null;observed_at:string|null};
+export type PublicJudicialPersonDirectoryRow = {person_id:string;person_name:string;record_count:number;matched_count:number;latest_judgment_date:string|null;total_people:number;total_matching_records:number};
+export type PublicJudicialPersonRecordRef = {claim_id:string;person_id:string;source_url:string};
 export interface PublicDataProvider {
   loadJudicialDirectory?(query:string,page:number,pageSize:number):Promise<PublicJudicialDirectoryRow[]>;
+  loadJudicialPeopleDirectory?(query:string,page:number,pageSize:number):Promise<PublicJudicialPersonDirectoryRow[]>;
+  loadJudicialPersonRecords?(personId:string):Promise<PublicJudicialPersonRecordRef[]>;
 
   loadHomePageData(regionId?: string | null): Promise<HomePageData>;
   loadRegionDirectory(): Promise<StageRegionNode[]>;

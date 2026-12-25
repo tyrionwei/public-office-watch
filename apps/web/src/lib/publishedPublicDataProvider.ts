@@ -485,6 +485,14 @@ export function createPublishedPublicDataProvider(
       if(!bridge.loadJudicialDirectory)throw Error('Judicial directory unavailable');
       return bridge.loadJudicialDirectory(query,page,pageSize);
     },
+    async loadJudicialPeopleDirectory(query,page,pageSize) {
+      if(!bridge.loadJudicialPeopleDirectory)throw Error('Judicial people directory unavailable');
+      return bridge.loadJudicialPeopleDirectory(query,page,pageSize);
+    },
+    async loadJudicialPersonRecords(personId) {
+      if(!bridge.loadJudicialPersonRecords)throw Error('Judicial person records unavailable');
+      return bridge.loadJudicialPersonRecords(personId);
+    },
     loadPartyLegalStatistics(partyName: string) {
       return cached(`party-legal:${partyName}`, pageDataStaleTimeMs, () => bridge.loadPartyLegalStatistics(partyName));
     },

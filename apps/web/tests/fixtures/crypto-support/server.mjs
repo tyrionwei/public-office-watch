@@ -4,6 +4,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fsTransformPath, warmFixtureTransforms } from '../fixture-startup.mjs';
 import tailwindcss from 'tailwindcss';
 import tailwindConfig from '../../../tailwind.config.js';
 
@@ -35,6 +36,7 @@ export async function startCryptoSupportFixture() {
   });
   try { await server.listen(); } catch (error) { await server.close(); await rm(out, { recursive: true, force: true }); throw error; }
   return { origin: `http://127.0.0.1:${server.httpServer.address().port}`,
+    warmup: () => warmFixtureTransforms(server, 'crypto-support', [fsTransformPath(resolve(fixture, 'entry.jsx')), fsTransformPath(resolve(web, 'src/index.css'))]),
     close: async () => { await server.close(); await rm(out, { recursive: true, force: true }); },
   };
 }

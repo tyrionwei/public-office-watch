@@ -1,7 +1,16 @@
 import { expect, test } from '@playwright/test';
+import { FIXTURE_STARTUP_TIMEOUT_MS } from './fixtures/fixture-startup.mjs';
+import { gotoFixturePage } from './fixtures/fixture-navigation';
 import { startPersonClaimFixture } from './fixtures/person-claim-isolation/server.mjs';
 let fixture: Awaited<ReturnType<typeof startPersonClaimFixture>>;
-test.beforeAll(async () => { fixture = await startPersonClaimFixture(); });
+test.beforeAll(async ({ browserName }, testInfo) => {
+  console.info(`[fixture-startup] browser ${browserName}`);
+  testInfo.setTimeout(FIXTURE_STARTUP_TIMEOUT_MS); // This hook only, not the individual test budget.
+  const started = performance.now();
+  fixture = await startPersonClaimFixture();
+  console.info('[fixture-startup] person-claim-isolation listen '+Math.round(performance.now()-started)+'ms');
+  await fixture.warmup();
+});
 test.afterAll(async () => { await fixture?.close(); });
 
 test('one malformed platform claim leaves the person profile readable with source and retry', async ({ page }) => {
@@ -9,7 +18,9 @@ test('one malformed platform claim leaves the person profile readable with sourc
     const url = new URL(route.request().url());
     return url.origin === fixture.origin ? route.continue() : route.abort();
   });
-  await page.goto(fixture.origin);
+  await gotoFixturePage(page, fixture.origin);
+  // The router must be mounted before the existing history/popstate injection.
+  await expect(page.locator('.archive-home-intro h1')).toBeVisible();
   await page.evaluate(async () => {
     const { mockPublicDataProvider } = await import('/src/lib/mockPublicDataProvider.ts');
     const original = mockPublicDataProvider.getPersonProfile.bind(mockPublicDataProvider);
@@ -71,7 +82,9 @@ test('one malformed platform claim leaves the person profile readable with sourc
 
 test('failed profile request can be retried without reloading the page', async ({ page }) => {
   await page.route('**/*', route => new URL(route.request().url()).origin === fixture.origin ? route.continue() : route.abort());
-  await page.goto(fixture.origin);
+  await gotoFixturePage(page, fixture.origin);
+  // The router must be mounted before the existing history/popstate injection.
+  await expect(page.locator('.archive-home-intro h1')).toBeVisible();
   await page.evaluate(async () => {
     const { mockPublicDataProvider } = await import('/src/lib/mockPublicDataProvider.ts');
     const profile = mockPublicDataProvider.getPersonProfile('person-example-a');
@@ -95,7 +108,9 @@ test('failed profile request can be retried without reloading the page', async (
 
 test('family cards link only matching displayed relationships and allow navigation to the relative', async ({ page }) => {
   await page.route('**/*', route => new URL(route.request().url()).origin === fixture.origin ? route.continue() : route.abort());
-  await page.goto(fixture.origin);
+  await gotoFixturePage(page, fixture.origin);
+  // The router must be mounted before the existing history/popstate injection.
+  await expect(page.locator('.archive-home-intro h1')).toBeVisible();
   await page.evaluate(async () => {
     const { mockPublicDataProvider } = await import('/src/lib/mockPublicDataProvider.ts');
     const original = mockPublicDataProvider.getPersonProfile.bind(mockPublicDataProvider);
@@ -128,7 +143,9 @@ test('family cards link only matching displayed relationships and allow navigati
 
 test('family link load failure retains relationship text and source with an explicit link error', async ({ page }) => {
   await page.route('**/*', route => new URL(route.request().url()).origin === fixture.origin ? route.continue() : route.abort());
-  await page.goto(fixture.origin);
+  await gotoFixturePage(page, fixture.origin);
+  // The router must be mounted before the existing history/popstate injection.
+  await expect(page.locator('.archive-home-intro h1')).toBeVisible();
   await page.evaluate(async () => {
     const { mockPublicDataProvider } = await import('/src/lib/mockPublicDataProvider.ts');
     const original = mockPublicDataProvider.getPersonProfile.bind(mockPublicDataProvider);
